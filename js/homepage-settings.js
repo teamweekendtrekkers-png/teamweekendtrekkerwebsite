@@ -143,7 +143,8 @@
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
                 const cover = document.createElement('img');
-                cover.src = image;
+                cover.src = document.defaultView?.ResponsiveImages?.source(image, 192) || image;
+                cover.loading = 'lazy';
                 cover.alt = '';
                 cover.width = 56;
                 cover.height = 56;

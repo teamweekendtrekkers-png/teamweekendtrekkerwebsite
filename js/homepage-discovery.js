@@ -53,12 +53,25 @@
   const help=copy.querySelector('.hero-help')?.cloneNode(true);if(help){help.classList.add('finder-help');finder.append(help);}
   finder.hidden=!config.discovery.enabled;categoryGroup.hidden=!config.discovery.showExperienceFilter;whenGroup.hidden=whenLabel.hidden=!config.discovery.showWeekendFilter;preferences.hidden=categoryGroup.hidden&&whenGroup.hidden;
   const searchResults=doc.getElementById('heroSearchResults');(searchResults||form).after(finder);search?.addEventListener('input',update);win.addEventListener('pageshow',update);win.setInterval(update,30000);update();
-  const layout=make('div','homepage-hero-layout'),collage=make('figure','traveller-collage');collage.setAttribute('aria-label','Moments from our travel community');
-  const photos=[{path:config.hero.backgroundImage,alt:'Travellers sharing a weekend outdoors'},
-   {path:'images/gallery/kannur-theyyam/img_1792608243209.png',alt:'A group visiting Kannur'},
-   {path:'images/gallery/kannur-theyyam/img_1792608217401.png',alt:'Exploring Thalassery'}];
-  for(const [index,photo] of photos.entries())if(win.TripDiscovery.safeImage(photo.path)){const image=make('img');image.alt=photo.alt;image.loading=index?'lazy':'eager';image.decoding='async';if(win.ResponsiveImages)win.ResponsiveImages.set(image,photo.path,{sizes:'(max-width:767px) 50vw, 30vw'});else image.src=photo.path;image.addEventListener('error',()=>image.hidden=true,{once:true});collage.append(image);}
-  collage.append(make('figcaption','','Shared journeys. New stories.'));hero.append(layout);layout.append(copy,collage);hero.classList.add('homepage-discovery-ready');
+  const collage=hero.querySelector('.traveller-collage');
+  if(collage){
+   const desktop=win.matchMedia('(min-width:768px)');
+   const loadCollage=()=>{
+    if(!desktop.matches)return;
+    desktop.removeEventListener('change',loadCollage);
+    const photos=[{path:config.hero.backgroundImage,alt:'Travellers sharing a weekend outdoors'},
+     {path:'images/gallery/kannur-theyyam/img_1792608243209.png',alt:'A group visiting Kannur'},
+     {path:'images/gallery/kannur-theyyam/img_1792608217401.png',alt:'Exploring Thalassery'}];
+    for(const [index,photo] of photos.entries())if(win.TripDiscovery.safeImage(photo.path)){
+     const image=make('img');image.alt=photo.alt;image.loading=index?'lazy':'eager';image.decoding='async';
+     if(win.ResponsiveImages)win.ResponsiveImages.set(image,photo.path,{eager:index===0,sizes:index?'(max-width:1600px) 23vw, 365px':'(max-width:1600px) 46vw, 730px'});
+     else image.src=photo.path;
+     image.addEventListener('error',()=>image.hidden=true,{once:true});collage.append(image);
+    }
+    collage.append(make('figcaption','','Shared journeys. New stories.'));
+   };
+   desktop.addEventListener('change',loadCollage);loadCollage();
+  }
   const featured=doc.getElementById('featured-trips-grid')?.closest('section'),reviews=doc.querySelector('.testimonials');if(featured&&reviews)featured.after(reviews);
   if(featured){
    const finderSection=make('section','homepage-finder-section'),container=make('div','container');

@@ -105,3 +105,7 @@
  .homepage .mobile-finder-section .weekend-finder{margin-top:0}
  .homepage .hero+.trips-section{padding-top:12px}
 }
+@media(min-width:768px){
+ .homepage .traveller-collage{min-block-size:calc(clamp(160px,15vw,210px) + clamp(100px,9vw,130px) + 45px)}
+}
+.homepage #featured-trips-grid:has(>.loading-placeholder){min-block-size:365px}
