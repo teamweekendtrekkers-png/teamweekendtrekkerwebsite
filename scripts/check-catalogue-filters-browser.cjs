@@ -180,7 +180,7 @@ const fixtures={
    const preferences=finder.locator('.finder-preferences');
    if(!(await preferences.evaluate(node=>node.open)))await preferences.locator('summary').click();
    assert.match(await finder.locator('.finder-results').innerText(),/Show 4 departures/);
-   assert.equal(await page.locator('.traveller-collage img').count(),3);
+   assert.equal(await page.locator('.traveller-collage img').count(),width < 768 ? 0 : 3,'Phones skip the hidden desktop collage');
    await finder.getByRole('button',{name:'Treks',exact:true}).click();
    assert.match(await finder.locator('.finder-results').innerText(),/Show 2 departures/);
    const heroSearch=page.getByRole('searchbox',{name:'Search destinations or trips',exact:true});
