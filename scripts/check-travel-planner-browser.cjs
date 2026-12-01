@@ -59,8 +59,8 @@ const trips={culture:{title:'Culture weekend',duration:'2D/1N',experience:'herit
    if(width<768){
     const shortcuts=page.getByRole('navigation',{name:'Mobile shortcuts',exact:true});
     assert.equal(await shortcuts.getByRole('link',{name:'Home',exact:true}).getAttribute('aria-current'),'page');
-    assert.match(await shortcuts.getByRole('link',{name:'This week’s departures',exact:true}).getAttribute('href'),/when=week&/);
-    assert.equal(await shortcuts.getByRole('link',{name:'All Departures',exact:true}).getAttribute('href'),'trips.html?unavailable=1&sort=manager');
+    assert.equal(await shortcuts.getByRole('link',{name:'2 Days / 1 Night',exact:true}).getAttribute('href'),'trips.html?duration=2d-1n');
+    assert.equal(await shortcuts.getByRole('link',{name:'3 Days / 2 Nights',exact:true}).getAttribute('href'),'trips.html?duration=3d-2n');
     assert.equal(await page.locator('.whatsapp-float').isVisible(),false,'Floating help does not obscure departure actions');
     assert.equal(await page.locator('.finder-help').isVisible(),true,'Inline WhatsApp help stays available');
     await page.setViewportSize({width:1440,height:844});
