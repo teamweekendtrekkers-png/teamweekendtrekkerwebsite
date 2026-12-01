@@ -138,3 +138,7 @@ body:has(dialog[open]) .floating-calendar{visibility:hidden}
 
 .planner-dialog .enquiry-check { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; }
 .planner-dialog .enquiry-check input { width: 20px; min-height: 20px; margin: 0; accent-color: #087f73; }
+.trip-duration-options{display:flex;flex-wrap:wrap;gap:.4rem;margin-block:.4rem .75rem}
+.trip-duration-options :is(button,a){display:inline-flex;align-items:center;min-height:44px;padding:.35rem .7rem;border:1px solid #779d8e;border-radius:.6rem;background:#fff;color:#18493d;text-decoration:none;font:inherit;cursor:pointer}
+.trip-duration-options button[aria-pressed=true]{background:#186155;border-color:#186155;color:#fff}
+.mobile-duration-label span{display:block}

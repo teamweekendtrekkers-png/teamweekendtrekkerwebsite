@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="css/site-motion.css?v=2026111701">
 <link rel="stylesheet" href="css/trip-presentation.css?v=1">
 <script src="/js/website-pages.js?v=2026112104"></script>
-<link rel="stylesheet" href="css/travel-planner.css?v=2026112104">
+<link rel="stylesheet" href="css/travel-planner.css?v=2026120201">
 <link rel="stylesheet" href="css/layout-refinement.css?v=2026112405">
 <link rel="stylesheet" href="css/site-colour-layout.css?v=2026112401">
 </head>
@@ -56,6 +56,11 @@
                 <a href="trips.html?weekend-trips=1&amp;collection=long">Long Weekends</a>
             </nav>
             <div class="discovery-controls" id="trip-discovery-controls" role="search" aria-label="Find a trip" hidden></div>
+            <div class="trip-duration-options" role="group" aria-label="Trip duration">
+                <button type="button" data-trip-duration="" aria-pressed="true">All Trips</button>
+                <button type="button" data-trip-duration="2d-1n" aria-pressed="false">2 Days / 1 Night</button>
+                <button type="button" data-trip-duration="3d-2n" aria-pressed="false">3 Days / 2 Nights</button>
+            </div>
             <p class="filter-context">Or browse by trip type</p>
             <div class="filter-buttons">
                 <button class="filter-btn active" data-filter="all">All</button>
@@ -135,7 +140,7 @@
     <script src="js/homepage-settings.js?v=2026112401"></script>
     <script src="js/inline-format.js?v=1"></script>
     <script src="js/departure-colors.js?v=1"></script>
-    <script src="js/trip-discovery.js?v=2026112501"></script>
+    <script src="js/trip-discovery.js?v=2026120201"></script>
     <script>
     // UPI Protection - Display masked, copy actual
     (function() {
@@ -160,6 +165,6 @@
     </script>
 <script src="js/site-motion.js?v=20261116"></script>
 <script defer src="/js/journey-analytics.js?v=2026112502"></script>
-<script src="js/travel-planner.js?v=2026112104"></script>
+<script src="js/travel-planner.js?v=2026120201"></script>
 </body>
 </html>

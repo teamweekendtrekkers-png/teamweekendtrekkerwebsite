@@ -47,15 +47,25 @@
    if(!current){
     const shortcuts=make('nav','mobile-shortcuts');shortcuts.setAttribute('aria-label','Mobile shortcuts');
     const icon=path=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
-    const items=[['Home','index.html','<path d="m3 10 9-7 9 7v10H14v-6h-4v6H3z"/>'],['This Week','trips.html?when=week&sort=manager','<path d="M3 12h16m-6-6 6 6-6 6"/>'],null,['All Departures','trips.html?unavailable=1&sort=manager','<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V4h6v3M4 12h16"/>'],['WhatsApp',doc.querySelector('.whatsapp-float')?.href||'https://wa.me/917019235581','<path d="M21 11.5a9 9 0 0 1-13.5 7.8L3 21l1.7-4.5A9 9 0 1 1 21 11.5z"/><path d="M8 8c0 4 4 7 7 7l1-2-3-1-1 1-2-2 1-1-1-2z"/>']];
+    const items=[['Home','index.html','<path d="m3 10 9-7 9 7v10H14v-6h-4v6H3z"/>'],['2 Days / 1 Night','trips.html?duration=2d-1n','<path d="M3 12h16m-6-6 6 6-6 6"/>'],null,['3 Days / 2 Nights','trips.html?duration=3d-2n','<rect x="4" y="7" width="16" height="14" rx="2"/><path d="M9 7V4h6v3M4 12h16"/>'],['WhatsApp',doc.querySelector('.whatsapp-float')?.href||'https://wa.me/917019235581','<path d="M21 11.5a9 9 0 0 1-13.5 7.8L3 21l1.7-4.5A9 9 0 1 1 21 11.5z"/><path d="M8 8c0 4 4 7 7 7l1-2-3-1-1 1-2-2 1-1-1-2z"/>']];
     let calendarSlot;
     for(const item of items){
      if(!item){calendarSlot=make('div','mobile-shortcut-calendar');const label=make('span','','Calendar');label.setAttribute('aria-hidden','true');calendarSlot.append(label);shortcuts.append(calendarSlot);continue;}
      const link=make('a');link.href=item[1];link.innerHTML=icon(item[2]);link.append(make('span','',item[0]));
-     if(item[0]==='This Week')link.setAttribute('aria-label','This week’s departures');
      if(item[0]==='WhatsApp'){link.target='_blank';link.rel='noopener';}
-     const catalogue=/\/trips\.html$/.test(win.location.pathname),week=['week','weekend'].includes(new URLSearchParams(win.location.search).get('when'));
-     if((item[0]==='Home'&&!catalogue)||(item[0]==='This Week'&&catalogue&&week)||(item[0]==='All Departures'&&catalogue&&!week))link.setAttribute('aria-current','page');
+     const catalogue=/\/trips\.html$/.test(win.location.pathname);
+     const duration=new URL(link.href).searchParams.get('duration');
+     if(duration){
+      const label=link.lastElementChild;label.className='mobile-duration-label';
+      const [days,nights]=item[0].split(' / ');
+      label.replaceChildren(make('span','',days),make('span','',nights));
+      link.setAttribute('aria-label',item[0]);
+      const sync=()=>{
+       const active=catalogue&&new URLSearchParams(win.location.search).get('duration')===duration;
+       if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+      };
+      win.addEventListener('tripdurationchange',sync);win.addEventListener('popstate',sync);sync();
+     } else if(item[0]==='Home'&&!catalogue)link.setAttribute('aria-current','page');
      shortcuts.append(link);
     }
     doc.body.append(shortcuts);doc.body.classList.add('has-mobile-shortcuts');

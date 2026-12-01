@@ -37,9 +37,15 @@
         trips.forEach(trip => dates.getUpcomingDateRanges(trip, referenceDate).forEach(range => { if (!ranges.has(range.key)) ranges.set(range.key, range); }));
         return [...ranges.values()].sort((a, b) => a.start - b.start || a.end - b.end);
     }
+    const durationLabels = {'2d-1n': '2 Days / 1 Night', '3d-2n': '3 Days / 2 Nights'};
+    const durationKey = value => {
+        const match = String(value || '').match(/^\s*(\d+)\s*(?:days?|d)\s*(?:[/,–-]|and)?\s*(\d+)\s*(?:nights?|n)\s*$/i);
+        return match ? `${match[1]}d-${match[2]}n` : '';
+    };
     function filterTrips(trips, state, referenceDate) {
         const terms = String(state.query || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
         return trips.filter(trip => {
+            if (state.duration && durationKey(trip.duration) !== state.duration) return false;
             if (state.collection === 'long' && !(Number.parseInt(String(trip.duration || ''), 10) >= 3)) return false;
             if (!state.showComingSoon && (trip.isActive === false || !dates.getUpcomingDateRanges(trip, referenceDate).length)) return false;
             const window = dates.dateWindow(state.when, referenceDate);
@@ -267,7 +273,8 @@
         const readFilters = () => {
             const params = new URLSearchParams(root.location.search);
             const category = params.get('type') || 'all';
-            return {query:(params.get('q') || '').slice(0,200), experience:params.get('experience') || 'all',
+            const duration = params.get('duration');
+            return {duration:Object.hasOwn(durationLabels,duration)?duration:'',query:(params.get('q') || '').slice(0,200), experience:params.get('experience') || 'all',
                 departure:params.get('departure') || '', category:[...document.querySelectorAll('[data-filter]')].some(button=>button.dataset.filter===category)?category:'all',
                 showComingSoon:!bengaluru&&!config.discovery.hideComingSoonTrips&&params.get('unavailable')==='1',collection:params.get('collection')==='long'?'long':'',when:dates.dateWindow(params.get('when'),referenceDate)?params.get('when'):''};
         };
@@ -275,7 +282,7 @@
             if (!root.location.href || !root.history?.replaceState) return;
             const url = new URL(root.location.href);
             for (const [key,value] of Object.entries({q:current.query,experience:current.experience==='all'?'':current.experience,
-                departure:current.departure,collection:current.collection||'',when:current.when||'',type:current.category==='all'?'':current.category,unavailable:current.showComingSoon?'1':'',sort:order==='next'?'':order})) {
+                duration:current.duration,departure:current.departure,collection:current.collection||'',when:current.when||'',type:current.category==='all'?'':current.category,unavailable:current.showComingSoon?'1':'',sort:order==='next'?'':order})) {
                 if(value)url.searchParams.set(key,value);else url.searchParams.delete(key);
             }
             if(url.href!==root.location.href)root.history.replaceState(root.history.state,'',url.href);
@@ -289,6 +296,7 @@
         const updateSelectedFilters = () => {
             const entries = [];
             if (current.query.trim()) entries.push(['query', `Search: ${current.query.trim()}`]);
+            if (current.duration) entries.push(['duration', durationLabels[current.duration]]);
             if (current.collection === 'long') entries.push(['collection', 'Three days or more']);
             if (current.experience !== 'all') entries.push(['experience', experiences[current.experience] || 'Experience']);
             if (current.when) entries.push(['when',dates.dateWindow(current.when,referenceDate)?.label||'Selected weekend']);
@@ -314,7 +322,9 @@
         };
         const typeButtons = [...document.querySelectorAll('.filter-buttons [data-filter]')];
         let emptySearchTimer;
+        const durationButtons = [...document.querySelectorAll('[data-trip-duration]')];
         const render = () => {
+            durationButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tripDuration === (current.duration || ''))));
             const matching = filterTrips(all, { ...current, category: 'all' }, referenceDate);
             const matchingTypes = new Set(matching.map(category));
             typeButtons.forEach(button => {
@@ -336,16 +346,21 @@
             if (catalogControls) catalogControls.update(current, visible.length);
             updateSelectedFilters();
             writeFilters();
-            const reset = grid.querySelector('[data-reset-results]'); if (reset) reset.onclick = () => { current.category = 'all'; current.showComingSoon = false; current.when=''; if (comingSoon) comingSoon.checked = false; document.querySelectorAll('[data-filter]').forEach(button => { button.classList.toggle('active', button.dataset.filter === 'all'); button.setAttribute('aria-pressed', String(button.dataset.filter === 'all')); }); controls ? controls.reset() : render(); };
+            root.dispatchEvent(new root.Event('tripdurationchange'));
+            const reset = grid.querySelector('[data-reset-results]'); if (reset) reset.onclick = () => { current.category = 'all'; current.showComingSoon = false; current.when=''; current.duration=''; if (comingSoon) comingSoon.checked = false; document.querySelectorAll('[data-filter]').forEach(button => { button.classList.toggle('active', button.dataset.filter === 'all'); button.setAttribute('aria-pressed', String(button.dataset.filter === 'all')); }); controls ? controls.reset() : render(); };
         };
         const controls = mountControls(document.getElementById('trip-discovery-controls'), all, config.discovery, referenceDate, (state, reset) => {
-            current = { ...state, category: reset ? 'all' : current.category, showComingSoon: reset ? false : current.showComingSoon, when:reset?'':current.when, collection:reset?'':current.collection };
+            current = { ...state, category: reset ? 'all' : current.category, showComingSoon: reset ? false : current.showComingSoon, when:reset?'':current.when, collection:reset?'':current.collection, duration:reset?'':current.duration };
             if (reset) {
                 if (comingSoon) comingSoon.checked = false;
                 document.querySelectorAll('[data-filter]').forEach(button => { button.classList.toggle('active', button.dataset.filter === 'all'); button.setAttribute('aria-pressed', String(button.dataset.filter === 'all')); });
             }
             render();
         });
+        durationButtons.forEach(button => button.addEventListener('click', () => {
+            current.duration = button.dataset.tripDuration;
+            render();
+        }));
         if (comingSoon) comingSoon.addEventListener('change', () => { current.showComingSoon = comingSoon.checked; render(); });
         document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
             current.category = button.dataset.filter;

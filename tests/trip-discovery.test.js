@@ -161,3 +161,16 @@ test('closed future dates are distinct from undated and inactive trips', () => {
     assert.equal(dates.unavailableDateLabel(trips[2], now), 'New dates coming soon');
     assert.equal(dates.unavailableDateLabel(trips[3], now), 'Coming soon');
 });
+
+test('duration filters distinguish nights and compose with catalogue filters', () => {
+    const options = [
+        {...trips[0], id: 'one-night', duration: '2D/1N'},
+        {...trips[0], id: 'two-night-two-day', duration: '2D/2N'},
+        {...trips[0], id: 'two-night-three-day', duration: '3 Days / 2 Nights'},
+        {...trips[1], id: 'three-day-trek', duration: '3D/2N'},
+    ];
+    const ids = state => discovery.filterTrips(options, state, now).map(trip => trip.id);
+    assert.deepEqual(ids({duration:'2d-1n'}), ['one-night']);
+    assert.deepEqual(ids({duration:'3d-2n', experience:'beach'}), ['two-night-three-day']);
+    assert.equal(ids({}).length, 4);
+});
