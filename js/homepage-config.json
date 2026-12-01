@@ -87,7 +87,7 @@
   },
   "destinationSlider": {
     "autoSlide": true,
-    "intervalSeconds": 7
+    "intervalSeconds": 3
   },
   "calendarHolidays": [
     {
