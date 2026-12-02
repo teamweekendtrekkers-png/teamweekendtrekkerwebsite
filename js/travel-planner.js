@@ -149,7 +149,21 @@
     next.disabled=month>=(lastDeparture>lastHoliday?lastDeparture:lastHoliday);
     if(focusDay)table.querySelector(`[data-day="${selected}"]`)?.focus();
    }
-   const move=offset=>{const date=new Date(month+'-01T00:00:00Z');date.setUTCMonth(date.getUTCMonth()+offset);month=monthKey(date);render();};previous.onclick=()=>move(-1);next.onclick=()=>move(1);
+   let monthMotion;
+   const move=offset=>{
+    const date=new Date(month+'-01T00:00:00Z');
+    date.setUTCMonth(date.getUTCMonth()+offset);
+    month=monthKey(date);
+    render();
+    monthMotion?.cancel();
+    if(!win.matchMedia('(prefers-reduced-motion: reduce)').matches){
+     monthMotion=table.animate(
+      [{opacity:.45,transform:`translateX(${offset*6}px)`},{opacity:1,transform:'translateX(0)'}],
+      {duration:180,easing:'ease-out'}
+     );
+    }
+   };
+   previous.onclick=()=>move(-1);next.onclick=()=>move(1);
    trigger.onclick=()=>{const chosen=current&&dates.parseTripDateRange(doc.getElementById('dateSelect')?.value);if(chosen){month=chosen.startKey.slice(0,7);selected=chosen.startKey;}render();trigger.setAttribute('aria-expanded','true');host.showModal();};
    win.addEventListener('pageshow',()=>{if(host.open)render();});render();
    if(win.HomepageSettings)win.HomepageSettings.load(win.fetch.bind(win)).then(config=>{

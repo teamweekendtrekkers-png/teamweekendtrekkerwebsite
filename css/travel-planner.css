@@ -150,3 +150,39 @@ body:has(dialog[open]) .floating-calendar{visibility:hidden}
  .trip-duration-options :is(button,a){padding-inline:.3rem;font-size:.8rem}
 }
 .mobile-duration-label span{display:block}
+
+/* Keep regular days, departures and holidays aligned in the same grid. */
+.calendar-dialog .calendar-table {
+  --calendar-cell-height: 44px;
+  border-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-dialog .calendar-table :is(.calendar-day,.calendar-empty-day) {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  min-height: var(--calendar-cell-height);
+  box-sizing: border-box;
+  padding: 2px;
+  border-radius: 8px;
+  line-height: 1.15;
+}
+.calendar-dialog .calendar-table .calendar-day small {
+  min-width: 16px;
+  padding: 0 2px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / .66);
+}
+.calendar-dialog .calendar-holiday .calendar-day small {
+  background: rgb(255 255 255 / .20);
+}
+.calendar-dialog .calendar-table .calendar-day:focus-visible {
+  outline-offset: 0;
+}
+@media (max-width: 767px) {
+  .calendar-dialog .calendar-table {
+    --calendar-cell-height: 36px;
+    border-spacing: 2px;
+  }
+}
