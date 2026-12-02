@@ -154,3 +154,8 @@
  .hero-departure-choices button{width:100%; max-width:24rem; text-align:left}
  .hero-departure-choices button span{margin-inline-start:auto}
 }
+
+.hero-departure-choices button .hero-departure-action {
+  color: #086459;
+  font-weight: 750;
+}

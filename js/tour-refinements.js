@@ -23,16 +23,24 @@
     const dateLabel=document.createElement('strong');dateLabel.textContent=range.shortLabel;
     const price=document.createElement('span');price.textContent=special?TripDateUtils.formatPrice(special.price):trip.price;
     const availability=document.createElement('small');availability.textContent=TripDateUtils.departureStatus(trip,range.key).label;
-    button.append(dateLabel,price,availability);
+    const action=document.createElement('small');action.textContent='Select this date →';
+    action.className='hero-departure-action';
+    price.textContent+=' / person';
+    button.append(dateLabel,price,availability,action);
     if(special){const note=document.createElement('small');note.textContent=special.note;button.append(note);}
     button.addEventListener('click',()=>{
      if(![...select.options].some(o=>o.value===range.originalLabel&&!o.disabled))return;
      select.value=range.originalLabel;
      select.dispatchEvent(new Event('change',{bubbles:true}));
+     const card=document.getElementById('bookingCard');
+     select.focus({preventScroll:true});
+     card?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     });
     choices.append(button);quickButtons.set(range.key,button);
    }
    choices.hidden=false;
+   const otherDates=heading.querySelector('.trip-dates-shortcut');
+   if(otherDates && select.options.length>2) otherDates.textContent='See other dates ↓';
   }
   const syncFacts=()=>{
    const chosen=TripDateUtils.parseTripDateRange(select?.value||'');
