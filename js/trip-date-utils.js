@@ -282,7 +282,7 @@
         }[character]));
     }
 
-    function renderTripDateTags(trip, referenceDate, limit, {showRemaining = true, departureLink} = {}) {
+    function renderTripDateTags(trip, referenceDate, limit, {showRemaining = true, departureLink, hideAvailableStatus = false} = {}) {
         const tags = getTripDateTags(trip, referenceDate, limit);
 
         if (tags.visible.length === 0) {
@@ -299,7 +299,7 @@
             return `
             <${tag} class="trip-date-tag"${href ? ` href="${escapeHTML(href)}"` : ''} title="${escapeHTML(date.fullLabel)}">
                 <time datetime="${date.startKey}">${escapeHTML(date.shortLabel)}</time>
-                <span class="departure-status" data-status="${status.key}">${status.label}</span>
+                ${hideAvailableStatus && status.key === 'available' ? '' : `<span class="departure-status" data-status="${status.key}">${status.label}</span>`}
             </${tag}>`;
         }).join('');
         const remaining = showRemaining && tags.remaining > 0

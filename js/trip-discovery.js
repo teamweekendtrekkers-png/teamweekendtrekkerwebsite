@@ -108,7 +108,7 @@
         const fallback = safeImage(trip.image) && trip.image !== imagePath(trip) ? trip.image : 'images/logo.jpg';
         const selectedExperiences = experiencesFor(trip);
         const labels = selectedExperiences.map(key => key === 'other' ? String(trip.badge || 'Trip') : experiences[key]);
-        const dateOptions = {showRemaining: false, departureLink: date => links.departureUrl?.(trip.id, date.originalLabel)};
+        const dateOptions = {showRemaining: false, hideAvailableStatus: state.compact && state.enhanced, departureLink: date => links.departureUrl?.(trip.id, date.originalLabel)};
         const photo = typeof ResponsiveImages !== 'undefined'
             ? ResponsiveImages.attributes(imagePath(trip), trip.cardFocalPoint, state.photo)
             : 'src="' + escape(imagePath(trip)) + '"';

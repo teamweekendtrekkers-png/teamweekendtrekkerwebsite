@@ -92,7 +92,7 @@
                             <span><i class="fas fa-clock" aria-hidden="true"></i> ${escapeHTML(trip.duration || 'Multiple Days')}</span>
                             <span><i class="fas fa-signal" aria-hidden="true"></i> ${escapeHTML(trip.difficulty || 'Moderate')}</span>
                         </div>
-                        ${TripDateUtils.renderTripDateTags(trip, referenceDate)}
+                        ${TripDateUtils.renderTripDateTags(trip, referenceDate, 3, {hideAvailableStatus: true})}
                         <div class="trip-footer">
                             <span class="trip-price">${escapeHTML(trip.price || '')}</span>
                             <a href="${TripLinks.detailUrl(trip.id)}" class="btn btn-small">Explore</a>
