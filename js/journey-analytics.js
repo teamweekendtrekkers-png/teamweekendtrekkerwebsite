@@ -26,6 +26,27 @@ function createTracker(env){
  let enabled=false,session=null,queue=[],seen=new Set(),timer=null,stopped=false;
  const read=(key)=>{try{return env.storage.getItem(key);}catch{return null;}};
  const write=(key,value)=>{try{env.storage.setItem(key,value);}catch{}};
+ const handoffKey='twt-journey-handoff';
+ function handoff(){
+  try{
+   const saved=JSON.parse(read(handoffKey));
+   return saved?.session===session&&Array.isArray(saved.events)
+    ?saved.events.slice(-20).filter(event=>event&&uuid.test(event.id)&&
+      ['trip_view','date_selected'].includes(event.name)&&clean(event.name,event.trip)?.trip)
+    :[];
+  }catch{return [];}
+ }
+ // Replay the same event IDs in the checkout batch. If the trip page already
+ // sent them, the server deduplicates them. Direct checkout has no handoff.
+ function replayTrip(trip){
+  for(const event of handoff()){
+   if(event.trip!==trip)continue;
+   const key=JSON.stringify(clean(event.name,event.trip));
+   if(seen.has(key))continue;
+   seen.add(key);
+   queue.push({...clean(event.name,event.trip),id:event.id});
+  }
+ }
  let channel='direct';
  async function flush(){
   timer=null;if(!enabled||!queue.length||stopped)return;
@@ -38,9 +59,9 @@ function createTracker(env){
   }
   if(queue.length&&enabled&&!timer)timer=env.schedule(flush,1000);
  }
- function track(name,trip,error){if(!enabled||stopped)return;const event=clean(name,trip,error);if(!event)return;const key=JSON.stringify(event);if(seen.has(key))return;seen.add(key);if(seen.size>200)return;queue.push({...event,id:env.randomUUID()});if(!timer)timer=env.schedule(flush,1000);}
- function consent(value){enabled=value===true&&!env.privacySignal;stopped=!enabled;if(!enabled){queue=[];if(timer)env.cancel(timer);timer=null;session=null;seen.clear();try{env.storage.removeItem('twt-journey-session');env.storage.removeItem('twt-journey-source');}catch{}return;}channel=read('twt-journey-source');if(!['direct','google','instagram','whatsapp','facebook','referral','campaign'].includes(channel)){channel=source(env.referrer,env.location);write('twt-journey-source',channel);}let saved=read('twt-journey-session');let data;try{data=JSON.parse(saved);}catch{}if(data&&uuid.test(data.id)&&env.now()-data.created<86400000&&env.now()>=data.created)session=data.id;else{channel=source(env.referrer,env.location);write('twt-journey-source',channel);session=env.randomUUID();write('twt-journey-session',JSON.stringify({id:session,created:env.now()}));}track('site_visit');}
- return {track,consent,flush,get enabled(){return enabled;}};
+ function track(name,trip,error){if(!enabled||stopped)return;const event=clean(name,trip,error);if(!event)return;const key=JSON.stringify(event);if(seen.has(key))return;seen.add(key);if(seen.size>200)return;const recorded={...event,id:env.randomUUID()};queue.push(recorded);if(event.trip&&['trip_view','date_selected'].includes(event.name))write(handoffKey,JSON.stringify({session,events:[...handoff(),recorded].slice(-20)}));if(!timer)timer=env.schedule(flush,1000);}
+ function consent(value){enabled=value===true&&!env.privacySignal;stopped=!enabled;if(!enabled){queue=[];if(timer)env.cancel(timer);timer=null;session=null;seen.clear();try{env.storage.removeItem('twt-journey-session');env.storage.removeItem('twt-journey-source');env.storage.removeItem(handoffKey);}catch{}return;}channel=read('twt-journey-source');if(!['direct','google','instagram','whatsapp','facebook','referral','campaign'].includes(channel)){channel=source(env.referrer,env.location);write('twt-journey-source',channel);}let saved=read('twt-journey-session');let data;try{data=JSON.parse(saved);}catch{}if(data&&uuid.test(data.id)&&env.now()-data.created<86400000&&env.now()>=data.created)session=data.id;else{channel=source(env.referrer,env.location);write('twt-journey-source',channel);session=env.randomUUID();write('twt-journey-session',JSON.stringify({id:session,created:env.now()}));}track('site_visit');}
+ return {track,consent,flush,replayTrip,get enabled(){return enabled;}};
 }
 function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=w.navigator.globalPrivacyControl===true||w.navigator.doNotTrack==='1';let config=fetch('/js/booking-config.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();});config.catch(()=>{});
  const tracker=createTracker({storage:w.sessionStorage,referrer:d.referrer,location:w.location.href,width:w.innerWidth,privacySignal:blocked,now:()=>Date.now(),randomUUID:()=>w.crypto.randomUUID(),schedule:(fn,ms)=>w.setTimeout(fn,ms),cancel:id=>w.clearTimeout(id),send:async body=>{
@@ -55,7 +76,7 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
   const day=w.TripDateUtils?.parseTripDateRange(label)?.startKey;
   if(id&&day)tracker.track(name,id,day);
  }
- function observeState(){if(!tracker.enabled)return;const id=trip(),checkout=d.getElementById('checkoutForm');if(checkout){tracker.track('checkout_open',id);trackDeparture('departure_checkout',id,new URLSearchParams(w.location.search).get('date'));}else if(d.getElementById('tripTitle')){tracker.track('trip_view',id);const dates=d.getElementById('dateSelect');if(dates?.value){tracker.track('date_selected',id);trackDeparture('departure_selected',id,dates.value);}if(dates&&![...dates.options].some(option=>option.value&&!option.disabled))tracker.track('trip_no_departure',id);}
+ function observeState(){if(!tracker.enabled)return;const id=trip(),checkout=d.getElementById('checkoutForm');if(checkout){tracker.replayTrip(id);tracker.track('checkout_open',id);trackDeparture('departure_checkout',id,new URLSearchParams(w.location.search).get('date'));}else if(d.getElementById('tripTitle')){tracker.track('trip_view',id);const dates=d.getElementById('dateSelect');if(dates?.value){tracker.track('date_selected',id);trackDeparture('departure_selected',id,dates.value);}if(dates&&![...dates.options].some(option=>option.value&&!option.disabled))tracker.track('trip_no_departure',id);}
  const payment=d.getElementById('paymentSection');if(payment&&payment.getClientRects().length&&w.getComputedStyle(payment).display!=='none')tracker.track('payment_shown',id);
  const issue=d.getElementById('bookingIssue');if(issue&&!issue.hidden&&issue.textContent.trim())tracker.track('checkout_error',id,issue.dataset.analyticsCode || 'checkout_unavailable');
  }

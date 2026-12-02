@@ -5,3 +5,26 @@ test('browser privacy signals prevent tracking even after allow',async()=>{const
 test('events and error codes are allowlisted and no free text travels',()=>{assert.equal(clean('phone','secret'),null);assert.deepEqual(clean('checkout_error','../private','customer@example.com'),{name:'checkout_error',trip:null,error:null});assert.equal(clean('payment_submitted','kannur-theyyam').trip,'kannur-theyyam');assert.equal(clean('payment_submitted','trip_1792519339566').trip,'trip_1792519339566');});
 test('source classification uses bounded categories, not full URLs or campaigns',()=>{assert.equal(source('https://google.com/search?q=private','https://site.test'),'google');assert.equal(source('https://site.test/private','https://site.test'),'direct');assert.equal(source('','https://site.test?utm_source=unrecognised-person'),'campaign');assert.equal(source('','https://site.test?utm_source=whatsapp'),'whatsapp');});
 test('storage failure never blocks tracking and 24-hour sessions rotate',async()=>{const {env}=fixture();let count=0;env.storage={getItem:()=>{throw Error();},setItem:()=>{throw Error();},removeItem:()=>{throw Error();}};env.send=async()=>count++;const t=createTracker(env);t.consent(true);await t.flush();assert.equal(count,1);t.consent(false);const f=fixture();f.stored.set('twt-journey-session',JSON.stringify({id:'00000000-0000-4000-8000-111111111111',created:-86400000}));f.t.consent(true);await f.t.flush();assert.notEqual(f.calls[0].p_session,'00000000-0000-4000-8000-111111111111');});
+
+test('fast checkout replays same-trip steps with deduplicatable IDs',async()=>{
+ const {t,env,calls}=fixture();
+ t.consent(true);
+ t.track('trip_view','another-trip');
+ t.track('trip_view','theyyam');
+ t.track('date_selected','theyyam');
+ const checkout=createTracker(env);
+ checkout.consent(true);
+ checkout.replayTrip('theyyam');
+ checkout.track('checkout_open','theyyam');
+ await checkout.flush();
+ await t.flush();
+ const path=calls[0].p_events.slice(1);
+ assert.deepEqual(path.map(event=>event.name),['trip_view','date_selected','checkout_open']);
+ assert.deepEqual(path.slice(0,2),calls[1].p_events.filter(event=>event.trip==='theyyam'));
+ const direct=createTracker(env);
+ direct.consent(true);
+ direct.replayTrip('direct-entry');
+ direct.track('checkout_open','direct-entry');
+ await direct.flush();
+ assert.deepEqual(calls[2].p_events.map(event=>event.name),['site_visit','checkout_open']);
+});
