@@ -46,7 +46,7 @@ end $$;
 reset role;
 set local role anon;
 do $$
-declare credentials jsonb := current_setting('test.pickup_access')::jsonb; result jsonb;
+declare credentials jsonb := current_setting('test.pickup_access')::jsonb; result jsonb; boarding_id uuid;
 begin
   begin
     perform 1 from public.pickup_checkins;
@@ -62,6 +62,17 @@ begin
      or result->'stops'->0->'parties'->0->>'people' is distinct from '2'
      or result::text like '%Other party%' then
     raise exception 'Captain list was incomplete or crossed departures';
+  end if;
+  boarding_id := (result->'stops'->0->'parties'->0->>'boardingId')::uuid;
+  if boarding_id is null or
+     public.pickup_set_boarded_count(credentials->>'username', repeat('0',32), boarding_id, 1) or
+     public.pickup_set_boarded_count(credentials->>'username', credentials->>'password', boarding_id, 3) or
+     not public.pickup_set_boarded_count(credentials->>'username', credentials->>'password', boarding_id, 1) then
+    raise exception 'Boarding permissions or party-size validation failed';
+  end if;
+  result := public.pickup_read_captain_list(credentials->>'username',credentials->>'password');
+  if result->'stops'->0->'parties'->0->>'boarded' is distinct from '1' then
+    raise exception 'Partial boarding count did not persist';
   end if;
 end $$;
 rollback;

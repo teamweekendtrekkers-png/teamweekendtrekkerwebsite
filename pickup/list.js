@@ -4,20 +4,31 @@
   let credentials;
   let revision = 0;
   let busy = false;
+  let manifest;
   const status = text => { el('notice').textContent = text; };
 
   function render(data) {
+    manifest = data;
     el('tripLabel').textContent = `${data.date} · ${data.title}`;
     const total = data.stops.reduce((sum, stop) => sum + stop.parties.reduce((n, row) => n + row.people, 0), 0);
-    el('total').textContent = `${total} travellers checked in`;
-    const items = data.stops.map(stop => {
+    const parties = data.stops.flatMap(stop => stop.parties);
+    const boarding = parties.some(party => party.boardingId);
+    const boarded = parties.reduce((sum, party) => sum + (party.boarded || 0), 0);
+    el('total').textContent = boarding ? `${boarded} of ${total} boarded` : `${total} travellers checked in`;
+    el('boardingFilter').hidden = !boarding;
+    const waitingOnly = boarding && el('waitingOnly').checked;
+    const items = data.stops.flatMap(stop => {
+      const visible = waitingOnly ? stop.parties.filter(party => party.boarded < party.people) : stop.parties;
+      if (!visible.length) return [];
       const section = document.createElement('section');
       const title = document.createElement('h3');
       const detail = document.createElement('p');
       const list = document.createElement('ul');
-      title.textContent = `${stop.name} · ${stop.parties.reduce((sum, row) => sum + row.people, 0)} travellers`;
+      const expected = stop.parties.reduce((sum, party) => sum + party.people, 0);
+      const onBoard = stop.parties.reduce((sum, party) => sum + (party.boarded || 0), 0);
+      title.textContent = `${stop.name} · ${boarding ? `${onBoard} of ${expected} boarded` : `${expected} travellers`}`;
       detail.textContent = [stop.time, stop.landmark].filter(Boolean).join(' · ');
-      for (const party of stop.parties) {
+      for (const party of visible) {
         const row = document.createElement('li');
         const call = document.createElement('a');
         call.href = `tel:${party.phone.replace(/[^0-9+]/g, '')}`;
@@ -25,11 +36,38 @@
         row.append(`${party.name} · ${party.people} travelling · `, call);
         const names = (party.passengers || []).filter(Boolean);
         if (names.length) row.append(document.createElement('br'), `Travelling with ${names.join(', ')}`);
+        if (party.boardingId) {
+          const controls = document.createElement('div');
+          const save = document.createElement('button');
+          save.type = 'button';
+          if (party.people === 1) {
+            save.textContent = party.boarded ? 'Mark as expected' : 'Mark boarded';
+            save.addEventListener('click', () => saveBoarding(party, party.boarded ? 0 : 1, save));
+          } else {
+            const label = document.createElement('label');
+            const count = document.createElement('select');
+            count.setAttribute('aria-label', `Boarded count for ${party.name}`);
+            for (let n = 0; n <= party.people; n++) {
+              count.add(new Option(`${n} of ${party.people}`, n, false, n === party.boarded));
+            }
+            label.append('Boarded ', count);
+            save.textContent = 'Save count';
+            save.addEventListener('click', () => saveBoarding(party, Number(count.value), save));
+            controls.append(label);
+          }
+          controls.append(save);
+          row.append(controls);
+        }
         list.append(row);
       }
       section.append(title, detail, list);
       return section;
     });
+    if (waitingOnly && !items.length) {
+      const message = document.createElement('p');
+      message.textContent = 'Everyone on the list has boarded.';
+      items.push(message);
+    }
     el('groups').replaceChildren(...items);
     const formatter = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'});
     const details = [];
@@ -58,6 +96,8 @@
   function closeList() {
     revision++;
     credentials = null;
+    manifest = null;
+    el('waitingOnly').checked = false;
     el('access').reset();
     el('groups').replaceChildren();
     el('captainDetailRows').replaceChildren();
@@ -87,6 +127,34 @@
     } catch (error) { if (revision === requestId) status(error.message); }
     finally { busy = false; }
   }
+
+  async function saveBoarding(party, boarded, button) {
+    if (!credentials || busy) return;
+    const requestId = ++revision;
+    busy = true;
+    button.disabled = true;
+    try {
+      status('Saving boarding status…');
+      const saved = await pickupApi.request('/rest/v1/rpc/pickup_set_boarded_count', {
+        ...credentials, p_boarding_id: party.boardingId, p_boarded: boarded,
+      });
+      if (revision !== requestId) return;
+      if (!saved) {
+        status('Boarding status could not be saved. Refresh the list and try again.');
+        return;
+      }
+      party.boarded = boarded;
+      render(manifest);
+      status('Boarding status saved.');
+    } catch (error) {
+      if (revision === requestId) status(error.message);
+    } finally {
+      busy = false;
+      button.disabled = false;
+    }
+  }
+
+  el('waitingOnly').addEventListener('change', () => { if (manifest) render(manifest); });
 
   el('access').addEventListener('submit', event => {
     event.preventDefault();
