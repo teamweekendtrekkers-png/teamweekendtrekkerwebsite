@@ -159,3 +159,35 @@
   color: #086459;
   font-weight: 750;
 }
+
+/* Give the booking summary and next step distinct visual weight. */
+.tour-refined #bookingCard {
+  border-top: 3px solid #0c7468;
+}
+.tour-refined #bookingForm .total-price {
+  background: #e9f5ef;
+  color: #153f34;
+  border: 1px solid #c9e2d6;
+  border-radius: 10px;
+  padding: .65rem .75rem;
+}
+.tour-refined #bookingForm :is(select, #bookNowBtn):focus-visible {
+  outline: 2px solid #0a6258;
+  outline-offset: 3px;
+}
+.tour-refined #bookingCard .booking-secondary-actions {
+  border-top: 1px solid #dbe8e0;
+  padding-top: .75rem;
+}
+.hero-departure-choices button .hero-departure-action {
+  border-radius: 6px;
+  background: #e0f2eb;
+  padding: 3px 7px;
+  flex-basis: auto;
+}
+@media (max-width: 767px) {
+  .tour-refined .mobile-booking-section #bookingCard {
+    border-top-width: 3px;
+    border-top-color: #0c7468;
+  }
+}
