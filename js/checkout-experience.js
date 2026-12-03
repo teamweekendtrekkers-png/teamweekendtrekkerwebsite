@@ -77,7 +77,7 @@
   summary.querySelector('h3').textContent='Your Weekend Plan';
   document.querySelector('.summary-trip-info p').textContent=trip.location||'';
   byId('requestViewTrip').href=TripLinks.detailUrl(getTripFromURL());
-  const breakdown=document.createElement('details');breakdown.id='priceBreakdown';breakdown.className='price-breakdown';breakdown.open=!matchMedia('(max-width:767px)').matches;
+  const breakdown=document.createElement('details');breakdown.id='priceBreakdown';breakdown.className='price-breakdown';breakdown.open=!matchMedia('(width < 960px)').matches;
   const label=document.createElement('summary');label.id='priceBreakdownLabel';label.textContent='Price breakdown';breakdown.append(label);
   const priceRow=byId('summaryUnitPrice').closest('.summary-row'),subtotalRow=byId('summarySubtotal').closest('.summary-row');priceRow.before(breakdown);breakdown.append(priceRow,subtotalRow,byId('couponSavingsRow'));
   byId('summaryFacts').textContent=[trip.duration,trip.departureCity&&'Departing '+trip.departureCity].filter(Boolean).join(' · ');
@@ -87,7 +87,7 @@
   const summaryBody=document.createElement('div');summaryBody.className='trip-summary-body';
   while(summary.firstChild)summaryBody.append(summary.firstChild);
   disclosure.append(disclosureTitle,summaryBody);summary.append(disclosure);updateCompactSummary();
-  const desktop=matchMedia('(min-width:768px)');
+  const desktop=matchMedia('(min-width:960px)');
   const setDisclosure=()=>{disclosure.open=desktop.matches;};setDisclosure();desktop.addEventListener('change',setDisclosure);
 
   byId('checkoutForm').addEventListener('change',event=>{if(event.target.matches('select[id$="-pickup"]'))updateCompactSummary();});
@@ -96,7 +96,7 @@
   [anchor,byId('notes').closest('.form-group')].forEach(node=>optional.append(node));
   byId('fullName').autocomplete='name';byId('email').autocomplete='email';byId('phone').autocomplete='tel';byId('altPhone').autocomplete='tel';
   const support=document.querySelector('.support-card');support.classList.remove('support-locked');
-  const help=document.createElement('details');help.className='checkout-help';help.open=!matchMedia('(max-width:767px)').matches;
+  const help=document.createElement('details');help.className='checkout-help';help.open=!matchMedia('(width < 960px)').matches;
   const helpTitle=document.createElement('summary');helpTitle.textContent='Questions about this trip?';help.append(helpTitle,document.querySelector('.summary-note'),support);summary.append(help);
   byId('changeBooking').addEventListener('click',()=>{disclosure.open=true;});
   byId('checkoutForm').addEventListener('submit',event=>{event.preventDefault();window.submitDetails();});
