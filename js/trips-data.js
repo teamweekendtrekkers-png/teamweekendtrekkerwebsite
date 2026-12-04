@@ -884,7 +884,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Oct - Dec",
         duration: "2D/1N",
-        availableDates: ["Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026", "Jan 1-3, 2027"],
+        availableDates: ["Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026", "Jan 1-3, 2027", "Dec 25-27, 2026"],
         about: "One weekend. Three incredible destinations. A journey worth experiencing.\n\nEscape Bengaluru on a memorable road trip through Srisailam, Yaganti and Belum Caves, where spirituality meets nature, history and adventure.\n\nSeek blessings at the sacred Mallikarjuna Jyotirlinga, surrounded by the Nallamala Hills. Discover the ancient Yaganti Temple, famous for its remarkable rock formations and legendary growing Nandi. Venture underground to explore Belum Caves, one of India's longest natural cave systems.\n\nFrom divine temples to fascinating underground wonders, this weekend brings together unforgettable experiences, beautiful landscapes and new friendships.",
         highlights: ["\uD83D\uDED5 Mallikarjuna Jyotirlinga – Seek blessings at one of India's 12 sacred Jyotirlingas.", "\uD83C\uDF04 Srisaila Sikharam – Enjoy panoramic views of the beautiful Nallamala Hills.", "\uD83C\uDF3F Paladhara–Panchadhara – Discover peaceful surroundings steeped in spiritual significance.", "\uD83D\uDE4F Hatakeswaram Temple – Visit an ancient Shiva shrine near Srisailam.", "\uD83D\uDEA1 Patalganga – Enjoy scenic Krishna River views and an optional ropeway experience.", "\uD83D\uDED5 Yaganti Temple – Explore a historic Shiva temple surrounded by remarkable rock formations, sacred caves and the legendary growing Nandi.", "\uD83E\uDEA8 Belum Caves – Explore underground tunnels, limestone formations and naturally sculpted chambers."],
         itinerary: [
@@ -923,7 +923,7 @@ const tripsData = {
         difficulty: "Easy-Moderate",
         bestTime: "",
         duration: "2D/1N",
-        availableDates: ["Nov 13-15, 2026", "Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Jan 1-3, 2027"],
+        availableDates: ["Nov 13-15, 2026", "Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Jan 1-3, 2027", "Dec 11-13, 2026", "Dec 18-20, 2026", "Dec 25-27, 2026"],
         about: "Forget the usual weekend getaway. This time, let's climb something extraordinary!\n\nDiscover Badami, where towering sandstone cliffs become your adventure playground and centuries-old temples tell stories of Karnataka's glorious past.\n\nExperience the thrill of rock climbing and rappelling, explore magnificent cave temples, enjoy a peaceful sunset at Agastya Lake, and discover the architectural wonders of Aihole and Pattadakal.\n\nA perfect mix of adventure, heritage, scenic landscapes and new friendships — all in one unforgettable weekend!",
         highlights: ["\uD83E\uDDD7 Experience the thrill of rock climbing on Badami's sandstone cliffs.", "\uD83E\uDEA2 Challenge yourself with guided rappelling activities.", "\uD83C\uDFDB️ Explore the magnificent Badami Cave Temples.", "\uD83D\uDED5 Visit the historic Bhutanatha Temple beside Agastya Lake.", "\uD83C\uDF05 Enjoy beautiful sunset views at Agastya Lake.", "\uD83C\uDFF0 Discover Pattadakal, a UNESCO World Heritage Site.", "\uD83C\uDFFA Explore the ancient Chalukyan temples of Aihole.", "\uD83D\uDE4F Visit Mahakuta and Banashankari Temples.", "\uD83D\uDE90 Enjoy a fun-filled road trip with fellow travellers."],
         itinerary: [
