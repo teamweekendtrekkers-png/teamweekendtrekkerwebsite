@@ -24,7 +24,7 @@ const tripsData = {
         difficulty: "Moderate",
         bestTime: "July - Dec",
         duration: "2D/1N",
-        availableDates: ["Dec 4-6, 2026"],
+        availableDates: ["Dec 4-6, 2026", "Jan 1-3, 2027"],
         about: "Escape to the heart of the Western Ghats with a weekend packed with adventure, waterfalls, rainforest trails, scenic viewpoints, an off-road jeep ride, and peaceful Malenadu landscapes. Trek to Kodachadri Peak, unwind at Hidlumane Falls, and return with unforgettable memories.",
         highlights: ["\uD83C\uDF3F Kodachadri Trek – Trek through misty forests to a breathtaking summit.", "\uD83D\uDCA6 Hidlumane Falls – Refresh at a beautiful multi-tiered waterfall.", "\uD83D\uDE99 Jeep Ride (Optional) – Thrilling off-road adventure through forest trails.", "\uD83D\uDCA7 Devagange Ponds – Relax by peaceful natural poo", "\uD83C\uDFEF Nagara Fort – Explore a historic fort with scenic views.", "\uD83C\uDFAC Malgudi Museum (Optional) – Relive the charm of R.K. Narayan's Malgudi.", "\uD83C\uDF3F Rainforest Trails – Walk through lush forests and streams.", "\uD83D\uDCF8 Mountain Views – Capture stunning Western Ghats landscapes.", "\uD83C\uDFE1 Homestay Stay – Enjoy local food and a peaceful stay.", "\uD83D\uDD25 Campfire Night – Good food, music, and great company.", "\uD83D\uDC9A Perfect Weekend – Adventure, nature, and unforgettable memories."],
         itinerary: [
@@ -67,9 +67,9 @@ const tripsData = {
         distance: "350 km from Bangalore",
         elevation: "Sea level",
         difficulty: "Easy",
-        bestTime: "Oct - Dec",
+        bestTime: "Dec - Mar",
         duration: "2D/1N",
-        availableDates: ["Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026", "Dec 24-26, 2026", "Dec 25-27, 2026"],
+        availableDates: ["Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026", "Dec 24-26, 2026", "Dec 25-27, 2026", "Jan 1-3, 2027"],
         departurePricing: {"2026-12-24/2026-12-26":{"price":6499,"note":"Christmas Special Price"},"2026-12-25/2026-12-27":{"price":6499,"note":"Christmas Special Price"}},
         about: "Step into the mystical world of Theyyam, where ancient rituals, powerful drumbeats and vibrant traditions come alive! \uD83D\uDD25\n\nJourney through Kannur & Thalassery to witness sacred Theyyam performances, explore historic forts, soak in beautiful coastal sunsets and savour authentic Malabar flavours.\n\nFrom fascinating cultural experiences to unforgettable moments with fellow travellers, this is no ordinary weekend getaway!\n\n✨ One Weekend. Ancient Traditions. Unforgettable Memories!",
         highlights: ["\uD83D\uDD25 Experience the magical Theyyam performance & receive divine blessings", "\uD83D\uDE4F Visit the famous Parassinikadavu Sri Muthappan Temple(Famosly known for welcoming dogs and pet)", "⛴️ Enjoy a scenic backwater ferry ride", "\uD83C\uDFAD Explore the fascinating folklore behind Theyyam", "\uD83C\uDFF0 Explore historic forts, street art & local markets", "⛪ Discover charming churches & hidden beaches", "\uD83C\uDF05 Enjoy beautiful coastal sunsets", "\uD83C\uDFA8 Walk through the colourful Graffiti Street", "\uD83E\uDD1D Travel with strangers, return with friends!"],
@@ -113,7 +113,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Sept - Nov",
         duration: "2D/1N",
-        availableDates: ["Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026"],
+        availableDates: ["Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026", "Jan 1-3, 2027"],
         about: "An offbeat weekend escape through misty mountains, hidden waterfalls, scenic treks, coffee estates, and thrilling jeep rides—all in one unforgettable adventure.",
         highlights: ["Hidden Waterfalls – Take a refreshing dip in pristine waterfalls tucked away in the Western Ghats.", "Doddabetta Trek – Trek through dense forests to a breathtaking summit with panoramic mountain views", "Mallalli Waterfalls – Witness one of Karnataka's most spectacular waterfalls in full flow.", "Coffee Estate Walk – Wander through lush coffee plantations surrounded by mist-covered hills.", "Manjarabad Fort – Explore the historic star-shaped fort overlooking the valleys of Sakleshpur.", "Ancient Shiva Temple – Visit a peaceful temple nestled amidst nature.", "Scenic Western Ghats Drive – Travel through winding roads, misty hills, forests, and coffee plantations."],
         itinerary: [
@@ -589,7 +589,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Oct - Jan",
         duration: "2D/1N",
-        availableDates: ["Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026", "Dec 25-27, 2026"],
+        availableDates: ["Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026", "Dec 25-27, 2026", "Jan 1-3, 2027"],
         about: "Journey to the sacred island of Rameswaram, where Lord Rama built the legendary bridge to Lanka! Visit the magnificent Ramanathaswamy Temple with its stunning corridor of 1,212 ornate pillars (world's longest!), explore the haunting beauty of Dhanushkodi ghost town, and witness the UNESCO gem Brihadeeswara Temple in Thanjavur.\n\nThis spiritual circuit covers the most sacred sites associated with the Ramayana and the royal Chola heritage.",
         highlights: ["Ramanathaswamy Temple - 12 Jyotirlingas", "Dhanushkodi Ghost Town & Beach", "Pamban Bridge - Iconic sea bridge", "Ram Setu Viewpoint", "Dhanushkodi Lighthouse", "Brihadeeswara Temple (UNESCO)", "Thanjavur Maratha Palace", "Kothanda Ramar Temple"],
         itinerary: [
@@ -884,7 +884,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Oct - Dec",
         duration: "2D/1N",
-        availableDates: ["Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026"],
+        availableDates: ["Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Dec 11-13, 2026", "Dec 18-20, 2026", "Jan 1-3, 2027"],
         about: "One weekend. Three incredible destinations. A journey worth experiencing.\n\nEscape Bengaluru on a memorable road trip through Srisailam, Yaganti and Belum Caves, where spirituality meets nature, history and adventure.\n\nSeek blessings at the sacred Mallikarjuna Jyotirlinga, surrounded by the Nallamala Hills. Discover the ancient Yaganti Temple, famous for its remarkable rock formations and legendary growing Nandi. Venture underground to explore Belum Caves, one of India's longest natural cave systems.\n\nFrom divine temples to fascinating underground wonders, this weekend brings together unforgettable experiences, beautiful landscapes and new friendships.",
         highlights: ["\uD83D\uDED5 Mallikarjuna Jyotirlinga – Seek blessings at one of India's 12 sacred Jyotirlingas.", "\uD83C\uDF04 Srisaila Sikharam – Enjoy panoramic views of the beautiful Nallamala Hills.", "\uD83C\uDF3F Paladhara–Panchadhara – Discover peaceful surroundings steeped in spiritual significance.", "\uD83D\uDE4F Hatakeswaram Temple – Visit an ancient Shiva shrine near Srisailam.", "\uD83D\uDEA1 Patalganga – Enjoy scenic Krishna River views and an optional ropeway experience.", "\uD83D\uDED5 Yaganti Temple – Explore a historic Shiva temple surrounded by remarkable rock formations, sacred caves and the legendary growing Nandi.", "\uD83E\uDEA8 Belum Caves – Explore underground tunnels, limestone formations and naturally sculpted chambers."],
         itinerary: [
@@ -923,7 +923,7 @@ const tripsData = {
         difficulty: "Easy-Moderate",
         bestTime: "",
         duration: "2D/1N",
-        availableDates: ["Nov 13-15, 2026", "Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026"],
+        availableDates: ["Nov 13-15, 2026", "Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Jan 1-3, 2027"],
         about: "Forget the usual weekend getaway. This time, let's climb something extraordinary!\n\nDiscover Badami, where towering sandstone cliffs become your adventure playground and centuries-old temples tell stories of Karnataka's glorious past.\n\nExperience the thrill of rock climbing and rappelling, explore magnificent cave temples, enjoy a peaceful sunset at Agastya Lake, and discover the architectural wonders of Aihole and Pattadakal.\n\nA perfect mix of adventure, heritage, scenic landscapes and new friendships — all in one unforgettable weekend!",
         highlights: ["\uD83E\uDDD7 Experience the thrill of rock climbing on Badami's sandstone cliffs.", "\uD83E\uDEA2 Challenge yourself with guided rappelling activities.", "\uD83C\uDFDB️ Explore the magnificent Badami Cave Temples.", "\uD83D\uDED5 Visit the historic Bhutanatha Temple beside Agastya Lake.", "\uD83C\uDF05 Enjoy beautiful sunset views at Agastya Lake.", "\uD83C\uDFF0 Discover Pattadakal, a UNESCO World Heritage Site.", "\uD83C\uDFFA Explore the ancient Chalukyan temples of Aihole.", "\uD83D\uDE4F Visit Mahakuta and Banashankari Temples.", "\uD83D\uDE90 Enjoy a fun-filled road trip with fellow travellers."],
         itinerary: [
