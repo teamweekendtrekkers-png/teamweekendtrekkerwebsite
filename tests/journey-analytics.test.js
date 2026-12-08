@@ -28,3 +28,11 @@ test('fast checkout replays same-trip steps with deduplicatable IDs',async()=>{
  await direct.flush();
  assert.deepEqual(calls[2].p_events.map(event=>event.name),['site_visit','checkout_open']);
 });
+
+test('device metadata uses bounded categories and layout widths',()=>{
+ const {deviceCategories}=require('../js/journey-analytics');
+ const device=deviceCategories({userAgent:'Android 14; example-model Chrome/123'},389);
+ assert.deepEqual(device,{p_platform:'android',p_browser:'chrome',p_width_band:'360-389'});
+ assert.equal(deviceCategories({platform:'MacIntel',userAgent:'Safari/123',maxTouchPoints:5},768).p_platform,'ios');
+ assert.equal(deviceCategories({},0).p_width_band,'unknown');
+});

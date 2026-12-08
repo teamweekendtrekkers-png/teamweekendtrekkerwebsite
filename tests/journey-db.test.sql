@@ -60,4 +60,20 @@ do $$ begin
  if not exists(select 1 from public.bookings where booking_reference='old-pending' and confirmed_at is not null)
  then raise exception 'Booking transition did not record confirmed_at';end if;
 end $$;
+set local role anon;
+select public.twt_track_journey_v2('55555555-5555-4555-8555-555555555555','direct','mobile',
+ '[{"id":"00000000-0000-4000-8000-000000000091","name":"trip_view","trip":"device-example","availability":"bookable"},
+   {"id":"00000000-0000-4000-8000-000000000092","name":"date_selected","trip":"device-example"},
+   {"id":"00000000-0000-4000-8000-000000000093","name":"checkout_clicked","trip":"device-example"}]',
+ 'android','chrome','390-429');
+reset role;
+set local role authenticated;
+do $$ declare report jsonb; begin
+ report:=public.twt_journey_report((now() at time zone 'Asia/Kolkata')::date,
+  (now() at time zone 'Asia/Kolkata')::date,'device-example','mobile');
+ if report->'device_breakdown'->0->>'platform' is distinct from 'android'
+ or report->'device_breakdown'->0->>'bookable_dates' is distinct from '1'
+ or report->'booking_intent'->>'checkout_clicked' is distinct from '1'
+ then raise exception 'Device and booking intent counts are incorrect'; end if;
+end $$;
 rollback;

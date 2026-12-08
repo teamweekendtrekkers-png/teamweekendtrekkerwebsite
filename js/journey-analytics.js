@@ -1,7 +1,8 @@
 /* Anonymous session journey analytics. No contact fields, UTRs, URLs or free text. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',()=>api.install(root));else api.install(root);})(typeof window==='undefined'?null:window,function(){
 'use strict';
-const events=new Set(['site_visit','trip_view','date_selected','checkout_open','payment_shown','payment_submitted','booking_requested','upi_copied','qr_downloaded','checkout_error','search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout']);
+const intentEvents=new Set(['dates_opened','checkout_clicked','whatsapp_clicked']);
+const events=new Set([...intentEvents,'site_visit','trip_view','date_selected','checkout_open','payment_shown','payment_submitted','booking_requested','upi_copied','qr_downloaded','checkout_error','search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout']);
 const errors=new Set(['date_unavailable','payment_unavailable','checkout_unavailable','booking_submit_failed','qr_failed','pickup_missing','invalid_traveller_details']);
 const extendedEvent = event => ['search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout'].includes(event.name) || ['pickup_missing','invalid_traveller_details'].includes(event.error);
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -11,6 +12,18 @@ function source(referrer,location){
  const classify=value=>/instagram|(^|\.)ig($|\.)/.test(value)?'instagram':/google/.test(value)?'google':/whatsapp|wa\.me/.test(value)?'whatsapp':/facebook|fb\./.test(value)?'facebook':null;
  if(tag)return classify(tag)||'campaign';
  try{const ref=new URL(referrer);if(ref.hostname===url.hostname)return 'direct';return classify(ref.hostname)||'referral';}catch{return 'direct';}
+}
+function deviceCategories(navigator,width){
+ const ua=navigator.userAgent||'';
+ const platformText=navigator.userAgentData?.platform||navigator.platform||ua;
+ const platform=/Android/i.test(ua+' '+platformText)?'android':
+  /iPhone|iPad|iPod/i.test(ua+' '+platformText)||(/Mac/i.test(platformText)&&navigator.maxTouchPoints>1)?'ios':
+  /Windows|Win32/i.test(platformText)?'windows':/Mac/i.test(platformText)?'macos':platformText?'other':'unknown';
+ const browser=/Edg|EdgiOS|EdgA/i.test(ua)?'edge':/FxiOS|Firefox/i.test(ua)?'firefox':
+  /CriOS|Chrome/i.test(ua)?'chrome':/Safari/i.test(ua)?'safari':ua?'other':'unknown';
+ const widthBand=!(width>0)?'unknown':width<360?'under360':width<390?'360-389':
+  width<430?'390-429':width<768?'430-767':width<960?'768-959':'960plus';
+ return {p_platform:platform,p_browser:browser,p_width_band:widthBand};
 }
 function clean(name,trip,error){
  if(!events.has(name))return null;
@@ -44,7 +57,9 @@ function createTracker(env){
    const key=JSON.stringify(clean(event.name,event.trip));
    if(seen.has(key))continue;
    seen.add(key);
-   queue.push({...clean(event.name,event.trip),id:event.id});
+   const replayed={...clean(event.name,event.trip),id:event.id};
+   if(event.name==='trip_view'&&['bookable','unavailable'].includes(event.availability))replayed.availability=event.availability;
+   queue.push(replayed);
   }
  }
  let channel='direct';
@@ -59,7 +74,7 @@ function createTracker(env){
   }
   if(queue.length&&enabled&&!timer)timer=env.schedule(flush,1000);
  }
- function track(name,trip,error){if(!enabled||stopped)return;const event=clean(name,trip,error);if(!event)return;const key=JSON.stringify(event);if(seen.has(key))return;seen.add(key);if(seen.size>200)return;const recorded={...event,id:env.randomUUID()};queue.push(recorded);if(event.trip&&['trip_view','date_selected'].includes(event.name))write(handoffKey,JSON.stringify({session,events:[...handoff(),recorded].slice(-20)}));if(!timer)timer=env.schedule(flush,1000);}
+ function track(name,trip,error,availability){if(!enabled||stopped)return;const event=clean(name,trip,error);if(!event)return;const key=JSON.stringify(event);if(seen.has(key))return;seen.add(key);if(seen.size>200)return;const recorded={...event,id:env.randomUUID()};if(name==='trip_view'&&['bookable','unavailable'].includes(availability))recorded.availability=availability;queue.push(recorded);if(event.trip&&['trip_view','date_selected'].includes(event.name))write(handoffKey,JSON.stringify({session,events:[...handoff(),recorded].slice(-20)}));if(!timer)timer=env.schedule(flush,1000);}
  function consent(value){enabled=value===true&&!env.privacySignal;stopped=!enabled;if(!enabled){queue=[];if(timer)env.cancel(timer);timer=null;session=null;seen.clear();try{env.storage.removeItem('twt-journey-session');env.storage.removeItem('twt-journey-source');env.storage.removeItem(handoffKey);}catch{}return;}channel=read('twt-journey-source');if(!['direct','google','instagram','whatsapp','facebook','referral','campaign'].includes(channel)){channel=source(env.referrer,env.location);write('twt-journey-source',channel);}let saved=read('twt-journey-session');let data;try{data=JSON.parse(saved);}catch{}if(data&&uuid.test(data.id)&&env.now()-data.created<86400000&&env.now()>=data.created)session=data.id;else{channel=source(env.referrer,env.location);write('twt-journey-source',channel);session=env.randomUUID();write('twt-journey-session',JSON.stringify({id:session,created:env.now()}));}track('site_visit');}
  return {track,consent,flush,replayTrip,get enabled(){return enabled;}};
 }
@@ -67,7 +82,14 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
  const tracker=createTracker({storage:w.sessionStorage,referrer:d.referrer,location:w.location.href,width:w.innerWidth,privacySignal:blocked,now:()=>Date.now(),randomUUID:()=>w.crypto.randomUUID(),schedule:(fn,ms)=>w.setTimeout(fn,ms),cancel:id=>w.clearTimeout(id),send:async body=>{
   config=config||fetch('/js/booking-config.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json();});const c=await config;
   if(c.enabled!==true||c.endpoint!=='https://vdxunrhcahgkwtzvjjdj.supabase.co/functions/v1/booking-request'||typeof c.anonKey!=='string')return;
-  await fetch('https://vdxunrhcahgkwtzvjjdj.supabase.co/rest/v1/rpc/twt_track_journey',{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,signal:AbortSignal.timeout(8000)});
+  const endpoint='https://vdxunrhcahgkwtzvjjdj.supabase.co/rest/v1/rpc/twt_track_journey';
+  const post=(url,payload)=>fetch(url,{method:'POST',headers:{apikey:c.anonKey,'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:true,signal:AbortSignal.timeout(8000)});
+  const response=await post(endpoint+'_v2',{...body,...deviceCategories(w.navigator,w.innerWidth)});
+  if(response.status===404){
+   const oldEvents=body.p_events.filter(event=>!intentEvents.has(event.name))
+    .map(({availability,...event})=>event);
+   if(oldEvents.length)await post(endpoint,{...body,p_events:oldEvents});
+  }
  }});
  w.TwtJourney=tracker;
  const trip=()=>{try{return typeof w.getTripFromURL==='function'?w.getTripFromURL():w.currentTrip?.id||null;}catch{return null;}};
@@ -76,12 +98,20 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
   const day=w.TripDateUtils?.parseTripDateRange(label)?.startKey;
   if(id&&day)tracker.track(name,id,day);
  }
- function observeState(){if(!tracker.enabled)return;const id=trip(),checkout=d.getElementById('checkoutForm');if(checkout){tracker.replayTrip(id);tracker.track('checkout_open',id);trackDeparture('departure_checkout',id,new URLSearchParams(w.location.search).get('date'));}else if(d.getElementById('tripTitle')){tracker.track('trip_view',id);const dates=d.getElementById('dateSelect');if(dates?.value){tracker.track('date_selected',id);trackDeparture('departure_selected',id,dates.value);}if(dates&&![...dates.options].some(option=>option.value&&!option.disabled))tracker.track('trip_no_departure',id);}
+ function observeState(){if(!tracker.enabled)return;const id=trip(),checkout=d.getElementById('checkoutForm');if(checkout){tracker.replayTrip(id);tracker.track('checkout_open',id);trackDeparture('departure_checkout',id,new URLSearchParams(w.location.search).get('date'));}else if(d.getElementById('tripTitle')){const dates=d.getElementById('dateSelect');const canBook=dates&&[...dates.options].some(option=>option.value&&!option.disabled);tracker.track('trip_view',id,null,dates?(canBook?'bookable':'unavailable'):undefined);if(dates?.value){tracker.track('date_selected',id);trackDeparture('departure_selected',id,dates.value);}if(dates&&![...dates.options].some(option=>option.value&&!option.disabled))tracker.track('trip_no_departure',id);}
  const payment=d.getElementById('paymentSection');if(payment&&payment.getClientRects().length&&w.getComputedStyle(payment).display!=='none')tracker.track('payment_shown',id);
  const issue=d.getElementById('bookingIssue');if(issue&&!issue.hidden&&issue.textContent.trim())tracker.track('checkout_error',id,issue.dataset.analyticsCode || 'checkout_unavailable');
  }
  if(saved!=='no'&&!blocked){tracker.consent(true);observeState();}
  d.addEventListener('change',e=>{if(e.target.id==='dateSelect'&&e.target.value){tracker.track('date_selected',trip());trackDeparture('departure_selected',trip(),e.target.value);}});
+ d.addEventListener('click',event=>{
+  const target=event.target;
+  if(!target.closest)return;
+  const id=trip();
+  if(target.closest('#bookNowBtn')&&d.getElementById('dateSelect')?.value)tracker.track('checkout_clicked',id);
+  if(target.closest('#dateSelect,#heroDepartureChoices button,[href$="#bookingCard"]')&&!target.closest('#bookNowBtn'))tracker.track('dates_opened',id);
+  if(target.closest('a[href^="https://wa.me/"],a[href^="https://api.whatsapp.com/"]'))tracker.track('whatsapp_clicked',id);
+ },true);
  d.addEventListener('invalid',event=>{
   const field=event.target;if(!field.closest('#checkoutForm'))return;
   tracker.track('checkout_error',trip(),/^traveller-\d+-pickup$/.test(field.id)?'pickup_missing':'invalid_traveller_details');
@@ -95,5 +125,5 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
  w.addEventListener('pagehide',()=>tracker.flush());
  w.addEventListener('storage',e=>{if(e.key==='twt-analytics-consent'){tracker.consent(e.newValue!=='no');if(tracker.enabled)observeState();}});
 }
-return {source,clean,createTracker,install};
+return {source,clean,createTracker,deviceCategories,install};
 });
