@@ -60,3 +60,18 @@
     white-space: nowrap;
   }
 }
+
+@media (max-width: 420px) {
+  .homepage #featured-trips-grid .trip-image {
+    aspect-ratio: 2.35;
+  }
+  .homepage #featured-trips-grid .trip-content {
+    padding: 10px 12px;
+  }
+  .homepage #featured-trips-grid .trip-card-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
