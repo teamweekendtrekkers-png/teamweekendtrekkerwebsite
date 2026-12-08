@@ -96,6 +96,17 @@ begin
    ) v on true group by 1,2,3
   ) d
  ), '[]'::jsonb),
+ 'checkout_error_breakdown',coalesce((
+  select jsonb_agg(to_jsonb(d) order by d.sessions desc,d.code,d.platform,d.width_band)
+  from (
+   select coalesce(error_code,'checkout_unavailable') as code,
+    coalesce(platform,'unknown') as platform,
+    coalesce(width_band,'unknown') as width_band,
+    count(distinct session_id) as sessions
+   from filtered where event_name='checkout_error'
+   group by 1,2,3
+  ) d
+ ), '[]'::jsonb),
  'booking_intent',coalesce((
   select jsonb_object_agg(event_name,total) from (
    select event_name,count(distinct session_id) as total from filtered
