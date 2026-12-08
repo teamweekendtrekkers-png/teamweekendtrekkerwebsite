@@ -57,7 +57,10 @@
             return terms.every(term => searchable.includes(term));
         });
     }
-    function sortTrips(trips, referenceDate, order = 'next', when = '', recommended = []) {
+    function pricedDeparture(ranges, departure, when) {
+        return ranges.find(range => range.key === departure) || (when ? ranges[0] : undefined);
+    }
+    function sortTrips(trips, referenceDate, order = 'next', when = '', recommended = [], departure = '') {
         if (order === 'manager') {
             const positions = new Map(recommended.map((id, index) => [id, index]));
             return [...trips].sort((a, b) => (positions.get(a.id) ?? recommended.length) - (positions.get(b.id) ?? recommended.length));
@@ -66,10 +69,10 @@
         const keyed = trips.map((trip, index) => ({ trip, index, ranges: dates.getUpcomingDateRanges(trip, referenceDate).filter(range =>
             !window || (range.start.getTime() >= window.start && range.start.getTime() < window.end)) }));
         const rank = item => item.trip.isActive === false ? 2 : item.ranges.length ? 0 : 1;
-        const price = trip => {const value=String(trip.price??'').replace(/[₹,\s]/g,'');return /^\d+(?:\.\d+)?$/.test(value)&&Number(value)>0?Number(value):null;};
+        const price = item => {const range=pricedDeparture(item.ranges,departure,when);const fare=range&&dates.departurePricing(item.trip,range.originalLabel);if(fare)return fare.price;const value=String(item.trip.price??'').replace(/[₹,\s]/g,'');return /^\d+(?:\.\d+)?$/.test(value)&&Number(value)>0?Number(value):null;};
         const compare = (a,b) => {
             if(order==='title')return displayTitle(a.trip).localeCompare(displayTitle(b.trip),'en',{sensitivity:'base'});
-            if(order==='price-asc'||order==='price-desc'){const x=price(a.trip),y=price(b.trip);return x===null?(y===null?0:1):y===null?-1:(order==='price-desc'?-1:1)*(x-y);}
+            if(order==='price-asc'||order==='price-desc'){const x=price(a),y=price(b);return x===null?(y===null?0:1):y===null?-1:(order==='price-desc'?-1:1)*(x-y);}
             return a.ranges[0]&&b.ranges[0]?a.ranges[0].start-b.ranges[0].start:0;
         };
         return keyed.sort((a, b) => rank(a) - rank(b) || compare(a,b) || Number(b.trip.featured === true) - Number(a.trip.featured === true) || a.index - b.index).map(item => item.trip);
@@ -103,7 +106,9 @@
         const ranges = dates.getUpcomingDateRanges(trip, referenceDate).filter(range=>!window||(range.start.getTime()>=window.start&&range.start.getTime()<window.end));
         const scopedTrip=window?{...trip,availableDates:ranges.map(range=>range.originalLabel)}:trip;
         const teaser=String(trip.cardSummary || (Array.isArray(trip.highlights)?trip.highlights[0]||'':''));
-        const selected = ranges.find(range => range.key === state.departure);
+        const selected = pricedDeparture(ranges, state.departure, state.when);
+        const fare = selected && dates.departurePricing(trip, selected.originalLabel);
+        const fareText = selected ? [selected.shortLabel, fare?.note].filter(Boolean).join(' · ') : '';
         const href = selected && typeof links.departureUrl === 'function' ? links.departureUrl(trip.id, selected.originalLabel) : links.detailUrl(trip.id);
         const fallback = safeImage(trip.image) && trip.image !== imagePath(trip) ? trip.image : 'images/logo.jpg';
         const selectedExperiences = experiencesFor(trip);
@@ -123,7 +128,7 @@
             <div class="trip-meta">${trip.duration ? `<span><i class="fas fa-clock" aria-hidden="true"></i> ${escape(trip.duration)}</span>` : ''}${trip.difficulty ? `<span><i class="fas fa-signal" aria-hidden="true"></i> ${escape(trip.difficulty)}</span>` : ''}</div>
             ${trip.departureCity && String(trip.departureCity).trim() ? `<p class="trip-departure-city">Departs from ${escape(String(trip.departureCity).trim().slice(0, 80))}</p>` : ''}
 
-            <div class="trip-footer"><div class="trip-footer-top"><div${state.hidePrice ? ' hidden' : ''}>${renderPrice(trip)}</div><button type="button" class="planner-enquiry trip-card-help" data-enquiry-trip="${escape(trip.id)}" data-enquiry-date="${escape(selected?.originalLabel||'')}" aria-label="${escape('Request a callback about '+title)}">Help me choose</button></div><a href="${escape(href)}" class="btn btn-small trip-card-details" aria-label="${escape((trip.isActive === false ? 'View details for ' : 'View dates and details for ') + title)}">${trip.isActive === false ? 'View Details' : 'View trip'}</a></div></div></article>`;
+            <div class="trip-footer"><div class="trip-footer-top"><div${state.hidePrice ? ' hidden' : ''}>${fare ? renderPrice({price: dates.formatPrice(fare.price)}) : renderPrice(trip)}${fareText ? '<small> · ' + escape(fareText) + '</small>' : ''}</div><button type="button" class="planner-enquiry trip-card-help" data-enquiry-trip="${escape(trip.id)}" data-enquiry-date="${escape(selected?.originalLabel||'')}" aria-label="${escape('Request a callback about '+title)}">Help me choose</button></div><a href="${escape(href)}" class="btn btn-small trip-card-details" aria-label="${escape((trip.isActive === false ? 'View details for ' : 'View dates and details for ') + title)}">${trip.isActive === false ? 'View Details' : 'View trip'}</a></div></div></article>`;
     }
     function attachImageFallbacks(container) {
         if (!container || typeof container.querySelectorAll !== 'function') return;
@@ -332,7 +337,7 @@
                 button.hidden = type !== 'all' && !matchingTypes.has(type);
             });
             const visible = sortTrips(current.category === 'all' ? matching : matching.filter(trip => category(trip) === current.category), referenceDate, order, current.when,
-                config.tripDisplayOrder?.[["week","weekend"].includes(current.when) ? "weekend" : "all"] || []);
+                config.tripDisplayOrder?.[["week","weekend"].includes(current.when) ? "weekend" : "all"] || [], current.departure);
             root.clearTimeout(emptySearchTimer);
             if (!visible.length && (current.query || current.when || current.departure || current.experience !== 'all' || current.category !== 'all')) {
                 emptySearchTimer = root.setTimeout(() => root.TwtJourney?.track('search_no_results'), 600);

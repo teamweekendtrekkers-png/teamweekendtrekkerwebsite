@@ -82,6 +82,7 @@
     document.querySelectorAll('#paymentSection .payment-reminder, #requestReceived .payment-reminder').forEach(n=>n.textContent=reminder);
     el('paymentInstructions').textContent=p.instructions;
     el('paymentInstructions').hidden=!p.instructions;
+    const tripTotal=el('paymentTripTotal');if(tripTotal)tripTotal.textContent=money(window.bookingData.total);
     el('paymentDue').textContent=money(amount().due);el('paymentBalance').textContent=money(amount().balance);
     el('remainingAmount').textContent=amount().balance.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
     el('paymentNote').hidden=true;
