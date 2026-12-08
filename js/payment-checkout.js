@@ -58,7 +58,7 @@
     const journey=el('bookingJourney'),step=direct?(reported?3:started?2:1):(started?2:1);
     if(journey){
       journey.hidden=false;
-      const labels=direct?['Trip details','UPI payment','Team verification']:['Trip details','Team confirmation','Payment'];
+      const labels=direct?['Traveller details','UPI payment','Team verification']:['Traveller details','Team confirmation','Payment'];
       journey.querySelectorAll('[data-booking-step]').forEach((item,index)=>{
         item.querySelector('strong').textContent=labels[index];
         item.dataset.state=index+1===step?'current':index+1<step?'done':'next';
