@@ -85,7 +85,10 @@
                 addField(grid, select, 'Pickup point', index, 'pickup');
                 if (index === 1 && count > 1) card.append(button('Use this pickup point for everyone', () => {
                     if (!select.value) return select.reportValidity();
-                    for (const other of host.querySelectorAll('select')) other.value = select.value;
+                    for (const other of host.querySelectorAll('select[id$="-pickup"]')) {
+                        other.value = select.value;
+                    }
+                    select.dispatchEvent(new Event('change', {bubbles: true}));
                 }));
             } else {
                 const message = document.createElement('p');

@@ -25,6 +25,19 @@
   people.addEventListener('change',labelTotal);labelTotal();
   const nextStep=document.createElement('p');nextStep.className='booking-next-step';nextStep.textContent='Next: traveller details, then UPI payment. Our team reviews payment and availability before confirming your place.';continueButton.after(nextStep);
   const departureState=document.createElement('p');departureState.id='selectedDepartureStatus';departureState.className='departure-status';departureState.setAttribute('role','status');departureState.hidden=true;select.after(departureState);
+  const alternatives=document.createElement('div');
+  alternatives.className='booking-next-step';
+  alternatives.hidden=true;
+  const alternativesLabel=document.createElement('p');
+  alternativesLabel.textContent='No dates are open for this trip. Try another departure or ask us about new dates.';
+  const browse=document.createElement('a');
+  browse.href='trips.html?weekend-trips=1&when=weekend';
+  browse.textContent='Browse trips this weekend';
+  const ask=document.createElement('a');
+  ask.href='https://wa.me/917019235581?text='+encodeURIComponent('Hi! Are there new dates for '+clean(trip.title)+'?');
+  ask.textContent='Ask on WhatsApp';
+  alternatives.append(alternativesLabel,browse,' · ',ask);
+  nextStep.after(alternatives);
   const soldOutNotice=document.createElement('p');soldOutNotice.className='sold-out-notice';soldOutNotice.hidden=true;departureState.after(soldOutNotice);
   const dateFeedback=document.createElement('p');dateFeedback.id='departureFeedback';dateFeedback.className='booking-date-feedback';dateFeedback.setAttribute('role','status');dateFeedback.hidden=true;select.after(dateFeedback);
   select.setAttribute('aria-describedby',[select.getAttribute('aria-describedby'),'departureFeedback'].filter(Boolean).join(' '));
@@ -48,6 +61,7 @@
    select.replaceChildren();const placeholder=new Option(ranges.length?'Choose a date':TripDateUtils.unavailableDateLabel(trip,new Date()),'');select.add(placeholder);
    for(const range of ranges)select.add(new Option(range.originalLabel,range.originalLabel));
    select.disabled=!ranges.length;
+   alternatives.hidden=ranges.length>0;
    const soldOut=TripDateUtils.getUpcomingDateRanges({...trip,closedDepartures:[],soldOutDepartures:[]},new Date()).filter(range=>(trip.soldOutDepartures||[]).includes(range.key));
    soldOutNotice.hidden=!soldOut.length;soldOutNotice.textContent=soldOut.length?'Sold out: '+soldOut.map(range=>range.shortLabel).join(', '):'';
    if(ranges.some(range=>range.originalLabel===chosen))select.value=chosen;
