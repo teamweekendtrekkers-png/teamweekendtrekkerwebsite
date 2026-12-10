@@ -59,14 +59,30 @@
    const loadCollage=()=>{
     if(!desktop.matches)return;
     desktop.removeEventListener('change',loadCollage);
-    const photos=[{path:config.hero.backgroundImage,alt:'Travellers sharing a weekend outdoors'},
-     {path:'images/gallery/kannur-theyyam/img_1792608243209.png',alt:'A group visiting Kannur'},
-     {path:'images/gallery/kannur-theyyam/img_1792608217401.png',alt:'Exploring Thalassery'}];
+    const photos=[{slot:'lead',path:config.hero.backgroundImage,alt:'Travellers sharing a weekend outdoors'},
+     {slot:'left',path:'images/gallery/kannur-theyyam/img_1792608243209.png',alt:'A group visiting Kannur'},
+     {slot:'right',path:'images/gallery/kannur-theyyam/img_1792608217401.png',alt:'Exploring Thalassery'}];
     for(const [index,photo] of photos.entries())if(win.TripDiscovery.safeImage(photo.path)){
      const image=make('img');image.alt=photo.alt;image.loading=index?'lazy':'eager';image.decoding='async';
-     if(win.ResponsiveImages)win.ResponsiveImages.set(image,photo.path,{eager:index===0,sizes:index?'(max-width:1600px) 23vw, 365px':'(max-width:1600px) 46vw, 730px'});
-     else image.src=photo.path;
-     image.addEventListener('error',()=>image.hidden=true,{once:true});collage.append(image);
+     const sizes=index?'(max-width:1600px) 23vw, 365px':'(max-width:1600px) 46vw, 730px';
+     const responsive=win.ResponsiveImages;
+     const covers=config.hero.collage?.[photo.slot];
+     const setPhoto=path=>{
+      if(responsive) responsive.set(image,path,{eager:index===0,sizes});
+      else image.src=path;
+     };
+     let shown='';
+     const updatePhoto=()=>{
+      const path=responsive?.deviceImage?.(covers,win)||photo.path;
+      if(path===shown)return;
+      shown=path;image.hidden=false;setPhoto(path);
+     };
+     image.addEventListener('error',()=>{
+      if(shown===photo.path){image.hidden=true;return;}
+      shown=photo.path;setPhoto(photo.path);
+     });
+     if(covers)win.matchMedia('(min-width:1100px)').addEventListener('change',updatePhoto);
+     updatePhoto();collage.append(image);
     }
     collage.append(make('figcaption','','Shared journeys. New stories.'));
    };

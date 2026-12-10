@@ -19,3 +19,27 @@ test('deferred cards keep device sources inactive until the card approaches view
   assert.match(markup, /data-deferred-srcset="images\/Large%20phone\.png"/);
   assert.doesNotMatch(markup, / srcset=/);
 });
+
+test('homepage normalization keeps safe covers for each placement', () => {
+  const settings = require('../js/homepage-settings');
+  const actual = settings.normalize({
+    version: 1,
+    hero: {
+      deviceImages: { coverSmallPhone: 'images/small.png', coverDesktop: 'images/../bad.png' },
+      collage: { left: { coverTablet: 'images/tablet.jpg' } },
+    },
+    storyHighlights: { enabled: true, items: [{
+      name: 'Trips', image: 'images/story.png',
+      url: 'https://www.instagram.com/stories/highlights/123/',
+      deviceImages: { coverLargePhone: 'images/story-phone.png' },
+    }] },
+  });
+  assert.deepEqual(actual.hero.deviceImages, { coverSmallPhone: 'images/small.png' });
+  assert.deepEqual(actual.hero.collage, { left: { coverTablet: 'images/tablet.jpg' } });
+  assert.equal(actual.storyHighlights.items[0].deviceImages.coverLargePhone, 'images/story-phone.png');
+  const {deviceImage} = require('../js/responsive-images');
+  const small = { matchMedia: query => ({ matches: query === '(width < 390px)' }) };
+  const desktop = { matchMedia: query => ({ matches: query === '(width >= 1100px)' }) };
+  assert.equal(deviceImage(actual.hero.deviceImages, small), 'images/small.png');
+  assert.equal(deviceImage(actual.hero.deviceImages, desktop), '');
+});

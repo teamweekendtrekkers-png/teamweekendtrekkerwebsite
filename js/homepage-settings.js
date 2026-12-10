@@ -53,6 +53,11 @@
         }
         return [...unique.values()].sort((a, b) => a.date.localeCompare(b.date));
     }
+    function deviceImages(raw) {
+        const responsive = typeof module === 'object' && module.exports
+            ? require('./responsive-images') : globalThis.ResponsiveImages;
+        return responsive?.normalizeDeviceImages(raw) || {};
+    }
     function normalizeStories(raw) {
         const items = Array.isArray(raw?.items) ? raw.items.slice(0, 12) : [];
         return {
@@ -60,7 +65,13 @@
             items: items.filter(item => item && typeof item.name === 'string' && item.name.trim() &&
                 safeImage(item.image) && typeof item.url === 'string' &&
                 /^https:\/\/(?:www\.)?instagram\.com\/stories\/highlights\/\d+\/?(?:\?[^\s]*)?$/i.test(item.url))
-                .map(({name, image, url}) => ({name: name.trim().slice(0, 32), image, url}))
+                .map(({name, image, url, deviceImages: covers}) => {
+                    const options = deviceImages(covers);
+                    return {
+                        name: name.trim().slice(0, 32), image, url,
+                        ...(Object.keys(options).length ? {deviceImages: options} : {}),
+                    };
+                })
         };
     }
     function normalize(raw) {
@@ -84,6 +95,11 @@
             if (typeof hero[key] === 'string' && hero[key].trim()) result.hero[key] = hero[key].trim();
         }
         if (safeImage(hero.backgroundImage)) result.hero.backgroundImage = hero.backgroundImage;
+        const heroCovers = deviceImages(hero.deviceImages);
+        if (Object.keys(heroCovers).length) result.hero.deviceImages = heroCovers;
+        const collage = Object.fromEntries(['lead', 'left', 'right'].map(tile =>
+            [tile, deviceImages(hero.collage?.[tile])]).filter(([, covers]) => Object.keys(covers).length));
+        if (Object.keys(collage).length) result.hero.collage = collage;
         for (const key of Object.keys(result.discovery)) {
             if (raw.discovery && typeof raw.discovery[key] === 'boolean') result.discovery[key] = raw.discovery[key];
         }
@@ -137,13 +153,12 @@
         const stories = document.getElementById?.('story-highlights');
         if (stories) {
             const {enabled, items} = normalized.storyHighlights;
-            const links = enabled ? items.map(({name, image, url}) => {
+            const links = enabled ? items.map(({name, image, url, deviceImages: covers}) => {
                 const link = document.createElement('a');
                 link.href = url;
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
                 const cover = document.createElement('img');
-                cover.src = document.defaultView?.ResponsiveImages?.source(image, 192) || image;
                 cover.loading = 'lazy';
                 cover.alt = '';
                 cover.width = 56;
@@ -152,6 +167,12 @@
                 const label = document.createElement('span');
                 label.textContent = name;
                 link.append(cover, label);
+                const responsive = document.defaultView?.ResponsiveImages;
+                if (covers && responsive) {
+                    responsive.set(cover, image, {covers, sizes: '56px'});
+                } else {
+                    cover.src = responsive?.source(image, 192) || image;
+                }
                 return link;
             }) : [];
             stories.replaceChildren(...links);

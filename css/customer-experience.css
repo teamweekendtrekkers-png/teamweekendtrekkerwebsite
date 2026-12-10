@@ -1,6 +1,21 @@
 /* Customer journey: warm surfaces, compact information and consistent actions. */
 .hero.homepage-discovery-ready{background:#f7faf7!important;color:#173f35}
 .hero.homepage-discovery-ready>.hero-photo-layer,.hero.homepage-discovery-ready>.hero-overlay{display:none}
+.hero.homepage-discovery-ready[data-device-hero] > .hero-photo-layer {
+  display: block;
+  z-index: 0;
+  background-image: none;
+}
+.hero.homepage-discovery-ready[data-device-hero] > .hero-photo-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(247, 250, 247, .88);
+}
+.hero.homepage-discovery-ready[data-device-hero] .homepage-hero-layout {
+  position: relative;
+  z-index: 1;
+}
 .hero.homepage-discovery-ready h1,.hero.homepage-discovery-ready p{text-shadow:none}
 .homepage-hero-layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:center;padding:40px 24px}
 .homepage-hero-layout .hero-content{padding:0;width:100%;min-width:0}

@@ -31,11 +31,15 @@
   const hero=document.querySelector('.hero');if(!hero)return;
   const mobile=win.matchMedia('(max-width: 767px)'),motion=win.matchMedia('(prefers-reduced-motion: reduce)');
   const source=path=>win.ResponsiveImages?win.ResponsiveImages.source(path,mobile.matches?640:1600):path;
+  const breakpoints = [390, 1100].map(width => win.matchMedia('(min-width: '+width+'px)'));
   const layers=Array.from({length:2},()=>{const layer=document.createElement('div');layer.className='hero-photo-layer';layer.setAttribute('aria-hidden','true');hero.prepend(layer);return layer;});
   let timers=[],index=0;
   function reset(){
    timers.forEach(win.clearTimeout);timers=[];index=0;
-   const paths=[mobile.matches&&options.heroMobileImage?options.heroMobileImage:config.hero.backgroundImage,...options.heroSlides].slice(0,mobile.matches?2:3);
+   const deviceCover=win.ResponsiveImages?.deviceImage?.(config.hero.deviceImages,win);
+   if (deviceCover) hero.setAttribute('data-device-hero','');
+   else hero.removeAttribute?.('data-device-hero');
+   const paths=[deviceCover || (mobile.matches&&options.heroMobileImage?options.heroMobileImage:config.hero.backgroundImage),...options.heroSlides].slice(0,mobile.matches?2:3);
    layers.forEach(layer=>{layer.style.backgroundPosition=mobile.matches?options.heroMobileFocalPoint:options.heroFocalPoint;layer.style.opacity='0';});
    layers[0].style.backgroundImage='url("'+source(paths[0])+'")';layers[0].style.opacity='1';
    hero.style.backgroundImage='none';
@@ -46,8 +50,9 @@
     const next=layers[(index+1)%2];next.style.backgroundImage='url("'+source(path)+'")';next.style.opacity='1';layers[index%2].style.opacity='0';index++;
    },8000*(position+1))));
   }
-  reset();mobile.addEventListener('change',reset);motion.addEventListener('change',reset);
-  cleanup=()=>{timers.forEach(win.clearTimeout);mobile.removeEventListener('change',reset);motion.removeEventListener('change',reset);layers.forEach(layer=>layer.remove());};
+  const listeners=[mobile,motion,...breakpoints];
+  reset();listeners.forEach(query=>query.addEventListener('change',reset));
+  cleanup=()=>{timers.forEach(win.clearTimeout);listeners.forEach(query=>query.removeEventListener('change',reset));layers.forEach(layer=>layer.remove());};
  }
  return {presets,defaults,normalize,apply};
 }));

@@ -26,6 +26,20 @@
     /^images\/(?:[a-z0-9_-]+\/)*[a-z0-9_ .()-]+\.(?:jpe?g|png|webp|avif)$/i.test(path) &&
     !path.includes('..');
 
+  function deviceImage(covers, win) {
+    if (!covers || !win?.matchMedia) return '';
+    const slot = deviceSlots.find(([field, media]) =>
+      safeCover(covers[field]) && win.matchMedia(media).matches
+    );
+    return slot ? covers[slot[0]] : '';
+  }
+
+  function normalizeDeviceImages(covers) {
+    return Object.fromEntries(deviceSlots
+      .filter(([field]) => safeCover(covers?.[field]))
+      .map(([field]) => [field, covers[field]]));
+  }
+
   function deviceSources(covers, options = {}, imageManifest = manifest) {
     const prefix = options.deferred ? 'data-deferred-' : '';
     const sizes = options.sizes || '(max-width: 600px) calc(100vw - 32px), (max-width: 1000px) 45vw, 380px';
@@ -114,5 +128,5 @@
     container._deferredImages = observer;
     images.forEach(image => observer.observe(image));
   }
-  return {source, attributes, set, focal, observeDeferred, deviceSources};
+  return {source, attributes, set, focal, observeDeferred, deviceSources, normalizeDeviceImages, deviceImage};
 }));
