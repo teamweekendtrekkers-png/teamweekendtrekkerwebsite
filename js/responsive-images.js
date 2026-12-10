@@ -16,11 +16,53 @@
       (items.length ? ' ' + prefix + 'srcset="' + items.map(item=>escape(item.path)+' '+item.width+'w').join(', ') + '" sizes="' + escape(sizes) + '"' : '') +
       ' style="object-position:' + focal(focus) + '"';
   }
+  const deviceSlots = [
+    ['coverSmallPhone', '(width < 390px)'],
+    ['coverLargePhone', '(390px <= width < 768px)'],
+    ['coverTablet', '(768px <= width < 1100px)'],
+    ['coverDesktop', '(width >= 1100px)'],
+  ];
+  const safeCover = path => typeof path === 'string' &&
+    /^images\/(?:[a-z0-9_-]+\/)*[a-z0-9_ .()-]+\.(?:jpe?g|png|webp|avif)$/i.test(path) &&
+    !path.includes('..');
+
+  function deviceSources(covers, options = {}, imageManifest = manifest) {
+    const prefix = options.deferred ? 'data-deferred-' : '';
+    const sizes = options.sizes || '(max-width: 600px) calc(100vw - 32px), (max-width: 1000px) 45vw, 380px';
+    return deviceSlots.map(([field, media]) => {
+      const path = covers?.[field];
+      if (!safeCover(path)) return '';
+      const variants = imageManifest[path]?.webp || [];
+      const srcset = variants.length
+        ? variants.map(item => escape(item.path) + ' ' + item.width + 'w').join(', ')
+        : escape(encodeURI(path));
+      return '<source data-device-cover media="' + escape(media) + '" ' +
+        prefix + 'srcset="' + srcset + '" sizes="' + escape(sizes) + '">';
+    }).join('');
+  }
+
   function set(image,path,options) {
     if(!image) return;
     options=options||{};
     image.removeAttribute('srcset');
     const items=variants(path);
+    const covers=deviceSources(options.covers, options);
+    if (covers && image.parentElement?.tagName !== 'PICTURE' && image.parentElement) {
+      const picture=image.ownerDocument.createElement('picture');
+      image.parentElement.insertBefore(picture,image);
+      picture.append(image);
+    }
+    const coverPicture=image.parentElement?.tagName==='PICTURE' ? image.parentElement : null;
+    if (coverPicture && coverPicture._deviceCoverMarkup !== covers) {
+      coverPicture.querySelectorAll('source[data-device-cover]').forEach(node=>node.remove());
+      if(covers) coverPicture.insertAdjacentHTML('afterbegin',covers);
+      coverPicture._deviceCoverMarkup=covers;
+      image.onerror=covers ? () => {
+        coverPicture.querySelectorAll('source[data-device-cover]').forEach(node=>node.remove());
+        coverPicture._deviceCoverMarkup='';
+        image.onerror=null;
+      } : null;
+    }
     if(options.avif && image.ownerDocument && image.parentElement){
       let picture=image.parentElement;
       if(picture.tagName!=='PICTURE'){
@@ -49,6 +91,12 @@
     container._deferredImages?.disconnect();
     const images = container.querySelectorAll('img[data-deferred-src]');
     const load = image => {
+      if (image.parentElement?.tagName === 'PICTURE') {
+        image.parentElement.querySelectorAll('source[data-deferred-srcset]').forEach(node => {
+          node.srcset = node.dataset.deferredSrcset;
+          delete node.dataset.deferredSrcset;
+        });
+      }
       if (image.dataset.deferredSrcset) image.srcset = image.dataset.deferredSrcset;
       image.src = image.dataset.deferredSrc;
       delete image.dataset.deferredSrcset;
@@ -66,5 +114,5 @@
     container._deferredImages = observer;
     images.forEach(image => observer.observe(image));
   }
-  return {source, attributes, set, focal, observeDeferred};
+  return {source, attributes, set, focal, observeDeferred, deviceSources};
 }));

@@ -488,10 +488,10 @@
     </dialog>
 
     <script src="js/image-manifest.js"></script>
-    <script src="js/responsive-images.js?v=2"></script>
+    <script src="js/responsive-images.js?v=2026121103"></script>
     <script src="js/site-presentation.js?v=20261116"></script>
     <script src="js/trip-gallery-slideshow.js?v=2"></script>
-    <script src="js/mobile-experience.js?v=2026112102"></script>
+    <script src="js/mobile-experience.js?v=2026121103"></script>
     <script src="js/main.js?v=4"></script>
     <script src="js/footer-settings.js?v=2"></script>
     <script src="js/inline-format.js?v=1"></script>
@@ -692,7 +692,7 @@
             window.allGalleryImages = galleryImagesArray;
             
             const galleryMainImg = document.getElementById('galleryMainImg');
-            ResponsiveImages.set(galleryMainImg, galleryImagesArray[0] || trip.image, {eager: true, focal: trip.imageFocalPoint});
+            ResponsiveImages.set(galleryMainImg, galleryImagesArray[0] || trip.image, {eager: true, covers: trip, avif: true, focal: trip.imageFocalPoint});
             if (window.matchMedia('(min-width: 768px)').matches) {
                 for (let index = 1; index <= 4; index++) {
                     ResponsiveImages.set(document.getElementById('galleryImg' + index), galleryImagesArray[index] || trip.image, {focal: trip.imageFocalPoint, sizes: '20vw'});
@@ -1026,7 +1026,7 @@
             galleryImages = window.allGalleryImages || Array.from(document.querySelectorAll('.gallery-item img')).map(img => img.src);
             
             showLoader();
-            ResponsiveImages.set(lightboxImg, galleryImages[currentImageIndex], {eager: true, avif: true, sizes: '100vw'});
+            ResponsiveImages.set(lightboxImg, galleryImages[currentImageIndex], {eager: true, avif: true, sizes: '100vw', covers: currentImageIndex === 0 ? window.bookingTrip : null});
             counter.textContent = `${currentImageIndex + 1} / ${galleryImages.length}`;
             lightbox.classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -1051,7 +1051,7 @@
             const counter = document.getElementById('imageCounter');
             
             showLoader();
-            ResponsiveImages.set(lightboxImg, galleryImages[currentImageIndex], {eager: true, avif: true, sizes: '100vw'});
+            ResponsiveImages.set(lightboxImg, galleryImages[currentImageIndex], {eager: true, avif: true, sizes: '100vw', covers: currentImageIndex === 0 ? window.bookingTrip : null});
             counter.textContent = `${currentImageIndex + 1} / ${galleryImages.length}`;
         }
 

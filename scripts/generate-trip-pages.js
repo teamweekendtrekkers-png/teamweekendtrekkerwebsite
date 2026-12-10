@@ -206,8 +206,14 @@ function renderTripPage({ template, tripId, trip, projectRoot, siteOrigin }) {
         const candidates = variants.length ? ' srcset="' + variants.map(item => escapeHtml(item.path) + ' ' + item.width + 'w').join(', ') + '" sizes="' + sizes + '"' : '';
         const image = tag.replace(/>$/, ' src="' + escapeHtml(source) + '"' + candidates + ' decoding="async" loading="' + (index === 0 ? 'eager' : 'lazy') + '"' + (index === 0 ? ' fetchpriority="high"' : '') + '>');
         const avif = imageManifest[photo]?.avif || [];
-        if (id !== 'galleryMainImg' || !avif.length) return image;
-        return '<picture><source data-responsive-avif type="image/avif" srcset="' + avif.map(item => escapeHtml(item.path) + ' ' + item.width + 'w').join(', ') + '" sizes="' + sizes + '">' + image + '</picture>';
+        if (id !== 'galleryMainImg') return image;
+        const covers = require('../js/responsive-images').deviceSources(trip, {sizes}, imageManifest);
+        const modern = avif.length
+            ? '<source data-responsive-avif type="image/avif" srcset="' +
+              avif.map(item => escapeHtml(item.path) + ' ' + item.width + 'w').join(', ') +
+              '" sizes="' + sizes + '">'
+            : '';
+        return covers || modern ? '<picture>' + covers + modern + image + '</picture>' : image;
     });
     const contentConfig = require('../js/trip-content').validate(JSON.parse(fs.readFileSync(path.join(projectRoot,'js/trip-content-config.json'),'utf8')));
     page = require('./trip-body').renderBody(page,trip,contentConfig);
