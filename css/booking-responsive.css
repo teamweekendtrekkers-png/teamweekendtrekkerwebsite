@@ -75,3 +75,24 @@
     overflow: hidden;
   }
 }
+
+@media (max-width: 420px) {
+  .tour-refined .trip-heading .hero-departure-choices button {
+    row-gap: 3px;
+    padding: 8px 10px;
+  }
+  .tour-refined .trip-heading .hero-departure-action {
+    background: #0a675d;
+    color: #fff;
+  }
+  .checkout-page .checkout-header {
+    padding-bottom: 12px;
+  }
+  .checkout-page .checkout-card,
+  .checkout-page .summary-card {
+    padding-inline: 14px;
+  }
+  .checkout-page .checkout-layout {
+    gap: 10px;
+  }
+}
