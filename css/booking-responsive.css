@@ -96,3 +96,21 @@
     gap: 10px;
   }
 }
+
+@media (max-width: 767px) {
+  .tour-refined .trek-glance {
+    padding-block: 14px;
+  }
+  .tour-refined .glance-grid {
+    gap: 6px;
+  }
+  .tour-refined .glance-item {
+    min-height: 0;
+    padding: 8px;
+    align-content: center;
+  }
+  .tour-refined .trip-section-links {
+    margin-bottom: 8px;
+    padding-block: 5px;
+  }
+}
