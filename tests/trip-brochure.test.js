@@ -146,9 +146,11 @@ test('closed departures are not advertised as upcoming on the cover',()=>{
 });
 test('PDF Unicode text layer and both contact links survive serialization',()=>{
     const jpeg=new Uint8Array([255,216,255,217]),line={text:'₹5,999 🌞',x:80,y:200,size:25,bold:true,advances:[20,14,7,14,14,14,7,25]};
-    const source=Buffer.from(brochure.encodePdf([jpeg],'https://www.teamweekendtrekkers.com/trips/misty-hills/',{textPages:[[line]],title:'Misty 🌞',whatsappUrl:'https://wa.me/917019235581'})).toString('latin1');
+    const source=Buffer.from(brochure.encodePdf([jpeg],'https://www.teamweekendtrekkers.com/trips/misty-hills/',{textPages:[[line]],title:'Misty 🌞',coverBottom:610,whatsappUrl:'https://wa.me/917019235581'})).toString('latin1');
     assert.match(source,/\/ToUnicode/);assert.match(source,/20b9/);assert.match(source,/d83cdf1e/);
-    assert.equal((source.match(/\/Subtype \/Link/g)||[]).length,2);assert.match(source,/3 Tr/);
+    assert.equal((source.match(/\/Subtype \/Link/g)||[]).length,5);assert.match(source,/3 Tr/);
+    const website = Buffer.from('https://www.teamweekendtrekkers.com/').toString('hex');
+    assert.equal(source.split('/URI <'+website+'>').length - 1, 3);
 });
 
 
@@ -158,7 +160,8 @@ test('PDF bookmarks point to real pages and preserve Unicode section titles',()=
   {title:'Pickup ₹',page:1,y:200},{title:'Invalid',page:12,y:100}
  ]})).toString('latin1');
  assert.match(source,/\/Type \/Outlines/);
- assert.match(source,/\/Dest \[7 0 R \/XYZ null 745\.89 null\]/);
+ const secondPage=source.match(/\/Kids \[\d+ 0 R (\d+) 0 R\]/)[1];
+ assert.ok(source.includes('/Dest ['+secondPage+' 0 R /XYZ null 745.89 null]'));
  assert.ok(source.includes('FEFF005000690063006b00750070002020b9'));
  assert.ok(!source.includes('FEFF0049006e00760061006c00690064'));
  const xref=Number(source.match(/startxref\n(\d+)/)[1]);

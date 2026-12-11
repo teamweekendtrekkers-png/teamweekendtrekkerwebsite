@@ -119,6 +119,7 @@
         };
         const tripUrl=safeLink(options.selectedBookingUrl||bookingUrl,'https://www.teamweekendtrekkers.com/trips.html');
         const whatsapp=safeLink(options.whatsappUrl,'');
+        const websiteUrl='https://www.teamweekendtrekkers.com/';
         const fonts=[], layers=[];
         const glyphFont=(glyph,bold,width,italic=false)=>{
             let font=fonts.find(font=>font.bold===bold && font.italic===italic && font.glyphs.has(glyph));
@@ -144,7 +145,7 @@
         }
         // Allocate objects before serializing so page/font references stay exact.
         let next=3;
-        const pages=images.map(()=>({page:next++,image:next++,content:next++,booking:next++,whatsapp:whatsapp?next++:null}));
+        const pages=images.map((_,index)=>({page:next++,image:next++,content:next++,booking:next++,whatsapp:whatsapp?next++:null,header:next++,footer:next++,cover:index===0&&options.coverBottom>176?next++:null}));
         fonts.forEach(font=>{font.object=next++;font.cmap=next++;});
         const bookmarks=(options.bookmarks||[]).filter(item=>item && typeof item.title==='string' && Number.isInteger(item.page) && item.page>=0 && item.page<pages.length && Number.isFinite(item.y)).map(item=>({...item,object:next++}));
         const outline=bookmarks.length?next++:null;
@@ -158,15 +159,18 @@
             const jpeg=images[index];
             if(!(jpeg instanceof Uint8Array)||jpeg[0]!==255||jpeg[1]!==216||jpeg[jpeg.length-2]!==255||jpeg[jpeg.length-1]!==217)throw new Error('Unable to encode brochure image.');
             const resources=fonts.length?' /Font << '+fonts.map(font=>'/'+font.name+' '+font.object+' 0 R').join(' ')+' >>':'';
-            object(page.page,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+page.image+' 0 R >>'+resources+' >> /Contents '+page.content+' 0 R /Annots ['+page.booking+' 0 R'+(page.whatsapp?' '+page.whatsapp+' 0 R':'')+'] >>');
+            object(page.page,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+page.image+' 0 R >>'+resources+' >> /Contents '+page.content+' 0 R /Annots ['+page.booking+' 0 R'+([page.whatsapp,page.header,page.footer,page.cover].filter(Boolean).map(id=>' '+id+' 0 R').join(''))+'] >>');
             object(page.image,'<< /Type /XObject /Subtype /Image /Width '+WIDTH+' /Height '+HEIGHT+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>',jpeg);
             const sx=595.28/WIDTH,sy=841.89/HEIGHT;
             const lines=layers.filter(layer=>(layer.page||0)===index).map(({line,run})=>'BT /'+run.font.name+' '+(line.size*sy).toFixed(4)+' Tf 3 Tr 1 0 0 1 '+(run.x*sx).toFixed(4)+' '+((HEIGHT-line.y)*sy).toFixed(4)+' Tm <'+run.hex+'> Tj ET');
             const commands=ascii('q 595.28 0 0 841.89 0 0 cm /Im0 Do Q\n'+lines.join('\n'));
             object(page.content,'<< /Length '+commands.length+' >>',commands);
-            const annotation=(id,url,x,w)=>object(id,'<< /Type /Annot /Subtype /Link /Rect ['+(x*sx).toFixed(2)+' '+((HEIGHT-1684)*sy).toFixed(2)+' '+((x+w)*sx).toFixed(2)+' '+((HEIGHT-1620)*sy).toFixed(2)+'] /Border [0 0 0] /A << /S /URI /URI <'+hex(url)+'> >> >>');
+            const annotation=(id,url,x,w,top=1620,bottom=1684)=>object(id,'<< /Type /Annot /Subtype /Link /Rect ['+(x*sx).toFixed(2)+' '+((HEIGHT-bottom)*sy).toFixed(2)+' '+((x+w)*sx).toFixed(2)+' '+((HEIGHT-top)*sy).toFixed(2)+'] /Border [0 0 0] /A << /S /URI /URI <'+hex(url)+'> >> >>');
             annotation(page.booking,tripUrl,80,whatsapp?660:1080);
             if(page.whatsapp)annotation(page.whatsapp,whatsapp,760,400);
+            annotation(page.header,websiteUrl,80,1080,34,116);
+            annotation(page.footer,websiteUrl,80,440,1690,1720);
+            if(page.cover)annotation(page.cover,websiteUrl,80,1080,176,Math.min(options.coverBottom,1610));
         });
         fonts.forEach(font=>{
             const pairs=[...font.glyphs].map(([glyph,code])=>'<'+code.toString(16).padStart(2,'0')+'> <'+unicode(glyph)+'>');
@@ -241,7 +245,7 @@
             rectangle(MARGIN,1620,model.whatsappUrl?660:1080,64,palette.forest,12);
             draw('View dates & book',MARGIN+22,1661,23,true,'#fff');
             if(model.whatsappUrl){rectangle(760,1620,400,64,palette.sage,12);draw('WhatsApp: +'+model.whatsappUrl.split('/').pop(),782,1661,21,true,palette.forest);}
-            draw(clippedLabel(model.bookingUrl,1080,15,false),MARGIN,1710,15,false,palette.muted);
+            draw('www.teamweekendtrekkers.com',MARGIN,1710,15,false,palette.teal);
             draw('Dates, prices and availability can change. Confirm before booking.',MARGIN,1738,15,false,palette.muted);
             draw('Page '+(images.length+1),1075,1738,15,false,palette.muted);
             const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));if(!blob)throw new Error('Unable to render brochure. Please try again.');
@@ -293,6 +297,7 @@
             rectangle(MARGIN,y,1080,150,palette.forest,22);draw('YOUR NEXT WEEKEND STARTS HERE',MARGIN+30,y+88,30,true,'#fff');y+=180;
         }
         await paragraph(model.title,{size:44,bold:true,color:palette.forest,gap:12});
+        const coverBottom=y;
         if(model.cover?.location)await paragraph(model.cover.location,{size:26,color:palette.muted,gap:18});
         if(model.cover?.departure){
             await ensure(104);rectangle(MARGIN,y,1080,100,palette.sage,14);
@@ -373,7 +378,7 @@
             }
         }
         await finish();
-        return encodePdf(images,model.bookingUrl,{textPages,bookmarks,title:model.title,selectedBookingUrl:model.selectedBookingUrl,whatsappUrl:model.whatsappUrl});
+        return encodePdf(images,model.bookingUrl,{textPages,bookmarks,coverBottom,title:model.title,selectedBookingUrl:model.selectedBookingUrl,whatsappUrl:model.whatsappUrl});
     }
 
     function init(document) {
