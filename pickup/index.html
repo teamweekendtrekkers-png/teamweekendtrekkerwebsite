@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="pickup.css?v=2026112612">
   <script src="api.js" defer></script>
   <script src="../js/packing-checklist.js?v=2026112603" defer></script>
-  <script src="pickup.js?v=2026112612" defer></script>
+  <script src="pickup.js?v=2026121101" defer></script>
 </head>
 <body><main class="traveller-departure">
   <a href="../trips.html">← All trips</a>
@@ -32,6 +32,7 @@
     <section class="departure-checkin"><h2>Check in</h2>
       <form id="checkin" hidden>
         <label for="name">Lead traveller name</label><input id="name" required maxlength="100" autocomplete="name">
+      <div id="leadGender"></div>
         <label for="phone">Phone number</label><input id="phone" type="tel" required maxlength="22" autocomplete="tel">
         <label for="people">Total travellers, including you</label><input id="people" type="number" min="1" max="50" required value="1">
         <fieldset id="passengers" hidden>

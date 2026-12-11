@@ -85,7 +85,7 @@
       pickupApi.request(`${base}rpc/pickup_get_saved_list_access`, {p_departure: slug})
         .catch(() => undefined),
       pickupApi.request(`${base}pickup_stops?departure=eq.${slug}&select=id,name,pickup_time,landmark,map_url,position&order=position`),
-      pickupApi.request(`${base}pickup_checkins?departure=eq.${slug}&updated_at=not.is.null&select=lead_name,phone,party_size,stop,passenger_names&order=lead_name`),
+      pickupApi.request(`${base}pickup_checkins?departure=eq.${slug}&updated_at=not.is.null&select=lead_name,phone,party_size,stop,passenger_names,traveller_genders&order=lead_name`),
     ]);
     if (id !== loadId) return;
     if (savedAccess && (savedAccess.saved || accessDeparture !== slug || savedAccess.username !== captainAccess?.username)) {
@@ -113,6 +113,15 @@
         row.append(`${party.lead_name} · ${party.party_size} travelling · `, call);
         const names = (party.passenger_names || []).slice(0, Math.max(0, party.party_size - 1)).filter(Boolean);
         if (names.length) row.append(document.createElement('br'), `Travelling with ${names.join(', ')}`);
+        const genderLabels = {woman: 'Woman', man: 'Man', 'non-binary': 'Non-binary'};
+        const genderDetails = (party.traveller_genders || []).slice(0, party.party_size)
+          .flatMap((value, index) => {
+            const label = genderLabels[value];
+            if (!label) return [];
+            const name = index === 0 ? party.lead_name : party.passenger_names?.[index - 1] || 'Traveller ' + (index + 1);
+            return [name + ' · ' + label];
+          });
+        if (genderDetails.length) row.append(document.createElement('br'), genderDetails.join(' / '));
         list.append(row);
       }
       section.append(heading, location, list);

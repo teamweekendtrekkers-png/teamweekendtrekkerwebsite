@@ -16,17 +16,36 @@
   const legacy = uuid.test(previousInvite || '');
   const storageKey = `twt-shared-checkin:${slug}`;
   let code;
-  const call = data => pickupApi.request('/rest/v1/rpc/pickup_party_checkin',
+  const call = data => pickupApi.request('/rest/v1/rpc/pickup_party_checkin_with_gender',
     {p_departure: slug, p_code: code, p_legacy: legacy, ...data});
   let stops = [];
   let departureTitle;
   let tripDetailsRequested = false;
   let passengerNames = [];
+  let genders = [];
+
+  function genderField(index) {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    select.id = `gender-${index + 1}`;
+    label.htmlFor = select.id;
+    label.textContent = index === 0 ? 'Lead traveller gender (optional)' :
+      `Traveller ${index + 1} gender (optional)`;
+    for (const [value, text] of [
+      ['', 'Prefer not to say'], ['woman', 'Woman'], ['man', 'Man'], ['non-binary', 'Non-binary'],
+    ]) select.add(new Option(text, value));
+    select.value = genders[index] || '';
+    select.addEventListener('change', () => { genders[index] = select.value; });
+    const row = document.createElement('div');
+    row.append(label, select);
+    return row;
+  }
 
   function renderPassengers() {
     const count = Number(byId('people').value);
     const fields = byId('passengerFields');
     const extra = Number.isInteger(count) && count >= 2 && count <= 50 ? count - 1 : 0;
+    byId('leadGender').replaceChildren(genderField(0));
     byId('passengers').hidden = extra === 0;
     fields.replaceChildren(...Array.from({length: extra}, (_, index) => {
       const row = document.createElement('div');
@@ -39,7 +58,7 @@
       input.addEventListener('input', () => { passengerNames[index] = input.value; });
       label.htmlFor = input.id;
       label.textContent = `Traveller ${index + 2} name (optional)`;
-      row.append(label, input);
+      row.append(label, input, genderField(index + 1));
       return row;
     }));
   }
@@ -91,6 +110,7 @@
     byId('phone').value = data.phone || '';
     byId('people').value = data.people || 1;
     passengerNames = data.passengers || [];
+    genders = data.genders || [];
     renderPassengers();
     byId('stop').value = data.stop || '';
   }
@@ -101,6 +121,7 @@
     }
     const data = await call({p_name: byId('name').value,
       p_phone: byId('phone').value, p_people: Number(byId('people').value), p_stop: byId('stop').value,
+      p_genders: Array.from({length: Number(byId('people').value)}, (_, index) => genders[index] || ''),
       p_passengers: [...byId('passengerFields').querySelectorAll('input')].map(input => input.value.trim())});
     if (!data) return announce('Check-in has closed. Please contact your captain.');
     if (data.rateLimited) return announce('Too many check-ins at once. Please try again in a minute.');
@@ -200,6 +221,7 @@
         return bindShare();
       }
     }
+    renderPassengers();
     byId('checkin').hidden = false;
     if (!stops.length) {
       byId('checkin').querySelector('button').disabled = true;
