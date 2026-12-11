@@ -1,7 +1,7 @@
 /* Anonymous session journey analytics. No contact fields, UTRs, URLs or free text. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',()=>api.install(root));else api.install(root);})(typeof window==='undefined'?null:window,function(){
 'use strict';
-const intentEvents=new Set(['dates_opened','checkout_clicked','whatsapp_clicked']);
+const intentEvents=new Set(['dates_opened','checkout_clicked','whatsapp_clicked','brochure_opened','brochure_download_clicked','brochure_share_clicked','brochure_share_handoff','itinerary_opened','pickup_opened','inclusions_opened']);
 const events=new Set([...intentEvents,'site_visit','trip_view','date_selected','checkout_open','payment_shown','payment_submitted','booking_requested','upi_copied','qr_downloaded','checkout_error','search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout']);
 const errors=new Set(['date_unavailable','payment_unavailable','checkout_unavailable','booking_submit_failed','qr_failed','pickup_missing','invalid_traveller_details']);
 const extendedEvent = event => ['search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout'].includes(event.name) || ['pickup_missing','invalid_traveller_details'].includes(event.error);
@@ -110,6 +110,13 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
   const id=trip();
   if(target.closest('#bookNowBtn')&&d.getElementById('dateSelect')?.value)tracker.track('checkout_clicked',id);
   if(target.closest('#dateSelect,#heroDepartureChoices button,[href$="#bookingCard"]')&&!target.closest('#bookNowBtn'))tracker.track('dates_opened',id);
+  if(id&&d.getElementById('tripTitle')){
+   for(const [selector,name] of [
+    ['a[href$="#tripItinerary"]','itinerary_opened'],
+    ['a[href$="#tripPickup"]','pickup_opened'],
+    ['a[href$="#tripIncludes"]','inclusions_opened']
+   ])if(target.closest(selector))tracker.track(name,id);
+  }
   if(target.closest('a[href^="https://wa.me/"],a[href^="https://api.whatsapp.com/"]'))tracker.track('whatsapp_clicked',id);
  },true);
  d.addEventListener('invalid',event=>{

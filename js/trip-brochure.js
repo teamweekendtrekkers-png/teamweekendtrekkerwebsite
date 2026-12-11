@@ -443,20 +443,32 @@
                 const size = bytes.length < 1024 * 1024 ? `${Math.ceil(bytes.length / 1024)} KB` : `${(bytes.length / 1024 / 1024).toFixed(1)} MB`;
                 status.textContent = `${pageCount} ${pageCount === 1 ? 'page' : 'pages'} · ${size} · PDF ready to download or share.`;
                 download.onclick = () => {
+                    globalThis.TwtJourney?.track('brochure_download_clicked', id);
                     const url = URL.createObjectURL(blob), link = document.createElement('a');
                     link.href = url; link.download = model.filename; document.body.append(link); link.click(); link.remove();
                     setTimeout(() => URL.revokeObjectURL(url), 60000);
                 };
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     share.hidden = false;
-                    share.onclick = async () => { try { await navigator.share({ files: [file], title: model.title }); } catch (error) { if (error.name !== 'AbortError') status.textContent = 'Sharing unavailable. Use Download PDF instead.'; } };
+                    share.onclick = async () => {
+                        globalThis.TwtJourney?.track('brochure_share_clicked', id);
+                        try {
+                            await navigator.share({ files: [file], title: model.title });
+                            globalThis.TwtJourney?.track('brochure_share_handoff', id);
+                        } catch (error) {
+                            if (error.name !== 'AbortError') status.textContent = 'Sharing unavailable. Use Download PDF instead.';
+                        }
+                    };
                 }
             } catch (_) { if (request === generation && dialog.open) {
                 releasePages(); preview.replaceChildren(); preview.setAttribute('aria-busy', 'false');
                 status.textContent = 'Could not create the PDF. Please try again.'; retry.hidden = false;
             } }
         };
-        button.addEventListener('click', prepare);
+        button.addEventListener('click', () => {
+            globalThis.TwtJourney?.track('brochure_opened', getTripFromURL());
+            prepare();
+        });
         document.getElementById('tripBrochureRetry').addEventListener('click', prepare);
         document.getElementById('tripBrochureClose').addEventListener('click', () => document.getElementById('tripBrochureDialog').close());
     }
