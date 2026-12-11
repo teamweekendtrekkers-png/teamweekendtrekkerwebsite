@@ -76,7 +76,10 @@ async function respond(route, origin) {
             assert.match(source,/\/ToUnicode/,'Downloaded PDF must include searchable Unicode text');
             assert.match(source,/Helvetica-Oblique/,'Italic text remains italic in the PDF');
             assert.match(source,/d83edd7e/,'The authored boot emoji must survive in the text layer');
-            assert.equal((source.match(/\/Subtype \/Link/g)||[]).length,count*2,'Every page retains booking and WhatsApp links');
+            const links = [...source.matchAll(/\/URI <([a-f0-9]+)>/g)].map(match => Buffer.from(match[1], 'hex').toString());
+            assert.equal(links.filter(url => url.startsWith('https://www.teamweekendtrekkers.com/trips/')).length, count, 'Every page retains its trip booking link');
+            assert.equal(links.filter(url => url.startsWith('https://wa.me/')).length, count, 'Every page retains WhatsApp');
+            assert.equal(links.filter(url => url === 'https://www.teamweekendtrekkers.com/').length, count * 2 + 1, 'The header, footer, and cover link to the homepage');
             assert.equal(Number(source.match(/\/Type \/Pages \/Count (\d+)/)[1]), count);
             await page.getByText('Read brochure text', { exact: true }).click();
             assert.ok((await page.locator('#tripBrochurePreview').innerText()).includes('Why choose us'));
