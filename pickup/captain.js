@@ -95,6 +95,25 @@
     el('stopChoice').replaceChildren(new Option('Add a stop', ''), ...stops.map(stop => new Option(stop.name, stop.id)));
     fillStop();
     if (!rows.length) return tell('Nobody has checked in for this departure yet.');
+    const totals = {man: 0, woman: 0, 'non-binary': 0, unspecified: 0};
+    for (const party of rows) {
+      for (let index = 0; index < party.party_size; index++) {
+        const gender = party.traveller_genders?.[index];
+        if (gender === 'man' || gender === 'woman' || gender === 'non-binary') {
+          totals[gender]++;
+        } else {
+          totals.unspecified++;
+        }
+      }
+    }
+    const summary = document.createElement('p');
+    summary.textContent = [
+      `Male: ${totals.man}`,
+      `Female: ${totals.woman}`,
+      `Non-binary: ${totals['non-binary']}`,
+      `Not specified: ${totals.unspecified}`,
+    ].join(' · ');
+    el('checkins').append(summary);
     for (const stop of stops) {
       const parties = rows.filter(row => row.stop === stop.id);
       if (!parties.length) continue;
