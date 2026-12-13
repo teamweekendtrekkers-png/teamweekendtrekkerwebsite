@@ -159,10 +159,16 @@
       saving=true;el('reportPaymentBtn').disabled=true;
       try{
         const reportedAmount=amount().due;
+        const {activeProfileId,upiId,qrImage}=config.payment;
         if(!await beforePayment())return;
+        if(activeProfileId!==config.payment.activeProfileId||upiId!==config.payment.upiId||qrImage!==config.payment.qrImage){
+          el('paymentReportFeedback').textContent='The payment account changed. Do not pay again. Send your receipt on WhatsApp for review.';
+          el('paymentScreenshotLink').hidden=false;
+          return;
+        }
         if(reportedAmount!==amount().due){el('paymentReportFeedback').textContent='The payable amount changed. Share the amount you actually paid and your receipt on WhatsApp for team review.';el('paymentScreenshotLink').hidden=false;return;}
         if(mode()!=='direct'){el('paymentReportFeedback').textContent='Share your transaction ID and payment screenshot on WhatsApp. Verification remains pending.';el('paymentScreenshotLink').hidden=false;return;}
-        window.bookingData.paymentReport={mode:'direct',type:window.selectedPaymentType||'half',amount:amount().due,transactionId:ref};
+        window.bookingData.paymentReport={mode:'direct',accountId:activeProfileId,type:window.selectedPaymentType||'half',amount:amount().due,transactionId:ref};
         const previous=window.bookingData.bookingReference;
         await window.submitPaymentReport();
         // Booking service sets the reference only after the request is accepted.

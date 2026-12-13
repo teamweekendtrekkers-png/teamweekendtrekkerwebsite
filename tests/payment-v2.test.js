@@ -32,3 +32,13 @@ test('server accepts payment on any bookable v2 trip and rejects unselected requ
  assert.throws(()=>bookingFromCatalog({...request,special_requests:options.reportText({...report,amount:1})},catalog,now),/quote_changed/);
  assert.throws(()=>bookingFromCatalog({...request,special_requests:options.reportText(report)},catalog,new Date('2100-01-01')),/departure_unavailable/);
 });
+
+test('departure overrides trip, then global, and missing account blocks checkout',()=>{
+ const d='2099-12-20/2099-12-22';
+ const p={profiles,activeProfileId:'primary',accountRoutes:{demo:'backup',['demo|'+d]:'primary',bad:'missing'}};
+ assert.equal(options.forDeparture(p,'demo',d).upiId,'first@upi');
+ assert.equal(options.forDeparture(p,'demo','other').qrImage,'images/second.png');
+ assert.equal(options.forDeparture(p,'other',d).receiverName,'First receiver');
+ assert.throws(()=>options.forDeparture(p,'bad',d));
+ assert.equal(p.activeProfileId,'primary');
+});

@@ -19,6 +19,16 @@
       showQr:p.showQr===true,qrImage:imagePath(selected.qrImage),
       showRazorpay:false,instructions:typeof p.instructions==='string'?p.instructions.trim().slice(0,500):''};
   }
+  function forDeparture(payment,tripId,dateKey){
+    const routes=payment.accountRoutes||{},key=tripId+'|'+dateKey;
+    const id=Object.hasOwn(routes,key)?routes[key]:Object.hasOwn(routes,tripId)?routes[tripId]:payment.activeProfileId;
+    const result=normalize({...payment,activeProfileId:id});
+    if((Object.hasOwn(routes,key)||Object.hasOwn(routes,tripId)) &&
+       (!Array.isArray(payment.profiles)||!result.upiId||!result.receiverName||!result.qrImage)){
+      throw Error('Assigned payment account unavailable');
+    }
+    return result;
+  }
   function allowed(payment,tripId,dateKey){
     const p=normalize(payment);
     if(p.checkoutVersion===2){
@@ -38,5 +48,5 @@
     if(!report)return notes;
     return '[TWT_PAYMENT:'+JSON.stringify(report)+']\n'+notes;
   }
-  return {normalize,imagePath,allowed,amounts,reportText};
+  return {normalize,forDeparture,imagePath,allowed,amounts,reportText};
 }));

@@ -44,7 +44,9 @@
   document.querySelectorAll('[data-trip-help],.support-card a').forEach(link=>{link.href=href;link.rel='noopener';});
  }
  async function refresh(){
-  config=await BookingRules.load(window.fetch.bind(window));
+  const next=await BookingRules.load(window.fetch.bind(window));
+  next.payment=PaymentOptions.forDeparture(next.payment,getTripFromURL(),TripDateUtils.parseTripDateRange(getDateFromURL())?.key||'');
+  config=next;
   byId('couponEntry').hidden=!config.showCoupons;
   if(!config.showCoupons&&code){code='';byId('offerUpdate').hidden=false;byId('offerUpdate').textContent='Coupon offers were updated. Please review your total.';}
   byId('receiverLine').hidden=!config.payment.showReceiverName||!config.payment.receiverName;
