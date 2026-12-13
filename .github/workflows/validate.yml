@@ -219,6 +219,9 @@ jobs:
     - name: Remove build dependencies from the Pages artifact
       run: node -e "require('node:fs').rmSync('node_modules', {recursive:true, force:true})"
 
+    - name: Stamp published revision
+      run: echo "$GITHUB_SHA" > site-revision.txt
+
     - name: Upload artifact
       uses: actions/upload-pages-artifact@v3
       with:
@@ -245,33 +248,56 @@ jobs:
           }
           if (!artifact) throw new Error('The uploaded Pages artifact did not become visible.');
 
-          const { data: deployment } = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
-            ...repo,
-            artifact_id: artifact.id,
-            pages_build_version: context.sha,
-            oidc_token: await core.getIDToken()
-          });
-          const statusRoute = 'GET /repos/{owner}/{repo}/pages/deployments/{deployment_id}';
-          const deployment_id = deployment.id || deployment.status_url?.split('/').pop() || context.sha;
-          const deadline = Date.now() + 20 * 60_000;
-          let lastStatus;
-          while (Date.now() < deadline) {
-            await pause();
-            const { data } = await github.request(statusRoute, { ...repo, deployment_id });
-            if (data.status !== lastStatus) {
-              core.info('GitHub Pages status: ' + data.status);
-              lastStatus = data.status;
-            }
-            if (data.status === 'succeed') {
-              core.setOutput('page_url', deployment.page_url);
+          const site = 'https://www.teamweekendtrekkers.com/';
+          async function isLive() {
+            try {
+              const response = await fetch(site + 'site-revision.txt?rev=' + context.sha + '&t=' + Date.now(),
+                {signal: AbortSignal.timeout(8000), redirect: 'error', cache: 'no-store'});
+              return response.ok && (await response.text()).trim() === context.sha;
+            } catch { return false; }
+          }
+          for (let attempt = 1; attempt <= 2; attempt++) {
+            const head = await github.rest.repos.getCommit({...repo, ref: context.ref.replace('refs/heads/', '')});
+            if (head.data.sha !== context.sha) throw Error('Newer commit exists. Skipping stale publication.');
+            if (await isLive()) {
+              core.info('Verified exact published revision on the website.');
+              core.setOutput('page_url', site);
               return;
             }
-            if (['deployment_failed', 'deployment_cancelled', 'artifact_failed', 'artifact_not_found',
-                 'artifact_too_large', 'purge_failed'].includes(data.status)) {
-              throw new Error(`GitHub Pages deployment reported ${data.status}.`);
+            core.info('Pages publication attempt ' + attempt);
+            const { data: deployment } = await github.request('POST /repos/{owner}/{repo}/pages/deployments', {
+              ...repo, artifact_id: artifact.id, pages_build_version: context.sha,
+              oidc_token: await core.getIDToken()
+            });
+            const deployment_id = deployment.id || deployment.status_url?.split('/').pop() || context.sha;
+            const deadline = Date.now() + 20 * 60_000;
+            let lastStatus, nextCheck = 0;
+            while (Date.now() < deadline) {
+              await pause();
+              let status;
+              try {
+                const {data} = await github.request('GET /repos/{owner}/{repo}/pages/deployments/{deployment_id}', {...repo, deployment_id});
+                status = data.status || 'unknown';
+              } catch (error) {
+                if (error.status && error.status < 500 && error.status !== 429) throw error;
+                status = 'unknown';
+              }
+              if (status !== lastStatus) core.info('GitHub Pages status: ' + status);
+              lastStatus = status;
+              if (status === 'succeed' || (Date.now() >= nextCheck && await isLive())) {
+                core.setOutput('page_url', site);
+                return;
+              }
+              if (Date.now() >= nextCheck) nextCheck = Date.now() + 30000;
+              if (['deployment_cancelled','artifact_failed','artifact_not_found','artifact_too_large'].includes(status)) {
+                throw Error('GitHub Pages reported ' + status);
+              }
+              if (['deployment_failed','purge_failed'].includes(status)) break;
             }
+            if (attempt === 2) throw Error('Pages publication unconfirmed after retry. Last status: ' + lastStatus);
+            core.warning('Publication unconfirmed (' + lastStatus + '). Checking live revision before one retry.');
+            await pause();
           }
-          throw new Error('GitHub Pages did not publish within 20 minutes. Last status: ' + (lastStatus || 'unknown'));
 
     - name: Deployment Summary
       run: |
