@@ -44,21 +44,34 @@ async function publish(manifest) {
   const {value} = await (await fetch(url,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},signal:AbortSignal.timeout(10000)})).json();
   if (!value) throw Error('Missing deployment token');
   const queue = Object.entries(manifest).filter(([name])=>photo(name)).flatMap(([,m])=>m.webp);
-  const total = queue.length;
-  if (!total) return;
-  const sample = queue.pop();
+  // Reuse immutable, content-addressed receipts from the previous build.
+  const receiptFile = process.env.OPTIMIZED_IMAGE_CACHE + '/published.json';
+  const prior = new Set(JSON.parse(await fs.readFile(receiptFile,'utf8').catch(()=>'[]')));
+  const pending = [];
+  for (const item of queue) {
+    const cdn = origin+'photos/'+hash(await fs.readFile(item.path))+'.webp';
+    if (prior.has(cdn)) item.cdn=cdn;
+    else pending.push(item);
+  }
+  console.log('Unchanged Cloudflare photos:',queue.length-pending.length);
+  const total = pending.length;
+  if (total) {
+  const sample = pending.pop();
   await send(sample,value);
   const check = await fetch(sample.cdn,{signal:AbortSignal.timeout(15000)});
   if (!check.ok || !sample.cdn.endsWith(hash(Buffer.from(await check.arrayBuffer()))+'.webp')) throw Error('Public image verification failed');
   let errors = 0;
   const deadline = Date.now()+150000;
   await Promise.all(Array.from({length:8},async()=>{
-    while (queue.length && errors < 5 && Date.now()<deadline) {
-      try { await send(queue.pop(),value); } catch { errors++; }
+    while (pending.length && errors < 5 && Date.now()<deadline) {
+      try { await send(pending.pop(),value); } catch { errors++; }
     }
   }));
-  console.log('Cloudflare photos published:',total-queue.length-errors,'of',total);
-  if (errors || queue.length) console.warn('::warning::Remaining photos use local copies');
+  console.log('Cloudflare photos published:',total-pending.length-errors,'of',total);
+  if (errors || pending.length) console.warn('::warning::Remaining photos use local copies');
+  }
+  if (queue.every(i=>i.cdn) && process.env.GITHUB_ENV) await fs.appendFile(process.env.GITHUB_ENV,'PHOTOS_COMPLETE=yes\n');
+  await fs.writeFile(receiptFile,JSON.stringify(queue.map(i=>i.cdn).filter(Boolean)));
   await fs.writeFile('js/image-manifest.js','window.IMAGE_MANIFEST = '+JSON.stringify(manifest)+';\n');
 }
 

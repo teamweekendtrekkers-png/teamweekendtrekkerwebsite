@@ -24,6 +24,21 @@ async function main() {
   }
  }}
  await walk(root);
+ if(process.argv.includes('--fingerprint')){
+  const hash=createHash('sha256').update(JSON.stringify([...sources].sort())).digest('hex');
+  await fs.appendFile(process.env.GITHUB_OUTPUT,'refs='+hash+'\n');
+  return;
+ }
+ if(process.argv.includes('--reuse')){
+  const source=await fs.readFile(path.join(root,'js/image-manifest.js'),'utf8');
+  const ready=JSON.parse(source.match(/window\.IMAGE_MANIFEST = (\{.*\});/)[1]);
+  for(const record of Object.values(ready)){
+   for(const item of [...record.webp,...record.avif]) await fs.access(path.join(root,item.path));
+  }
+  await staticImages(texts,ready);
+  console.log('Reused published image set:',Object.keys(ready).length);
+  return;
+ }
  const manifest={}; let before=0, after=0, reused=0;
  const used=new Set();
  if(cache) await fs.mkdir(cache,{recursive:true});
@@ -63,6 +78,13 @@ async function main() {
   before+=stat.size; manifest[relative]={webp,avif,width:metadata.width,height:metadata.height};
  }
  await fs.writeFile(path.join(root,'js/image-manifest.js'),'window.IMAGE_MANIFEST = '+JSON.stringify(manifest)+';\n');
+ await staticImages(texts,manifest);
+ if(cache) for(const key of await fs.readdir(cache)) {
+  if(/^[a-f0-9]{64}-[\w.-]+\.(?:avif|webp)$/.test(key)&&!used.has(key)) await fs.unlink(path.join(cache,key));
+ }
+ console.log(JSON.stringify({reused,photos:Object.keys(manifest).length,originalBytes:before,derivativeBytes:after}));
+}
+async function staticImages(texts,manifest){
  // Static images get correct candidates before the browser starts fetching.
  for(const {file,text} of texts.filter(item=>item.file.endsWith('.html'))) {
   const next=text.replace(/<img\b[^>]*>/g,tag=>{
@@ -76,9 +98,6 @@ async function main() {
   });
   if(next!==text)await fs.writeFile(file,next);
  }
- if(cache) for(const key of await fs.readdir(cache)) {
-  if(/^[a-f0-9]{64}-[\w.-]+\.(?:avif|webp)$/.test(key)&&!used.has(key)) await fs.unlink(path.join(cache,key));
- }
- console.log(JSON.stringify({reused,photos:Object.keys(manifest).length,originalBytes:before,derivativeBytes:after}));
+
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

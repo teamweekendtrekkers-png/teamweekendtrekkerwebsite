@@ -12,6 +12,10 @@ test('deployment creates responsive candidates, retains original bytes and avoid
   const script=path.resolve(__dirname,'../scripts/optimize-images.js');
   await run(process.execPath,[script,root]);
   assert.equal(await hash(),before);
+  const built=await fs.readFile(path.join(root,'index.html'),'utf8');
+  await fs.writeFile(path.join(root,'index.html'),'<html><head></head><body><img src="images/photo.jpg" alt="Photo"></body></html>');
+  await run(process.execPath,[script,root,'--reuse']);
+  assert.equal(await fs.readFile(path.join(root,'index.html'),'utf8'),built);
   const context={window:{}};vm.runInNewContext(await fs.readFile(path.join(root,'js/image-manifest.js'),'utf8'),context);
   const candidates=context.window.IMAGE_MANIFEST['images/photo.jpg'];
   assert.equal(candidates.webp.length,4);assert.equal(candidates.avif.length,4);

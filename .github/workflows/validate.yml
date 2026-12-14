@@ -19,7 +19,28 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  route:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.classify.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /scripts/publication-mode.cjs
+          sparse-checkout-cone-mode: false
+      - if: github.event_name == 'push'
+        run: npm install --no-save --ignore-scripts --no-audit --no-fund acorn@8.15.0
+      - id: classify
+        run: node scripts/publication-mode.cjs
+      - if: steps.classify.outputs.mode == 'stage'
+        run: echo "Images stored in GitHub. Publish trip changes in Manager to include them in the website." >> "$GITHUB_STEP_SUMMARY"
+
   analytics-database:
+    needs: route
+    if: needs.route.outputs.mode == 'full'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -56,6 +77,8 @@ jobs:
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/shared-pickup.test.sql
 
   validate:
+    needs: route
+    if: needs.route.outputs.mode == 'full'
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -66,6 +89,8 @@ jobs:
       run: node scripts/validate-source.cjs
 
   javascript-validation:
+    needs: route
+    if: needs.route.outputs.mode == 'full'
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -132,6 +157,8 @@ jobs:
         if-no-files-found: warn
 
   security-check:
+    needs: route
+    if: needs.route.outputs.mode == 'full'
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -164,7 +191,7 @@ jobs:
   test-summary:
     needs: [validate, javascript-validation, analytics-database, security-check]
     runs-on: ubuntu-latest
-    if: always()
+    if: always() && needs.validate.result != 'skipped'
     steps:
     - name: Require every current check to pass
       env:
@@ -173,16 +200,22 @@ jobs:
         node -e 'const jobs=JSON.parse(process.env.JOB_RESULTS); for(const [name,job] of Object.entries(jobs)) console.log(name+": "+job.result); if(Object.values(jobs).some(job=>job.result!=="success")) process.exit(1);'
 
   deploy:
-    needs: [test-summary]
-    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && success()
+    name: ${{ needs.route.outputs.mode == 'quick' && 'Quick Publish' || 'Full Deployment' }}
+    needs: [route, test-summary]
+    if: always() && !cancelled() && github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') && (needs.route.outputs.mode == 'quick' || (needs.route.outputs.mode == 'full' && needs.test-summary.result == 'success'))
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     
     steps:
-    - name: Checkout repository
+    - name: Checkout website without original photos
       uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          /*
+          !/images/
+        sparse-checkout-cone-mode: false
 
     - name: Setup Node.js
       uses: actions/setup-node@v4
@@ -195,17 +228,54 @@ jobs:
     - name: Install image optimiser
       run: npm install --no-audit --no-fund --package-lock=false
 
-    - name: Restore responsive photo cache
+    - name: Identify photo inputs
+      id: photos
+      run: |
+        echo "tree=$(git rev-parse HEAD:images)" >> "$GITHUB_OUTPUT"
+        node scripts/optimize-images.js . --fingerprint
+
+    - name: Restore ready-to-serve images
+      uses: actions/cache/restore@v4
+      id: ready
+      with:
+        path: |
+          images
+          js/image-manifest.js
+        key: ready-v1-${{ hashFiles('scripts/optimize-images.js','scripts/publish-photos.cjs','package.json','scripts/photo-worker.mjs') }}-${{ steps.photos.outputs.tree }}-${{ steps.photos.outputs.refs }}
+
+    - name: Fetch originals on a photo cache miss
+      if: steps.ready.outputs.cache-hit != 'true'
+      run: git sparse-checkout disable
+
+    - name: Check content, checkout rules, assets and security
+      if: needs.route.outputs.mode == 'quick'
+      run: |
+        node scripts/validate-source.cjs
+        node --test tests/booking*.test.js tests/payment*.test.js tests/checkout*.test.js tests/trip-pages.test.js tests/homepage*.test.js tests/footer*.test.js
+        test -s js/security.js
+        if grep -lE "(api_key|apikey|API_KEY|secret_key|SECRET_KEY|password|PASSWORD).*=.*['\"][^'\"]{10,}['\"]" js/*.js; then
+          echo "::warning::Check the above files for exposed keys"
+        fi
+
+    - name: Restore incremental photo cache
+      if: steps.ready.outputs.cache-hit != 'true'
       uses: actions/cache@v4
       with:
         path: ${{ runner.temp }}/responsive-photos
-        key: responsive-photos-v1-${{ hashFiles('scripts/optimize-images.js', 'package.json') }}-${{ github.sha }}-${{ github.run_attempt }}
-        restore-keys: responsive-photos-v1-${{ hashFiles('scripts/optimize-images.js', 'package.json') }}-
+        key: incremental-v2-${{ hashFiles('scripts/optimize-images.js', 'package.json') }}-${{ github.sha }}-${{ github.run_attempt }}
+        restore-keys: |
+          incremental-v2-${{ hashFiles('scripts/optimize-images.js', 'package.json') }}-
+          responsive-photos-v1-
 
-    - name: Generate responsive WebP and AVIF photos
+    - name: Generate only missing WebP and AVIF photos
+      if: steps.ready.outputs.cache-hit != 'true'
       env:
         OPTIMIZED_IMAGE_CACHE: ${{ runner.temp }}/responsive-photos
       run: npm run optimize-images
+
+    - name: Apply cached image candidates without encoding or uploads
+      if: steps.ready.outputs.cache-hit == 'true'
+      run: node scripts/optimize-images.js . --reuse
 
     - name: Prepare selected homepage cover and settings
       run: node scripts/prepare-homepage.js
@@ -217,6 +287,7 @@ jobs:
       run: node scripts/build-booking-catalog.cjs
     
     - name: Publish responsive photos and compact Pages fallbacks
+      if: steps.ready.outputs.cache-hit != 'true'
       env:
         OPTIMIZED_IMAGE_CACHE: ${{ runner.temp }}/responsive-photos
       run: node scripts/publish-photos.cjs
@@ -303,6 +374,16 @@ jobs:
             core.warning('Publication unconfirmed (' + lastStatus + '). Checking live revision before one retry.');
             await pause();
           }
+
+    - name: Cache complete published photo set for subsequent edits
+      if: steps.ready.outputs.cache-hit != 'true' && env.PHOTOS_COMPLETE == 'yes'
+      uses: actions/cache/save@v4
+      continue-on-error: true
+      with:
+        path: |
+          images
+          js/image-manifest.js
+        key: ${{ steps.ready.outputs.cache-primary-key }}
 
     - name: Deployment Summary
       run: |
