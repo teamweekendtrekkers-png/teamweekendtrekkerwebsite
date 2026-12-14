@@ -216,6 +216,11 @@ jobs:
     - name: Generate authoritative booking catalogue
       run: node scripts/build-booking-catalog.cjs
     
+    - name: Publish responsive photos and compact Pages fallbacks
+      env:
+        OPTIMIZED_IMAGE_CACHE: ${{ runner.temp }}/responsive-photos
+      run: node scripts/publish-photos.cjs
+
     - name: Remove build dependencies from the Pages artifact
       run: node -e "require('node:fs').rmSync('node_modules', {recursive:true, force:true})"
 

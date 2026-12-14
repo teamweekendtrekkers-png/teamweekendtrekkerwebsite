@@ -4,6 +4,29 @@
   else root.ResponsiveImages = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this, function(manifest) {
   'use strict';
+  // Keep the exact local crop available if the image domain is unreachable.
+  const local = new Map();
+  for (const entry of Object.values(manifest)) {
+    for (const item of entry.webp || []) {
+      if (item.cdn) local.set(item.cdn, item.path);
+    }
+  }
+  let offline = false;
+  const candidate = item => offline ? item.path : item.cdn || item.path;
+  if (local.size && typeof window !== 'undefined') window.addEventListener('error', event => {
+    const image = event.target;
+    const path = local.get(image?.currentSrc);
+    if (!path) return;
+    event.stopImmediatePropagation();
+    offline = true;
+    const picture = image.parentElement;
+    if (picture?.tagName === 'PICTURE') {
+      picture.querySelectorAll('source').forEach(node => node.removeAttribute('srcset'));
+      picture._deviceCoverMarkup = '';
+    }
+    image.removeAttribute('srcset');
+    image.src = '/' + path;
+  }, true);
   const escape = value => String(value).replace(/[&"<>]/g, c => ({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
   const focal = value => ['center','top','bottom','left','right'].includes(value) ? value : 'center';
   function variants(path) { return manifest[path] && manifest[path].webp || []; }
@@ -13,7 +36,7 @@
     const prefix = options.deferred ? 'data-deferred-' : '';
     const sizes = options.sizes || '(max-width: 600px) calc(100vw - 32px), (max-width: 1000px) 45vw, 380px';
     return prefix + 'src="' + escape(source(path, options.sizes ? 320 : 640)) + '"' +
-      (items.length ? ' ' + prefix + 'srcset="' + items.map(item=>escape(item.path)+' '+item.width+'w').join(', ') + '" sizes="' + escape(sizes) + '"' : '') +
+      (items.length ? ' ' + prefix + 'srcset="' + items.map(item=>escape(candidate(item))+' '+item.width+'w').join(', ') + '" sizes="' + escape(sizes) + '"' : '') +
       ' style="object-position:' + focal(focus) + '"';
   }
   const deviceSlots = [
@@ -48,7 +71,7 @@
       if (!safeCover(path)) return '';
       const variants = imageManifest[path]?.webp || [];
       const srcset = variants.length
-        ? variants.map(item => escape(item.path) + ' ' + item.width + 'w').join(', ')
+        ? variants.map(item => escape(candidate(item)) + ' ' + item.width + 'w').join(', ')
         : escape(encodeURI(path));
       return '<source data-device-cover media="' + escape(media) + '" ' +
         prefix + 'srcset="' + srcset + '" sizes="' + escape(sizes) + '">';
@@ -92,7 +115,7 @@
       }else if(avif){avif.remove();}
     }
     if(items.length) {
-      image.srcset=items.map(item=>item.path+' '+item.width+'w').join(', ');
+      image.srcset=items.map(item=>candidate(item)+' '+item.width+'w').join(', ');
       image.sizes=options.sizes||'(max-width: 767px) 100vw, 70vw';
     }
     image.style.objectPosition=focal(options.focal);
