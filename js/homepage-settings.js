@@ -77,6 +77,7 @@
     function normalize(raw) {
         if (!raw || raw.version !== 1) return clone(defaults);
         const result = clone(defaults);
+        if (raw.exploreDefaultSort === 'manager') result.exploreDefaultSort = 'manager';
         for (const key of Object.keys(result.tripDisplayOrder)) {
             const list = raw.tripDisplayOrder?.[key];
             if (Array.isArray(list)) result.tripDisplayOrder[key] = [...new Set(list.filter(id => typeof id === "string" && /^[a-zA-Z0-9_-]+$/.test(id)))];

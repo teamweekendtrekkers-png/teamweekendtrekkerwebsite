@@ -107,8 +107,10 @@
     document.addEventListener('DOMContentLoaded', async function () {
         const referenceDate = new Date();
         const sort = document.getElementById('exploreSort');
+        let visitorSorted = false;
         if (sort) {
             sort.addEventListener('change', () => {
+                visitorSorted = true;
                 renderExploreTrips(new Date());
                 document.getElementById('featured-trips-grid').scrollLeft = 0;
             });
@@ -119,6 +121,7 @@
             homepageConfig = config;
             HomepageSettings.apply(config, document);
             exploreOrder = config.tripDisplayOrder?.explore || [];
+            if (sort && !visitorSorted) sort.value = config.exploreDefaultSort === 'manager' ? 'manager' : 'next';
             renderExploreTrips(referenceDate);
             const primary = document.querySelector('.hero .btn-primary');
             if (primary) primary.href = config.upcomingBatches.enabled ? '#upcoming-batches' : 'trips.html';

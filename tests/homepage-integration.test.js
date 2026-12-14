@@ -73,3 +73,11 @@ test('deployment validation accepts a homepage with only external JavaScript', (
         `validate-website.sh failed:\n${result.stdout || ''}${result.stderr || ''}`
     );
 });
+
+test('Explore defaults to next departure unless Manager selects Recommended', () => {
+    const {normalize} = require('../js/homepage-settings');
+    for (const value of [undefined, 'next', 'bad']) {
+        assert.equal(normalize({version: 1, exploreDefaultSort: value}).exploreDefaultSort ?? 'next', 'next');
+    }
+    assert.equal(normalize({version: 1, exploreDefaultSort: 'manager'}).exploreDefaultSort, 'manager');
+});
