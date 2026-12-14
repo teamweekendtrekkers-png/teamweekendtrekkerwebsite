@@ -271,7 +271,9 @@ jobs:
       if: steps.ready.outputs.cache-hit != 'true'
       env:
         OPTIMIZED_IMAGE_CACHE: ${{ runner.temp }}/responsive-photos
-      run: npm run optimize-images
+      run: |
+        node scripts/restore-manager-photos.cjs
+        npm run optimize-images
 
     - name: Apply cached image candidates without encoding or uploads
       if: steps.ready.outputs.cache-hit == 'true'
