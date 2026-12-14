@@ -87,7 +87,7 @@
   const mobileBooking=document.createElement('section');mobileBooking.className='mobile-booking-section';mobileBooking.setAttribute('aria-label','Trip dates and price');
   const mobileContainer=document.createElement('div');mobileContainer.className='container';mobileBooking.append(mobileContainer);
   document.getElementById('tripHeroGallery').after(mobileBooking);
-  const phoneLayout=matchMedia('(max-width:767px)');
+  const phoneLayout=matchMedia('(width < 1000px)');
   function placeBooking(){
    mobileBooking.hidden=!phoneLayout.matches;
    if(phoneLayout.matches)mobileContainer.append(anchor);else desktopAnchor.after(anchor);

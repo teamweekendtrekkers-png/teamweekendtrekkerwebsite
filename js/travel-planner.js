@@ -44,6 +44,19 @@
    const holidaysList=make('div','calendar-holidays');
    content.append(navigation,hint,table,results,holidaysList);host.append(content);
    doc.body.append(host,trigger);let focusAfterClose=trigger;
+   // Dock the same calendar beside the booking heading while the form is visible.
+   const booking=current && doc.getElementById('bookingCard');
+   if(booking && window.IntersectionObserver){
+    const narrow=matchMedia('(width < 1000px)');
+    let visible=false;
+    const dock=()=>{
+     const target=visible && narrow.matches ? booking : doc.body;
+     if(trigger.parentNode!==target && !host.open && doc.activeElement!==trigger)target.append(trigger);
+    };
+    new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;dock();}).observe(booking);
+    narrow.addEventListener('change',dock);
+    trigger.addEventListener('blur',()=>requestAnimationFrame(dock));
+   }
    if(!current){
     const shortcuts=make('nav','mobile-shortcuts');shortcuts.setAttribute('aria-label','Mobile shortcuts');
     const icon=path=>'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
