@@ -23,5 +23,9 @@ function prepare(root){
  html=html.replace('</head>',initial+'\n</head>');fs.writeFileSync(path.join(root,'index.html'),html);
  return {desktop,mobile};
 }
-if(require.main===module)console.log(prepare(path.resolve(__dirname,'..')));
+if(require.main===module){
+ const root=path.resolve(__dirname,'..');
+ console.log(prepare(root));
+ require('./bundle-homepage-styles.cjs').bundleBookingStyles(root);
+}
 module.exports={prepare};
