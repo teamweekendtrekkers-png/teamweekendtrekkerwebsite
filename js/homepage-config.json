@@ -230,10 +230,12 @@
   "tripDisplayOrder": {
     "explore": [
       "kannur-theyyam",
-      "gokarna-new-year-party",
+      "trip_1792519339566",
       "varkala-kochi-christmas",
       "theyyam",
-      "wayanad-pool-party",
+      "scuba-day-trip",
+      "rameshwaram-dhanushkodi",
+      "gokarna-new-year-party",
       "dandeli",
       "hampi",
       "nandi-hills",
@@ -244,18 +246,16 @@
       "spiti",
       "yercaud",
       "munnar",
-      "rameshwaram-dhanushkodi",
       "netrani-island-scuba",
       "alleppey-varkala",
       "goa-waterfalls",
       "dandeli-netrani-scuba",
-      "scuba-day-trip",
       "wayanad-3-days",
       "kudremukh",
       "goa",
-      "trip_1792519339566",
       "trip_1793817467369",
-      "wayanad"
+      "wayanad",
+      "wayanad-pool-party"
     ],
     "weekend": [
       "kannur-theyyam",

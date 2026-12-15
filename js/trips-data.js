@@ -359,6 +359,8 @@ const tripsData = {
         isActive: true,
     },
     gokarna: {
+        publicSlug: "gokarna",
+        departureTime: "22:00",
         title: "Gokarna Beach Trek",
         location: "Gokarna, Karnataka",
         badge: "Beach Trek",
@@ -372,7 +374,7 @@ const tripsData = {
         difficulty: "Moderate",
         bestTime: "Oct - Mar",
         duration: "2D/1N",
-        availableDates: ["Jan 11-12, 2026", "Jan 18-19, 2026", "Jan 25-26, 2026", "Feb 01-02, 2026", "Feb 08-09, 2026", "Dec 4-6, 2026"],
+        availableDates: ["Jan 11-12, 2026", "Jan 18-19, 2026", "Jan 25-26, 2026", "Feb 1-2, 2026", "Feb 8-9, 2026", "Dec 4-6, 2026"],
         about: "Experience Gokarna - the quieter, more spiritual cousin of Goa! This temple town offers pristine beaches, beach trekking, and a laid-back vibe perfect for backpackers. Trek between secluded beaches and discover hidden coves.\n\nFrom the sacred Mahabaleshwar Temple to the hippie paradise of Om Beach, experience the best of this coastal gem!",
         highlights: ["Beach trek: Kudle to Paradise", "Om Beach camping", "Mahabaleshwar Temple", "Half Moon Beach", "Paradise Beach", "Sunset at Kudle Beach"],
         itinerary: [
@@ -387,7 +389,7 @@ const tripsData = {
         ],
         galleryImages: [],
         groupSize: "",
-        isActive: true,
+        isActive: false,
     },
     pondicherry: {
         title: "Pondicherry Trip",
