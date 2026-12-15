@@ -186,6 +186,7 @@ const tripsData = {
     "scuba-day-trip": {
         publicSlug: "new-year-cruise-party",
         departureTime: "22:00",
+        videoUrl: "https://youtube.com/shorts/f2nZIH521R0",
         previousSlugs: ["scuba-day-trip"],
         title: "\uD83C\uDF89 New Year 2027 – Gokarna Beach & Cruise Party | 3 Days / 2 Nights ",
         location: "Gokarna, Karnataka",
