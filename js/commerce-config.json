@@ -1,14 +1,14 @@
 {
   "version": 2,
   "payment": {
-    "upiId": "9538236581@ybl",
-    "receiverName": "Raja Shekara",
+    "upiId": "8660573667-3@ybl",
+    "receiverName": "Giridhar S",
     "showReceiverName": true,
     "showRazorpay": false,
     "mode": "direct",
     "checkoutVersion": 2,
     "requestTripIds": [],
-    "activeProfileId": "primary",
+    "activeProfileId": "backup",
     "profiles": [
       {
         "id": "primary",
@@ -27,8 +27,13 @@
     ],
     "directDepartures": [],
     "showQr": true,
-    "qrImage": "images/trips/payment_qr_1792056835095.png",
-    "instructions": ""
+    "qrImage": "images/trips/payment_qr_1792107947225.jpg",
+    "instructions": "",
+    "accountRoutes": {
+      "trip_1792519339566": "backup",
+      "trip_1792519339566|2026-12-25/2026-12-27": "primary",
+      "trip_1792519339566|2027-01-01/2027-01-03": "primary"
+    }
   },
   "showCoupons": true,
   "coupons": [

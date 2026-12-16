@@ -18,10 +18,10 @@
     
     const SecurityConfig = {
         // UPI stored as ASCII character codes (not plain text)
-        _p1: [57,53,51,56,50,51,54,53,56,49], 
+        _p1: [56,54,54,48,53,55,51,54,54,55,45,51], 
         _p2: 64,  
         _p3: [121,98,108], 
-        _checksum: 1165100733,
+        _checksum: -969725785,
         
         _rateLimits: {
             copyAttempts: { max: 5, window: 60000 },
