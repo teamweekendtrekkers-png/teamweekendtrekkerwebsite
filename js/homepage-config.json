@@ -407,6 +407,7 @@
       "image": true
     }
   },
+  "exploreDefaultSort": "manager",
   "sections": {
     "stats": {
       "enabled": true,
