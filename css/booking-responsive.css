@@ -151,3 +151,57 @@
     z-index: 1;
   }
 }
+
+/* The mobile booking card sits in normal flow, below the gallery. */
+@media (width < 1000px) {
+  .tour-refined .mobile-booking-section #bookingCard { top: auto; }
+}
+
+@media screen and (width < 768px) {
+  body[data-site-page="trip-detail"].tour-refined .gallery-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-evenly;
+    height: auto;
+    aspect-ratio: auto;
+    background: #153d34;
+  }
+  .tour-refined .gallery-main > :is(picture, img) {
+    flex: 0 0 100%;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    background: #102e28;
+  }
+  .tour-refined .gallery-main #galleryMainImg {
+    object-fit: contain;
+    object-position: center;
+    transform: none;
+  }
+  .tour-refined .gallery-main picture #galleryMainImg { height: 100%; }
+  .tour-refined .gallery-main > button {
+    position: relative;
+    inset: auto;
+    transform: none;
+    background: transparent;
+    color: white;
+    box-shadow: none;
+    border: 0;
+    min-width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0 8px;
+  }
+  .tour-refined .gallery-main > button:focus-visible {
+    outline: 2px solid white;
+    outline-offset: -3px;
+  }
+  .tour-refined .gallery-main .gallery-prev { order: 1; }
+  .tour-refined .gallery-main .gallery-counter { order: 2; }
+  .tour-refined .gallery-main .gallery-playback { order: 3; }
+  .tour-refined .gallery-main .gallery-next { order: 4; }
+}
+@media screen and (width < 390px) {
+  .tour-refined .gallery-main > :is(picture, img) { aspect-ratio: 4 / 3; }
+}
