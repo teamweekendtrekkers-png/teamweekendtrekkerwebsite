@@ -289,6 +289,18 @@ if (require.main === module) {
     const projectRoot = path.resolve(__dirname, '..');
     const outputDir = parseOutputArgument(process.argv.slice(2), projectRoot);
     const generated = generateTripPages({ projectRoot, outputDir });
+    if (process.argv.length === 2) {
+        const links = Object.create(null);
+        for (const [id, trip] of Object.entries(readTripsData(projectRoot))) {
+            const slug = trip.publicSlug || id;
+            for (const key of [slug, id, ...(trip.previousSlugs || [])]) links[key] = [slug, id];
+        }
+        const file = path.join(projectRoot, '404.html');
+        const html = fs.readFileSync(file, 'utf8');
+        const marker = 'id="trip-links">{}</script>';
+        if (!html.includes(marker)) throw Error('Missing 404 trip map');
+        fs.writeFileSync(file, html.replace(marker, () => 'id="trip-links">' + JSON.stringify(links) + '</script>'));
+    }
     process.stdout.write(`Generated ${generated.length} trip pages in ${outputDir}\n`);
 }
 
