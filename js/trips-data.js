@@ -195,7 +195,7 @@ const tripsData = {
         experiences: ["beach", "trek", "getaway", "other"],
         price: "₹8,498",
         originalPrice: 9999,
-        image: "images/trips/scuba-day-trip_1797466686030.webp",
+        image: "images/trips/scuba-day-trip_r2-b6a6e5f77f9e64b87468ef29a42c0492d471175c5b4dd701e537b7b422f17b8e.jpg",
         coverLargePhone: "images/device-covers/large-phone/scuba-day-trip/r2-7f9d6c736825d490693ae28161bba1af42398e5b66f9f11ac6479a0335920b78.jpg",
         coverTablet: "images/device-covers/tablet/scuba-day-trip/r2-bac6b1bcb5c01601df9b1e3d0072253d441eb98b7b0542d7a6cc048e4aae5929.jpg",
         coverDesktop: "images/gallery/library/img_1797463770889.webp",
