@@ -7,6 +7,14 @@
   let manifest;
   const status = text => { el('notice').textContent = text; };
 
+  const genderLabels = new Map([['man', 'Man'], ['woman', 'Woman'], ['non-binary', 'Non-binary']]);
+
+  function traveller(party, index, name) {
+    const gender = genderLabels.get(party.genders?.[index]);
+    if (!gender) return name;
+    return (name || 'Traveller ' + (index + 1)) + ' (' + gender + ')';
+  }
+
   function render(data) {
     manifest = data;
     el('tripLabel').textContent = `${data.date} · ${data.title}`;
@@ -33,8 +41,9 @@
         const call = document.createElement('a');
         call.href = `tel:${party.phone.replace(/[^0-9+]/g, '')}`;
         call.textContent = `Call ${party.phone}`;
-        row.append(`${party.name} · ${party.people} travelling · `, call);
-        const names = (party.passengers || []).filter(Boolean);
+        row.append(`${traveller(party, 0, party.name)} · ${party.people} travelling · `, call);
+        const names = Array.from({length: party.people - 1}, (_, i) =>
+          traveller(party, i + 1, party.passengers?.[i])).filter(Boolean);
         if (names.length) row.append(document.createElement('br'), `Travelling with ${names.join(', ')}`);
         if (party.boardingId) {
           const controls = document.createElement('div');

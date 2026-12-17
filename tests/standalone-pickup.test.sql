@@ -44,6 +44,8 @@ begin
 end $$;
 
 reset role;
+update public.pickup_checkins set traveller_genders = array['woman','man']
+where departure = 'pickup-test-a' and party_size = 2;
 set local role anon;
 do $$
 declare credentials jsonb := current_setting('test.pickup_access')::jsonb; result jsonb; boarding_id uuid;
@@ -60,6 +62,7 @@ begin
      or jsonb_array_length(result->'stops') <> 1
      or jsonb_array_length(result->'stops'->0->'parties') <> 1
      or result->'stops'->0->'parties'->0->>'people' is distinct from '2'
+     or result #> '{stops,0,parties,0,genders}' is distinct from '["woman","man"]'::jsonb
      or result::text like '%Other party%' then
     raise exception 'Captain list was incomplete or crossed departures';
   end if;
