@@ -99,7 +99,7 @@ a.trip-date-tag:focus-visible { outline: 2px solid currentColor; outline-offset:
 .discovery-card .trip-card-title:hover { text-decoration: underline; text-underline-offset: .18em; }
 .discovery-card .trip-card-title:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 @media (max-width: 767px) {
-  #tripsDynamicGrid .trip-image { aspect-ratio: 1.9; }
+  #tripsDynamicGrid .trip-image { aspect-ratio: 16 / 9; }
   #tripsDynamicGrid .trip-content .trip-card-summary { margin-bottom: 6px; }
 }
 .discovery-card .trip-card-types{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}

@@ -68,7 +68,7 @@
             return;
         }
 
-        grid.innerHTML = exploreTrips.map((trip, index) => {
+        const markup = exploreTrips.map((trip, index) => {
             if (typeof TripDiscovery !== 'undefined') return TripDiscovery.renderCard(trip, referenceDate, {
                 compact: true, enhanced: true,
                 photo: { eager: index === 0, deferred: index > 0, sizes: explorePhotoSizes },
@@ -100,6 +100,32 @@
                     </div>
                 </article>`;
         }).join('');
+        // Keep the already painted image while hydrating the live dates, badges and actions.
+        const preview = grid.querySelector?.('[data-initial-trip]');
+        const original = preview?.querySelector('.trip-image > picture, .trip-image > img');
+        if (original && !(preview.querySelector("img").complete && !preview.querySelector("img").naturalWidth) && preview.dataset.initialTrip === exploreTrips[0].id) {
+            const template = document.createElement('template');
+            template.innerHTML = markup;
+            const card = template.content.firstElementChild;
+            const frame = preview.querySelector('.trip-image');
+            const nextFrame = card.querySelector('.trip-image');
+            const nextImage = nextFrame.querySelector('img');
+            const img = frame.querySelector('img');
+            img.alt = nextImage.alt;
+            img.dataset.imageFallback = nextImage.dataset.imageFallback;
+            nextFrame.querySelector('picture, img').remove();
+            frame.append(...nextFrame.childNodes);
+            preview.className = card.className;
+            preview.removeAttribute('aria-busy');
+            preview.removeAttribute('style');
+            delete preview.dataset.initialTrip;
+            Object.assign(preview.dataset, card.dataset);
+            preview.querySelector('.trip-content').replaceWith(card.querySelector('.trip-content'));
+            card.remove();
+            grid.append(template.content);
+        } else {
+            grid.innerHTML = markup;
+        }
         if (typeof TripDiscovery !== 'undefined') TripDiscovery.attachImageFallbacks(grid);
         if (typeof ResponsiveImages !== 'undefined') ResponsiveImages.observeDeferred?.(grid);
     }

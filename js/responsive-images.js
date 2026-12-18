@@ -1,6 +1,6 @@
 (function(root, factory) {
   const api = factory(typeof window !== 'undefined' ? window.IMAGE_MANIFEST || {} : {});
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (typeof module === 'object' && module.exports) module.exports = {...api, withManifest: factory};
   else root.ResponsiveImages = api;
 }(typeof globalThis !== 'undefined' ? globalThis : this, function(manifest) {
   'use strict';

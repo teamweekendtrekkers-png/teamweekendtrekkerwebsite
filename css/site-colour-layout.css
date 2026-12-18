@@ -160,7 +160,7 @@
   .explore-destinations .explore-heading { margin-bottom: 4px; }
   .homepage .explore-destinations .explore-sort label { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
   .explore-destinations .explore-sort select { width: min(148px, 44vw); }
-  .homepage #featured-trips-grid .trip-image { aspect-ratio: 1.95; }
+  .homepage #featured-trips-grid .trip-image { aspect-ratio: 16 / 9; }
   .homepage .explore-actions > .btn { width: auto; padding-inline: 14px; }
   .homepage .explore-actions .rail-playback { min-width: 44px; width: 44px; padding: 0; }
   .homepage .explore-actions .rail-playback span:last-child { position: absolute; clip-path: inset(50%); }

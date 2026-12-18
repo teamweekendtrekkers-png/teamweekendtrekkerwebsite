@@ -2,14 +2,19 @@
 const fs=require('node:fs'),path=require('node:path');
 const {normalize,safeImage}=require('../js/homepage-settings');
 // Use the same visibility and sort rules as Explore Destinations.
-function firstCardHints(root,config,manifest){
+function firstCard(root,config){
  if(!fs.existsSync(path.join(root,'js/trips-data.js')))return '';
- const {readTripsData,escapeHtml}=require('./generate-trip-pages');
+ const {readTripsData}=require('./generate-trip-pages');
  const {visibleTrips}=require('../js/homepage-settings');
- const {sortTrips,imagePath}=require('../js/trip-discovery');
+ const {sortTrips}=require('../js/trip-discovery');
  const now=new Date();
  const trips=Object.entries(readTripsData(root)).map(([id,trip])=>({...trip,id}));
  const [first]=sortTrips(visibleTrips(trips,config,now),now,config.exploreDefaultSort==='manager'?'manager':'next','',config.tripDisplayOrder?.explore||[]);
+ return first;
+}
+function firstCardHints(first,manifest){
+ const {escapeHtml}=require('./generate-trip-pages');
+ const {imagePath}=require('../js/trip-discovery');
  if(!first)return '';
  return [['SmallPhone','(width < 390px)'],['LargePhone','(390px <= width < 768px)']].map(([slot,media])=>{
   const src=first['cardCover'+slot]||first['cover'+slot]||imagePath(first);
@@ -18,6 +23,34 @@ function firstCardHints(root,config,manifest){
   const srcset=variants.map(v=>escapeHtml(v.cdn||v.path)+' '+v.width+'w').join(', ');
   return '<link rel="preload" as="image" imagesrcset="'+srcset+'" imagesizes="calc(88vw - 25px)" media="'+media+'" fetchpriority="high">';
  }).join('\n');
+}
+function primeHomepage(html,config,manifest,first){
+ const {escapeHtml:esc}=require('./generate-trip-pages');
+ const photos=require('../js/responsive-images').withManifest(manifest);
+ const {storyHighlights:stories,sections:{reviews}}=config;
+ if(stories.enabled && stories.items.length){
+  const links=stories.items.map(({name,image,url,deviceImages})=>{
+   const sources=photos.deviceSources(deviceImages,{sizes:'56px'});
+   const img='<img width="56" height="56" loading="lazy" decoding="async" alt="" src="'+esc(photos.source(image,192))+'">';
+   return '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(sources?'<picture>'+sources+img+'</picture>':img)+'<span>'+esc(name)+'</span></a>';
+  });
+  html=html.replace(/(<nav id="story-highlights"[^>]*?) hidden><\/nav>/,(_,tag)=>tag+'>'+links.join('')+'</nav>');
+ }
+ if(reviews.enabled){
+  html=html.replace('class="hero-trust" hidden','class="hero-trust"')
+   .replace('id="hero-trust-rating">',()=> 'id="hero-trust-rating">⭐ '+esc(reviews.rating)+'/5 on Google')
+   .replace('id="hero-trust-link"',()=> 'id="hero-trust-link" href="'+esc(reviews.googleMapsUrl)+'"');
+ }
+ if(first){
+  // Render only stable information. Live dates and prices still come from the browser.
+  const {imagePath}=require('../js/trip-discovery');
+  const sizes='(max-width: 767px) calc(88vw - 25px), (max-width: 1000px) calc(50vw - 34px), (max-width: 1279px) calc(33.33vw - 30px), min(380px, 25vw - 23px)';
+  const sources=photos.deviceSources(first,{placement:'card',sizes});
+  const image='<img '+photos.attributes(imagePath(first),first.cardFocalPoint,{sizes})+' fetchpriority="high" decoding="async" alt="">';
+  const card='<article class="trip-card discovery-card" aria-busy="true" data-initial-trip="'+esc(first.id)+'" style="min-height:510px"><div class="trip-image">'+(sources?'<picture>'+sources+image+'</picture>':image)+'</div><div class="trip-content"><h3>'+esc(first.cardTitle||first.title)+'</h3></div></article>';
+  html=html.replace('<div class="loading-placeholder">Loading adventures...</div>',()=>card);
+ }
+ return html;
 }
 function prepare(root){
  const config=normalize(JSON.parse(fs.readFileSync(path.join(root,'js/homepage-config.json'),'utf8')));
@@ -33,10 +66,12 @@ function prepare(root){
  html=html.replace(/<!-- INITIAL_HOMEPAGE_START -->[\s\S]*?<!-- INITIAL_HOMEPAGE_END -->\s*/,'');
  // Fallback reviews should not compete with the first visible trip photo.
  html=html.replace(/<img src="(https:\/\/lh3\.googleusercontent\.com\/[^"]+)"([^>]*class="reviewer-photo"[^>]*)>/g,'<img src="$1" fetchpriority="low"$2>');
+ const first=firstCard(root,config);
+ html=primeHomepage(html,config,manifest,first);
  const data=JSON.stringify(config).replace(/</g,'\\u003c');
  const initial=`<!-- INITIAL_HOMEPAGE_START -->
 <link rel="preconnect" href="https://images.teamweekendtrekkers.com">
-${firstCardHints(root,config,manifest)}
+${firstCardHints(first,manifest)}
 <link rel="preload" as="image" href="${desktop}" media="(min-width:768px)" fetchpriority="high">
 <link rel="preload" as="image" href="${mobile}" media="(max-width:767px)" fetchpriority="high">
 <style>.hero{background-image:url("${desktop}");background-position:${config.presentation.heroFocalPoint}}@media(max-width:767px){.hero{background-image:url("${mobile}");background-position:${config.presentation.heroMobileFocalPoint}}}</style>
@@ -50,4 +85,4 @@ if(require.main===module){
  console.log(prepare(root));
  require('./bundle-homepage-styles.cjs').bundleBookingStyles(root);
 }
-module.exports={prepare};
+module.exports={prepare,primeHomepage,firstCard};
