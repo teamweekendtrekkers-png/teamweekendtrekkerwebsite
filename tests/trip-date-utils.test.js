@@ -11,6 +11,22 @@ const {
 
 const referenceDate = new Date('2026-08-10T12:00:00+05:30');
 
+test('cached dates remain private to each caller and never cache availability', () => {
+    const label = 'Aug 14-16, 2026';
+    const trip = {availableDates:[label]};
+    const [range] = getUpcomingDateRanges(trip, referenceDate);
+    range.start.setUTCDate(1);
+    range.end.setUTCDate(1);
+    range.key = 'changed';
+    const fresh = parseTripDateRange(label);
+    assert.equal(fresh.start.getUTCDate(),14);
+    assert.equal(fresh.end.getUTCDate(),16);
+    assert.equal(fresh.key,'2026-08-14/2026-08-16');
+    assert.deepEqual(getUpcomingDateRanges(trip, new Date('2026-08-18T00:00:00Z')), []);
+    trip.closedDepartures = [fresh.key];
+    assert.deepEqual(getUpcomingDateRanges(trip, referenceDate), []);
+});
+
 test('parses same-month ranges and single-day departures', () => {
     const range = parseTripDateRange('Aug 07-09, 2026');
     const single = parseTripDateRange('Jan 04, 2026');

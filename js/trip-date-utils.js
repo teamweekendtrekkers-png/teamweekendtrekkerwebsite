@@ -107,7 +107,24 @@
             .replace(/\s+/g, ' ');
     }
 
+    // Reuse parsing across cards, filters and calendars. Availability still
+    // checks the current time on every call. Never share mutable Date objects.
+    const parsedRanges = new Map();
+    const weekdayFormat = new Intl.DateTimeFormat('en-US', {weekday:'long', timeZone:'UTC'});
+    const indiaFormat = new Intl.DateTimeFormat('en-US', {
+        timeZone:'Asia/Kolkata', year:'numeric', month:'numeric', day:'numeric'
+    });
     function parseTripDateRange(value) {
+        if (typeof value !== 'string' || value.length > 128) return parseRange(value);
+        if (!parsedRanges.has(value)) {
+            if (parsedRanges.size >= 512) parsedRanges.delete(parsedRanges.keys().next().value);
+            parsedRanges.set(value, parseRange(value));
+        }
+        const range = parsedRanges.get(value);
+        return range && {...range, start:new Date(range.start), end:new Date(range.end)};
+    }
+
+    function parseRange(value) {
         const label = normalizeDateLabel(value);
         if (!label) return null;
 
@@ -163,10 +180,7 @@
         const end = createDate(endYear, endMonth, endDay);
         if (!start || !end || end.getTime() < start.getTime()) return null;
 
-        const weekday = new Intl.DateTimeFormat('en-US', {
-            weekday: 'long',
-            timeZone: 'UTC'
-        }).format(start);
+        const weekday = weekdayFormat.format(start);
 
         return {
             originalLabel: value,
@@ -185,12 +199,7 @@
         const reference = referenceDate instanceof Date && !Number.isNaN(referenceDate.getTime())
             ? referenceDate
             : new Date();
-        const parts = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'Asia/Kolkata',
-            year: 'numeric',
-            month: 'numeric',
-            day: 'numeric'
-        }).formatToParts(reference);
+        const parts = indiaFormat.formatToParts(reference);
         const values = {};
 
         parts.forEach(part => {

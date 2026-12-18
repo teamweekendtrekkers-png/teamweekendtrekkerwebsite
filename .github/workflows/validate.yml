@@ -192,7 +192,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-    
+      with:
+        sparse-checkout: |
+          /js/
+          /*.html
+        sparse-checkout-cone-mode: false
+
     - name: Security Checks
       run: |
         echo "🔐 Running security checks..."
