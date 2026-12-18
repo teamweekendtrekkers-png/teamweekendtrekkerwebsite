@@ -1,7 +1,7 @@
 /* Anonymous session journey analytics. No contact fields, UTRs, URLs or free text. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',()=>api.install(root));else api.install(root);})(typeof window==='undefined'?null:window,function(){
 'use strict';
-const intentEvents=new Set(['link_recovered','link_unmatched','dates_opened','checkout_clicked','whatsapp_clicked','brochure_opened','brochure_download_clicked','brochure_share_clicked','brochure_share_handoff','itinerary_opened','pickup_opened','inclusions_opened']);
+const intentEvents=new Set([...["active_15s","active_60s","active_180s","depth_50","depth_90","visit_new","visit_return","load_fast","load_medium","load_slow","price_under5k","price_5to10k","price_10kplus"],'link_recovered','link_unmatched','dates_opened','checkout_clicked','whatsapp_clicked','brochure_opened','brochure_download_clicked','brochure_share_clicked','brochure_share_handoff','itinerary_opened','pickup_opened','inclusions_opened']);
 const events=new Set([...intentEvents,'site_visit','trip_view','date_selected','checkout_open','payment_shown','payment_submitted','booking_requested','upi_copied','qr_downloaded','checkout_error','search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout']);
 const errors=new Set(['date_unavailable','payment_unavailable','checkout_unavailable','booking_submit_failed','qr_failed','pickup_missing','invalid_traveller_details']);
 const extendedEvent = event => ['search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout'].includes(event.name) || ['pickup_missing','invalid_traveller_details'].includes(event.error);
@@ -64,6 +64,7 @@ function createTracker(env){
  }
  let channel='direct';
  async function flush(){
+  if(timer)env.cancel(timer);
   timer=null;if(!enabled||!queue.length||stopped)return;
   const batch=queue.splice(0,20), activeSession=session;
   const payload={p_session:activeSession,p_source:channel,p_device:env.width<768?'mobile':env.width<1100?'tablet':'desktop'};
@@ -103,6 +104,37 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
  const issue=d.getElementById('bookingIssue');if(issue&&!issue.hidden&&issue.textContent.trim())tracker.track('checkout_error',id,issue.dataset.analyticsCode || 'checkout_unavailable');
  }
  if(saved!=='no'&&!blocked){tracker.consent(true);observeState();}
+ if(tracker.enabled && d.getElementById('tripTitle') && trip() && w.setInterval){
+  const id=trip();
+  let elapsed=0, last=Date.now();
+  try {
+   const key='twt-last-visit-day', today=new Date().toISOString().slice(0,10);
+   const previous=w.localStorage.getItem(key);
+   if(previous!==today)w.localStorage.setItem('twt-visit-kind',previous?'visit_return':'visit_new');
+   w.localStorage.setItem(key,today);
+   tracker.track(w.localStorage.getItem('twt-visit-kind'),id);
+  }catch{}
+  const timer=w.setInterval(()=>{
+   const now=Date.now();
+   if(!d.hidden && tracker.enabled)elapsed+=Math.min(1000,now-last);
+   last=now;
+   for(const seconds of [15,60,180])if(elapsed>=seconds*1000)tracker.track('active_'+seconds+'s',id);
+   if(elapsed>=180000||!tracker.enabled)w.clearInterval(timer);
+  },1000);
+  w.addEventListener('scroll',()=>{
+   const depth=(w.scrollY+w.innerHeight)/d.documentElement.scrollHeight;
+   if(depth>=0.5)tracker.track('depth_50',id);
+   if(depth>=0.9)tracker.track('depth_90',id);
+  },{passive:true});
+  const measure=()=>w.setTimeout(()=>{
+   const ms=w.performance?.getEntriesByType('navigation')[0]?.loadEventEnd;
+   if(ms>0)tracker.track(ms<2500?'load_fast':ms<5000?'load_medium':'load_slow',id);
+   const price=Number(d.getElementById('currentPrice')?.textContent.replace(/[^0-9.]/g,''));
+   if(price>0)tracker.track(price<5000?'price_under5k':price<10000?'price_5to10k':'price_10kplus',id);
+  },0);
+  if(d.readyState==='complete')measure();else w.addEventListener('load',measure,{once:true});
+ }
+
  d.addEventListener('change',e=>{if(e.target.id==='dateSelect'&&e.target.value){tracker.track('date_selected',trip());trackDeparture('departure_selected',trip(),e.target.value);}});
  d.addEventListener('click',event=>{
   const target=event.target;

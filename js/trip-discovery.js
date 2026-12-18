@@ -111,7 +111,7 @@
         const fareText = selected ? [selected.shortLabel, fare?.note].filter(Boolean).join(' · ') : '';
         const href = selected && typeof links.departureUrl === 'function' ? links.departureUrl(trip.id, selected.originalLabel) : links.detailUrl(trip.id);
         const covers = typeof ResponsiveImages !== 'undefined' && ResponsiveImages.deviceSources
-            ? ResponsiveImages.deviceSources(trip, state.photo) : '';
+            ? ResponsiveImages.deviceSources(trip, {...state.photo, placement: 'card'}) : '';
         const fallback = safeImage(trip.image) && trip.image !== imagePath(trip) ? trip.image : 'images/logo.jpg';
         const selectedExperiences = experiencesFor(trip);
         const labels = selectedExperiences.map(key => key === 'other' ? String(trip.badge || 'Trip') : experiences[key]);
@@ -127,7 +127,7 @@
             ${!state.compact && trip.location ? `<p class="trip-location"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> ${escape(trip.location)}</p>` : ''}
             ${(!state.compact || state.enhanced) && teaser.trim() ? `<p class="trip-card-summary">${escape((textFormat?textFormat.plain(teaser):teaser).trim().slice(0, 160))}</p>` : ''}
             ${state.enhanced ? dates.renderTripDateTags(scopedTrip,referenceDate,3,dateOptions) : state.compact ? (ranges[0] ? `<p class="trip-next-departure">Next departure: <time datetime="${escape(ranges[0].startKey)}" title="${escape(ranges[0].fullLabel)}">${escape(ranges[0].shortLabel)}</time></p>` : `<p class="trip-next-departure">${escape(dates.unavailableDateLabel(trip, referenceDate))}</p>`) : dates.renderTripDateTags(selected ? { ...scopedTrip, availableDates: [selected.originalLabel] } : scopedTrip, referenceDate, 3, dateOptions)}
-            <div class="trip-meta">${trip.duration ? `<span><i class="fas fa-clock" aria-hidden="true"></i> ${escape(trip.duration)}</span>` : ''}${trip.difficulty ? `<span><i class="fas fa-signal" aria-hidden="true"></i> ${escape(trip.difficulty)}</span>` : ''}</div>
+            <div class="trip-meta">${trip.duration ? `<span><i class="fas fa-clock" aria-hidden="true"></i> ${escape(trip.duration)}</span>` : ''}${trip.difficulty ? `<span><i class="fas fa-signal" aria-hidden="true"></i> ${escape(trip.difficulty)}</span>` : ''}${trip.isActive !== false && typeof document !== 'undefined' && document.getElementById?.('tripsDynamicGrid') ? '<button type="button" class="save-choice" data-save-trip="'+escape(trip.id)+'" aria-pressed="false">Save</button>' : ''}</div>
             ${trip.departureCity && String(trip.departureCity).trim() ? `<p class="trip-departure-city">Departs from ${escape(String(trip.departureCity).trim().slice(0, 80))}</p>` : ''}
 
             <div class="trip-footer"><div class="trip-footer-top"><div${state.hidePrice ? ' hidden' : ''}>${fare ? renderPrice({price: dates.formatPrice(fare.price)}) : renderPrice(trip)}${fareText ? '<small> · ' + escape(fareText) + '</small>' : ''}</div><button type="button" class="planner-enquiry trip-card-help" data-enquiry-trip="${escape(trip.id)}" data-enquiry-date="${escape(selected?.originalLabel||'')}" aria-label="${escape('Request a callback about '+title)}">Help me choose</button></div><a href="${escape(href)}" class="btn btn-small trip-card-details" aria-label="${escape((trip.isActive === false ? 'View details for ' : 'View dates and details for ') + title)}">${trip.isActive === false ? 'View Details' : 'View trip'}</a></div></div></article>`;

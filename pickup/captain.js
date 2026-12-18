@@ -290,6 +290,31 @@
       catch { tell(`Select and copy the ${field} from the access details.`); }
     });
   }
+  el('duplicateSetup')?.addEventListener('click', () => {
+    const source = departures.find(d => d.slug === el('departure').value);
+    if (!source || busy) return;
+    const date = window.prompt('New departure date (YYYY-MM-DD). Copies packing and pickup stops only.');
+    if (!date) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0,10) !== date || date === source.departure_date) {
+      tell('Enter a different, valid date.'); return;
+    }
+    const title = window.prompt('Review the trip name and remove any old dates', source.title)?.trim();
+    if (!title || title.length > 100) return;
+    run(async () => {
+      const slug = (title.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,55) || 'trip') + '-' + date;
+      const stops = await pickupApi.request(base+'pickup_stops?departure=eq.'+encodeURIComponent(source.slug)+'&select=name,pickup_time,landmark,map_url,position&order=position');
+      await pickupApi.request(base+'pickup_departures',{slug,title,departure_date:date,packing:source.packing,open:true});
+      try {
+        if (stops.length) await pickupApi.request(base+'pickup_stops',stops.map(stop=>({...stop,departure:slug})));
+      } catch {
+        await loadDepartures(slug);
+        tell('Departure created. Copying stops failed. Add pickup points before sharing.'); return;
+      }
+      await loadDepartures(slug);
+      tell('Setup copied. Review pickup times before sharing.');
+    });
+  });
   el('setup').addEventListener('submit', event => {
     event.preventDefault();
     run(async () => {

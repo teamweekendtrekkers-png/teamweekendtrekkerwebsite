@@ -40,6 +40,15 @@ const fixtures={
    assert.equal(await page.getByLabel('Sort trips',{exact:true}).isDisabled(),true,'Sorting waits for catalogue settings');
    releaseConfig();
    await page.waitForFunction(()=>document.querySelectorAll('#tripsDynamicGrid .trip-card').length===3);
+   await page.locator('[data-save-trip="coorg"]').click();
+   await page.locator('[data-save-trip="coast"]').click();
+   await page.locator('.trip-shelf summary').click();
+   const selections=page.locator('.trip-shelf input');
+   await selections.nth(0).check();
+   await selections.nth(1).check();
+   assert.equal(await page.locator('.trip-compare strong').count(),2);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   await page.locator('.trip-shelf summary').click();
    await page.getByLabel('Sort trips',{exact:true}).selectOption('price-desc');
    assert.deepEqual(await ids(),['heritage','coast','coorg']);assert.match(page.url(),/sort=price-desc/);
    await page.reload();await page.waitForFunction(()=>document.querySelector('#catalogueSort').value==='price-desc');

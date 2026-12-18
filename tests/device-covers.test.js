@@ -43,3 +43,15 @@ test('homepage normalization keeps safe covers for each placement', () => {
   assert.equal(deviceImage(actual.hero.deviceImages, small), 'images/small.png');
   assert.equal(deviceImage(actual.hero.deviceImages, desktop), '');
 });
+
+test('card and page overrides fall back independently for each device', () => {
+  const covers = {coverDesktop:'images/common.jpg',cardCoverDesktop:'images/card.jpg',
+    pageCoverDesktop:'images/page.jpg',coverTablet:'images/tablet.jpg',pageCoverTablet:'../unsafe.png'};
+  const card = deviceSources(covers,{placement:'card'});
+  const page = deviceSources(covers);
+  assert.ok(card.includes('card.jpg') && !card.includes('page.jpg'));
+  assert.ok(page.includes('page.jpg') && !page.includes('card.jpg'));
+  assert.ok([card,page].every(html=>html.includes('tablet.jpg')&&!html.includes('unsafe')));
+  delete covers.cardCoverDesktop;
+  assert.ok(deviceSources(covers,{placement:'card'}).includes('common.jpg'));
+});

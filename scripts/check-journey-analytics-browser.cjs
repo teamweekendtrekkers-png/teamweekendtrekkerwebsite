@@ -1,6 +1,10 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+async function assertEventually(check){
+ for(let i=0;i<60;i++){if(check())return;await new Promise(resolve=>setTimeout(resolve,50));}
+ assert(check(),'Payment visibility event missing after flush');
+}
 const root=path.resolve(__dirname,'..'),url='https://analytics.test';
 const fixture='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><main><h1>Test checkout</h1><form id="checkoutForm"></form><div id="paymentSection" style="display:none">Scan to pay</div><p id="bookingIssue" hidden></p><button id="copyPaymentUpi">Copy UPI ID</button><input id="fullName" value="PRIVATE NAME"><input id="transactionReference" value="PRIVATE UTR"></main><footer></footer><script>window.getTripFromURL=()=>"trip_1792519339566";</script><script defer src="/js/journey-analytics.js"></script></body></html>';
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined,headless:true});try{
@@ -8,7 +12,7 @@ const fixture='<!doctype html><html><head><meta name="viewport" content="width=d
  for(const width of [390,1440]){const page=await browser.newPage({viewport:{width,height:950}}),posts=[];await setup(page,posts);await page.goto(url+'/checkout');await page.evaluate(()=>window.TwtJourney.flush());
  assert.equal(await page.locator('.journey-consent,.journey-preferences').count(),0);assert.equal(await page.getByRole('button',{name:/analytics/i}).count(),0);
  const collected=()=>posts.flatMap(x=>x.p_events);assert(collected().some(e=>e.name==='checkout_open'&&e.trip==='trip_1792519339566'));assert(!JSON.stringify(posts).includes('PRIVATE'));assert.equal(posts[0].p_width_band,width===390?'390-429':'960plus');
- await page.evaluate(()=>{document.getElementById('paymentSection').style.display='block';});await page.getByText('Scan to pay',{exact:true}).waitFor();await page.evaluate(()=>window.TwtJourney.flush());assert(collected().some(e=>e.name==='payment_shown'));assert(!collected().some(e=>e.name==='payment_submitted'));
+ await page.evaluate(()=>{document.getElementById('paymentSection').style.display='block';});await page.getByText('Scan to pay',{exact:true}).waitFor();await page.evaluate(()=>window.TwtJourney.flush());await assertEventually(()=>collected().some(e=>e.name==='payment_shown'));assert(!collected().some(e=>e.name==='payment_submitted'));
  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('twt:booking-accepted',{detail:{payment:true}})));await page.evaluate(()=>window.TwtJourney.flush());assert.equal(collected().filter(e=>e.name==='payment_submitted').length,1);
  await page.getByRole('button',{name:'Copy UPI ID',exact:true}).click();await page.evaluate(()=>window.TwtJourney.flush());assert(collected().some(e=>e.name==='upi_copied'));
  await fs.promises.mkdir(path.join(root,'build/analytics-review'),{recursive:true});await page.screenshot({path:path.join(root,'build/analytics-review/no-notice-'+width+'.png')});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));await page.close();}

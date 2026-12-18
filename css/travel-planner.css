@@ -186,3 +186,14 @@ body:has(dialog[open]) .floating-calendar{visibility:hidden}
     border-spacing: 2px;
   }
 }
+
+.trip-shelf{background:#f3faf7;border:1px solid #c5ded6;border-radius:14px;padding:10px 14px;margin:8px 0;color:#163d35}
+.trip-shelf summary{font-weight:700;cursor:pointer;padding:5px 0}
+.trip-shelf-rows>div{display:flex;align-items:center;gap:10px;border-top:1px solid #cee3dc;padding:6px 0}
+.trip-shelf-rows input{width:22px;height:22px;accent-color:#096959;flex-shrink:0}
+.trip-shelf a{color:#07584a;font-weight:600;overflow-wrap:anywhere}
+.trip-card .save-choice,.trip-shelf .save-choice{margin-left:auto;border:1px solid #79a99c;background:white;color:#065749;font:inherit;font-weight:600;padding:6px 12px;min-height:38px;border-radius:18px;cursor:pointer}
+.trip-card .save-choice[aria-pressed=true]{background:#066252;color:white}
+.trip-compare{display:flex;gap:8px;overflow-x:auto}
+.trip-compare>div{flex:1 0 max(140px,30%);padding:10px;background:white;border-radius:10px}
+.trip-compare a{display:block;min-height:4.5em}

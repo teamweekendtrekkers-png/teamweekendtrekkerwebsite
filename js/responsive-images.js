@@ -67,7 +67,9 @@
     const prefix = options.deferred ? 'data-deferred-' : '';
     const sizes = options.sizes || '(max-width: 600px) calc(100vw - 32px), (max-width: 1000px) 45vw, 380px';
     return deviceSlots.map(([field, media]) => {
-      const path = covers?.[field];
+      const placement = options.placement === 'card' ? 'card' : 'page';
+      const override = covers?.[placement + 'C' + field.slice(1)];
+      const path = safeCover(override) ? override : covers?.[field];
       if (!safeCover(path)) return '';
       const variants = imageManifest[path]?.webp || [];
       const srcset = variants.length

@@ -196,7 +196,7 @@
     async function createPdf(model, document, options = {}) {
         const canvas=document.createElement('canvas');canvas.width=WIDTH;canvas.height=HEIGHT;
         const ctx=canvas.getContext('2d');if(!ctx)throw new Error('PDF generation is unavailable in this browser.');
-        if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,2500))]);
+        const fontsReady=Promise.race([document.fonts?.ready,new Promise(resolve=>setTimeout(resolve,2500))]);
         const images=[],textPages=[],bookmarks=[{title:'Trip summary',page:0,y:0}];let pageText=[],y=190,activeDay='';
         const palette={forest:'#173f35',teal:'#087f73',sage:'#e8f3ec',cream:'#fff8ef',ink:'#253b33',muted:'#53695f',line:'#cfdfd5'};
         const segmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
@@ -227,7 +227,7 @@
                 const image=document.createElement('img');image.src=objectUrl;await image.decode();return image;
             }catch{return null;}finally{if(objectUrl)URL.revokeObjectURL(objectUrl);}
         };
-        const [hero,logo]=await Promise.all([loadImage(model.cover?.image),loadImage('images/logo.jpg')]);
+        const [hero,logo]=await Promise.all([loadImage(model.cover?.image),loadImage('images/logo.jpg'),fontsReady]);
         const header=(cover=false)=>{
             if(images.length>=100)throw new Error('This brochure exceeds 100 pages. Please shorten the itinerary.');
             ctx.fillStyle='#fff';ctx.fillRect(0,0,WIDTH,HEIGHT);pageText=[];

@@ -1,0 +1,23 @@
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined});
+ try {
+ const page=await browser.newPage({viewport:{width:360,height:760}});
+ await page.route('**/api.js',route=>route.fulfill({contentType:'application/javascript',body:`window.pickupApi={configure:async()=>{},request:async()=>({title:'Sample',date:'2030-01-01',stops:[{name:'Stop',parties:[{name:'Sample traveller',people:1,phone:'0000000000',balancePaise:50000,boardingId:'sample',boarded:0}]}]})}`}));
+ await page.goto(require('node:url').pathToFileURL(require('node:path').resolve('pickup/list.html')).href);
+ await page.fill('#username','sampleuser');await page.fill('#listPassword','example');
+ await page.click('#access button[type=submit],#access button:not([type])');
+ await page.waitForSelector('#captainDetails',{timeout:3000});
+ await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
+ await page.context().setOffline(true);
+ await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Offline'),null,{timeout:3000});
+ assert(await page.locator('#groups button').first().isDisabled());
+ await page.emulateMedia({media:'print'});
+ assert(await page.locator('#captainDetails').isHidden());
+ assert(await page.locator('.print-count').isVisible());
+ await page.click('#lock',{timeout:1000}).catch(()=>page.evaluate(()=>document.querySelector('#lock').click()));
+ assert.equal(await page.locator('#groups').textContent(),'');
+ console.log('Offline, print privacy and close checks passed');
+ }finally{await browser.close();}
+})()

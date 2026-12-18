@@ -30,6 +30,109 @@
   const button=(label,cls)=>{const node=make('button',cls,label);node.type='button';return node;};
   const enquiryButton=(label,id='',type='callback')=>{const node=button(label,'planner-enquiry');node.dataset.enquiryTrip=id;node.dataset.enquiryType=type;return node;};
   const currentId=typeof getTripFromURL==='function'?getTripFromURL():null,current=all.find(trip=>trip.id===currentId);
+  // Store only trip IDs on this browser. Never persist traveller or checkout data.
+  function readIds(key) {
+   try {
+    const ids = JSON.parse(win.localStorage.getItem(key) || '[]');
+    return Array.isArray(ids) ? [...new Set(ids)].filter(id => all.some(t => t.id === id && t.isActive !== false)) : [];
+   } catch { return []; }
+  }
+  const saved = readIds('twt.saved');
+  const recent = readIds('twt.recent');
+  function persist(key, ids) {
+   try { win.localStorage.setItem(key, JSON.stringify(ids)); return true; }
+   catch { return false; }
+  }
+  if (current && current.isActive !== false) {
+   persist('twt.recent', [current.id,...recent.filter(id=>id!==current.id)].slice(0,6));
+  }
+  const controls = doc.getElementById('trip-discovery-controls');
+  const warning = make('span','planner-muted');
+  warning.setAttribute('role','status');
+  const shelf = make('details','trip-shelf');
+  const summary = make('summary');
+  const rows = make('div','trip-shelf-rows');
+  const compare = new Set();
+  const table = make('div','trip-compare');
+  const hint = make('p','planner-muted','Stored on this browser. Select two or three trips to compare.');
+  shelf.append(summary,hint,rows,table,warning);
+  if (controls) controls.before(shelf);
+  function drawComparison() {
+   table.replaceChildren();
+   if(compare.size < 2) return;
+   for(const id of compare) {
+    const trip=all.find(t=>t.id===id);
+    const next=dates.getUpcomingDateRanges(trip,new Date())[0];
+    const box=make('div');
+    const link=make('a','',title(trip));
+    link.href=win.TripLinks.detailUrl(id);
+    box.append(link,make('div','',trip.duration || 'Duration pending'),
+      make('div','',trip.difficulty || 'Difficulty pending'),
+      make('div','',next?.shortLabel || 'Dates pending'),
+      make('strong','',next && dates.departurePricing(trip,next.originalLabel)?.price != null ? dates.formatPrice(dates.departurePricing(trip,next.originalLabel).price) : '—'));
+    table.append(box);
+   }
+  }
+  function drawShelf() {
+   shelf.hidden=!saved.length && !recent.length;
+   summary.textContent='Saved ('+saved.length+') · Recently viewed ('+recent.length+')';
+   rows.replaceChildren();
+   for(const id of new Set([...saved,...recent])) {
+    const trip=all.find(t=>t.id===id);
+    const row=make('div');
+    const check=make('input');
+    check.type='checkbox';
+    check.checked=compare.has(id);
+    check.setAttribute('aria-label','Compare '+title(trip));
+    check.onchange=()=>{
+     if(check.checked && compare.size===3){check.checked=false;warning.textContent='Choose up to three trips.';return;}
+     warning.textContent='';
+     if(check.checked) compare.add(id); else compare.delete(id);
+     drawComparison();
+    };
+    const link=make('a','',title(trip));
+    link.href=win.TripLinks.detailUrl(id);
+    const action=button(saved.includes(id)?'Remove':'Save','save-choice');
+    action.dataset.saveTrip=id;
+    row.append(check,link,action);
+    rows.append(row);
+   }
+   if(recent.length){
+    const clear=button('Clear recently viewed','save-choice');
+    clear.onclick=()=>{
+     recent.length=0;compare.clear();
+     if(!persist('twt.recent',recent))warning.textContent='Browser storage is unavailable.';
+     drawShelf();
+    };
+    rows.append(clear);
+   }
+   drawComparison();
+  }
+  if(controls)drawShelf();
+  function syncButtons(){
+   for(const el of doc.querySelectorAll('.trip-card [data-save-trip]')){
+    const active=saved.includes(el.dataset.saveTrip);
+    el.setAttribute('aria-pressed',String(active));
+    el.textContent=active?'Saved':'Save';
+   }
+  }
+  doc.addEventListener('click',event=>{
+   const el=event.target.closest('[data-save-trip]');
+   if(!el)return;
+   event.stopPropagation();
+   const id=el.dataset.saveTrip;
+   const index=saved.indexOf(id);
+   if(index<0)saved.unshift(id);else saved.splice(index,1);
+   if(!saved.includes(id)&&!recent.includes(id))compare.delete(id);
+   const ok=persist('twt.saved',saved);
+   if(controls)drawShelf();
+   syncButtons();
+   if(!ok)el.textContent='Storage unavailable';
+  },true);
+  syncButtons();
+  for(const container of doc.querySelectorAll('#tripsDynamicGrid, .trips-slider, .trips-grid')){
+   new win.MutationObserver(syncButtons).observe(container,{childList:true});
+  }
   const upcoming=doc.querySelector('#upcoming-batches .container')||doc.getElementById('trip-discovery-controls')?.parentElement;
   if(upcoming||current){
    const host=make('dialog','departure-calendar calendar-dialog');host.id='departure-calendar';host.setAttribute('aria-labelledby','departure-calendar-title');

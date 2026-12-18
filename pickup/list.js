@@ -46,6 +46,10 @@
           traveller(party, i + 1, party.passengers?.[i])).filter(Boolean);
         if (names.length) row.append(document.createElement('br'), `Travelling with ${names.join(', ')}`);
         if (party.boardingId) {
+          const printCount = document.createElement('span');
+          printCount.className = 'print-count';
+          printCount.textContent = ' | Boarded ' + (party.boarded || 0) + ' / ' + party.people;
+          row.append(printCount);
           const controls = document.createElement('div');
           const save = document.createElement('button');
           save.type = 'button';
@@ -100,6 +104,7 @@
     el('captainDetails').hidden = !details.length;
     el('access').hidden = true;
     el('manifest').hidden = false;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) connectivity();
   }
 
   function closeList() {
@@ -171,6 +176,27 @@
     credentials = {p_username: el('username').value.trim(), p_password: el('listPassword').value.trim()};
     refresh();
   });
+  el('printRoster')?.addEventListener('click', () => {
+    if (!manifest) return;
+    const filter = el('waitingOnly');
+    const prior = filter.checked;
+    filter.checked = false;
+    render(manifest);
+    try { window.print(); } finally { filter.checked = prior; render(manifest); }
+  });
+  function connectivity() {
+    if (!manifest) return;
+    const offline = navigator.onLine === false;
+    el('groups').querySelectorAll('button,select,input').forEach(control => {
+      if (offline) control.disabled = true;
+    });
+    status(offline ? 'Offline · Last loaded list is read-only. Keep this tab open.' : 'Reconnecting…');
+    if (!offline && !busy) refresh();
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('offline', connectivity);
+    window.addEventListener('online', connectivity);
+  }
   el('reload').addEventListener('click', refresh);
   el('lock').addEventListener('click', () => { closeList(); status(''); });
   pickupApi.configure().then(() => { el('access').hidden = false; }).catch(error => status(error.message));
