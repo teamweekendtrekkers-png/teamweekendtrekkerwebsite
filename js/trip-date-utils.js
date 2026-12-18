@@ -253,7 +253,7 @@
         if((trip.soldOutDepartures||[]).includes(key))return {key:'sold-out',label:'Sold out'};
         if((trip.closedDepartures||[]).includes(key))return {key:'closed',label:'Bookings closed'};
         if((trip.confirmedDepartures||[]).includes(key))return {key:'confirmed',label:'Confirmed departure'};
-        return {key:'available',label:'Available to book'};
+        return {key:'available',label:'Accepting bookings'};
     }
 
     function dateWindow(value,referenceDate){
@@ -308,6 +308,7 @@
             return `
             <${tag} class="trip-date-tag"${href ? ` href="${escapeHTML(href)}"` : ''} title="${escapeHTML(date.fullLabel)}">
                 <time datetime="${date.startKey}">${escapeHTML(date.shortLabel)}</time>
+                ${departurePricing(trip, date.originalLabel) ? `<span class="departure-date-price">${escapeHTML(formatPrice(departurePricing(trip, date.originalLabel).price))} / person</span>` : trip.price ? `<span class="departure-date-price">${escapeHTML(String(trip.price))} / person</span>` : ''}
                 ${hideAvailableStatus && status.key === 'available' ? '' : `<span class="departure-status" data-status="${status.key}">${status.label}</span>`}
             </${tag}>`;
         }).join('');

@@ -47,7 +47,9 @@
    const next=departureOptions[0];
    for(const [key,button] of quickButtons)button.setAttribute('aria-pressed',String(chosen?.key===key));
    const date=chosen&&chosen.key!==next?.key?'Selected: '+chosen.shortLabel:quickButtons.size?'':next?'Next: '+next.shortLabel:'New dates coming soon';
-   facts.textContent=[trip.duration,trip.difficulty,date].filter(Boolean).join(' · ');
+   const fare=TripDateUtils.departurePricing(trip,select?.value||'');
+   const price=(chosen?'':trip.departurePricing&&Object.keys(trip.departurePricing).length?'From ':'')+(fare?TripDateUtils.formatPrice(fare.price):trip.price)+' / person';
+   facts.textContent=[trip.duration,trip.difficulty,price,date].filter(Boolean).join(' · ');
   };
   select?.addEventListener('change',syncFacts);syncFacts();
   // Keep shortcuts available through the information section, independently of

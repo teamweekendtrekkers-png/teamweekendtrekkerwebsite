@@ -1,0 +1,50 @@
+'use strict';
+// Read-only, offline regression of the audited pricing and navigation changes.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {readTripsData,renderTripPage,readSiteOrigin}=require('./generate-trip-pages');
+const root=path.resolve(__dirname,'..'),origin='https://audit.test';
+const trips=readTripsData(root),trip=trips['kannur-theyyam'];
+const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review');
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined});
+ fs.mkdirSync(output,{recursive:true});
+ try{for(const width of [390,1280]){
+  const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.clock.install({time:new Date('2026-12-17T06:00:00Z')});
+  await page.route('**/*',route=>{
+   const req=route.request(),url=new URL(req.url());
+   if(req.method()!=='GET'||url.origin!==origin)return route.abort();
+   if(url.pathname==='/tour.html')return route.fulfill({contentType:'text/html',body:renderTripPage({template:fs.readFileSync(path.join(root,'trip-detail.html'),'utf8'),tripId:'kannur-theyyam',trip,projectRoot:root,siteOrigin:readSiteOrigin(root)})});
+   let file=path.resolve(root,'.'+url.pathname);if(!file.startsWith(root+path.sep))return route.abort();
+   try{return route.fulfill({contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.avif':'image/avif','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)});}catch{return route.fulfill({status:404,body:''});}
+  });
+  await page.goto(origin+'/tour.html');
+  await page.waitForFunction(()=>document.querySelector('#dateSelect option[value="Dec 25-27, 2026"]')?.textContent.includes('6,499'));
+  assert.match(await page.locator('#currentPrice').innerText(),/From.*5,999/);
+  await page.locator('#dateSelect').selectOption('Dec 25-27, 2026');
+  await page.locator('#peopleCount').selectOption('2');
+  assert.match(await page.locator('#currentPrice').innerText(),/6,499/);
+  assert.match(await page.locator('.trip-essentials').innerText(),/6,499/);
+  assert.match(await page.locator('.trip-mobile-facts').innerText(),/6,499/);
+  assert.match(await page.locator('#totalAmount').innerText(),/12,998/);
+  const checkout=new URL(await page.locator('#bookNowBtn').getAttribute('href'),origin);
+  assert.equal(checkout.searchParams.get('date'),'Dec 25-27, 2026');
+  assert.equal(checkout.searchParams.get('people'),'2');
+  await page.screenshot({path:path.join(output,`trip-${width}.png`),fullPage:false});
+  assert.equal(await page.locator('.glance-label').first().evaluate(e=>getComputedStyle(e).fontSize),'13px');
+  await page.goto(origin+'/index.html');
+  await page.waitForFunction(()=>window.HomepageSettings);
+  await page.waitForTimeout(400);
+  assert.match(await page.locator('.hero .btn-primary').getAttribute('href'),/^trips\.html\?weekend-trips=1$/);
+  await page.goto(origin+'/trips.html');
+  await page.waitForFunction(()=>document.querySelectorAll('.trip-card').length>0);
+  const theyyam=page.locator('[data-trip-id="kannur-theyyam"]');
+  assert.match(await theyyam.innerText(),/6,499/,'Departure tags show holiday price before selection');
+  const cruise=page.locator('[data-trip-id="scuba-day-trip"]');
+  assert.doesNotMatch(await cruise.locator('.trip-card-types').innerText(),/Day Trip/);
+  assert.equal(errors.length,0,errors.join('\n'));
+  await page.close();console.log(`Audit browser checks passed: ${width}px`);
+ }}finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
