@@ -1,5 +1,12 @@
 /* Anonymous session journey analytics. No contact fields, UTRs, URLs or free text. */
-(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',()=>api.install(root));else api.install(root);})(typeof window==='undefined'?null:window,function(){
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else {
+ const d=root.document;
+ // Deferred scripts run in the interactive state, before trip dates have been populated.
+ if(d.readyState==='loading'||(d.readyState==='interactive'&&d.getElementById('tripTitle')&&!root.performance?.getEntriesByType?.('navigation')?.[0]?.domContentLoadedEventEnd)){
+  d.addEventListener('DOMContentLoaded',()=>api.install(root),{once:true});
+  root.addEventListener('load',()=>api.install(root),{once:true});
+ }else api.install(root);
+}})(typeof window==='undefined'?null:window,function(){
 'use strict';
 const intentEvents=new Set([...["active_15s","active_60s","active_180s","depth_50","depth_90","visit_new","visit_return","load_fast","load_medium","load_slow","price_under5k","price_5to10k","price_10kplus"],'link_recovered','link_unmatched','dates_opened','checkout_clicked','whatsapp_clicked','brochure_opened','brochure_download_clicked','brochure_share_clicked','brochure_share_handoff','itinerary_opened','pickup_opened','inclusions_opened']);
 const events=new Set([...intentEvents,'site_visit','trip_view','date_selected','checkout_open','payment_shown','payment_submitted','booking_requested','upi_copied','qr_downloaded','checkout_error','search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout']);
@@ -99,7 +106,7 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
   const day=w.TripDateUtils?.parseTripDateRange(label)?.startKey;
   if(id&&day)tracker.track(name,id,day);
  }
- function observeState(){if(!tracker.enabled)return;const id=trip(),checkout=d.getElementById('checkoutForm');if(checkout){tracker.replayTrip(id);tracker.track('checkout_open',id);trackDeparture('departure_checkout',id,new URLSearchParams(w.location.search).get('date'));}else if(d.getElementById('tripTitle')){const dates=d.getElementById('dateSelect');const canBook=dates&&[...dates.options].some(option=>option.value&&!option.disabled);tracker.track('trip_view',id,null,dates?(canBook?'bookable':'unavailable'):undefined);if(dates?.value){tracker.track('date_selected',id);trackDeparture('departure_selected',id,dates.value);}if(dates&&![...dates.options].some(option=>option.value&&!option.disabled))tracker.track('trip_no_departure',id);}
+ function observeState(){if(!tracker.enabled)return;const id=trip(),checkout=d.getElementById('checkoutForm');if(checkout){tracker.replayTrip(id);tracker.track('checkout_open',id);trackDeparture('departure_checkout',id,new URLSearchParams(w.location.search).get('date'));}else if(d.getElementById('tripTitle')){const dates=d.getElementById('dateSelect');const canBook=dates&&!dates.disabled&&[...dates.options].some(option=>option.value&&!option.disabled);tracker.track('trip_view',id,null,dates?(canBook?'bookable':'unavailable'):undefined);if(dates?.value){tracker.track('date_selected',id);trackDeparture('departure_selected',id,dates.value);}if(dates&&!canBook)tracker.track('trip_no_departure',id);}
  const payment=d.getElementById('paymentSection');if(payment&&payment.getClientRects().length&&w.getComputedStyle(payment).display!=='none')tracker.track('payment_shown',id);
  const issue=d.getElementById('bookingIssue');if(issue&&!issue.hidden&&issue.textContent.trim())tracker.track('checkout_error',id,issue.dataset.analyticsCode || 'checkout_unavailable');
  }

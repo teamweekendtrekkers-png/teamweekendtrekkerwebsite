@@ -16,6 +16,19 @@ const fixture='<!doctype html><html><head><meta name="viewport" content="width=d
  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('twt:booking-accepted',{detail:{payment:true}})));await page.evaluate(()=>window.TwtJourney.flush());assert.equal(collected().filter(e=>e.name==='payment_submitted').length,1);
  await page.getByRole('button',{name:'Copy UPI ID',exact:true}).click();await page.evaluate(()=>window.TwtJourney.flush());assert(collected().some(e=>e.name==='upi_copied'));
  await fs.promises.mkdir(path.join(root,'build/analytics-review'),{recursive:true});await page.screenshot({path:path.join(root,'build/analytics-review/no-notice-'+width+'.png')});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));await page.close();}
+ for(const available of [true,false]){
+  const page=await browser.newPage(),posts=[];await setup(page,posts);
+  await page.route(url+'/trip',r=>r.fulfill({contentType:'text/html',body:`<h1 id="tripTitle">Trip</h1>
+   <select id="dateSelect"><option value="">Choose date</option></select>
+   <script>window.getTripFromURL=()=>'test-trip';
+   document.addEventListener('DOMContentLoaded',()=>{if(${available})document.querySelector('select').add(new Option('Date','2027-01-01'));});</script>
+   <script defer src="/js/journey-analytics.js"></script>`}));
+  await page.goto(url+'/trip');await page.evaluate(()=>window.TwtJourney.flush());
+  const events=posts.flatMap(p=>p.p_events);
+  assert.deepEqual(events.filter(e=>e.name==='trip_view').map(e=>e.availability),[available?'bookable':'unavailable']);
+  assert.equal(events.some(e=>e.name==='trip_no_departure'),!available);
+  await page.close();
+ }
  for(const preference of ['gpc','dnt','previous-opt-out']){const page=await browser.newPage(),posts=[];await setup(page,posts);await page.addInitScript(value=>{if(value==='gpc')Object.defineProperty(navigator,'globalPrivacyControl',{value:true});else if(value==='dnt')Object.defineProperty(navigator,'doNotTrack',{value:'1'});else localStorage.setItem('twt-analytics-consent','no');},preference);await page.goto(url+'/checkout');await page.evaluate(()=>window.TwtJourney.flush());assert.equal(posts.length,0);assert.equal(await page.locator('.journey-consent,.journey-preferences').count(),0);await page.close();}
  console.log('Analytics browser checks passed: no visitor notice/control, generated trip IDs, background events, accepted payment stages, minimised payloads, GPC, DNT and previous privacy choices.');
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

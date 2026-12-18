@@ -12,16 +12,21 @@ function firstCard(root,config){
  const [first]=sortTrips(visibleTrips(trips,config,now),now,config.exploreDefaultSort==='manager'?'manager':'next','',config.tripDisplayOrder?.explore||[]);
  return first;
 }
+function firstPhotoVariants(src,manifest){
+ const record=manifest[src];
+ // AVIF derivatives already ship with Pages. Use them for the first photo only.
+ return (record?.avif?.length?record.avif:record?.webp||[]).filter(v=>Number.isInteger(v.width)&&v.width>0);
+}
 function firstCardHints(first,manifest){
  const {escapeHtml}=require('./generate-trip-pages');
  const {imagePath}=require('../js/trip-discovery');
  if(!first)return '';
  return [['SmallPhone','(width < 390px)'],['LargePhone','(390px <= width < 768px)']].map(([slot,media])=>{
   const src=first['cardCover'+slot]||first['cover'+slot]||imagePath(first);
-  const variants=(manifest[src]?.webp||[]).filter(v=>Number.isInteger(v.width)&&v.width>0);
+  const variants=firstPhotoVariants(src,manifest);
   if(!variants.length)return '';
   const srcset=variants.map(v=>escapeHtml(v.cdn||v.path)+' '+v.width+'w').join(', ');
-  return '<link rel="preload" as="image" imagesrcset="'+srcset+'" imagesizes="calc(88vw - 25px)" media="'+media+'" fetchpriority="high">';
+  return '<link rel="preload" as="image" '+(variants[0].path.endsWith('.avif')?'type="image/avif" ':'')+'imagesrcset="'+srcset+'" imagesizes="calc(88vw - 25px)" media="'+media+'" fetchpriority="high">';
  }).join('\n');
 }
 function primeHomepage(html,config,manifest,first){
@@ -45,7 +50,13 @@ function primeHomepage(html,config,manifest,first){
   // Render only stable information. Live dates and prices still come from the browser.
   const {imagePath}=require('../js/trip-discovery');
   const sizes='(max-width: 767px) calc(88vw - 25px), (max-width: 1000px) calc(50vw - 34px), (max-width: 1279px) calc(33.33vw - 30px), min(380px, 25vw - 23px)';
-  const sources=photos.deviceSources(first,{placement:'card',sizes});
+  const avif=['SmallPhone','LargePhone'].map((slot,i)=>{
+   const src=first['cardCover'+slot]||first['cover'+slot]||imagePath(first);
+   if(!manifest[src]?.avif?.length)return '';
+   const candidates=firstPhotoVariants(src,manifest).map(v=>esc(v.path)+' '+v.width+'w').join(', ');
+   return '<source type="image/avif" media="'+(i?'(390px &lt;= width &lt; 768px)':'(width &lt; 390px)')+'" sizes="'+sizes+'" srcset="'+candidates+'">';
+  }).join('');
+  const sources=avif+photos.deviceSources(first,{placement:'card',sizes});
   const image='<img '+photos.attributes(imagePath(first),first.cardFocalPoint,{sizes})+' fetchpriority="high" decoding="async" alt="">';
   const card='<article class="trip-card discovery-card" aria-busy="true" data-initial-trip="'+esc(first.id)+'" style="min-height:510px"><div class="trip-image">'+(sources?'<picture>'+sources+image+'</picture>':image)+'</div><div class="trip-content"><h3>'+esc(first.cardTitle||first.title)+'</h3></div></article>';
   html=html.replace('<div class="loading-placeholder">Loading adventures...</div>',()=>card);
@@ -74,7 +85,7 @@ function prepare(root){
 ${firstCardHints(first,manifest)}
 <link rel="preload" as="image" href="${desktop}" media="(min-width:768px)" fetchpriority="high">
 <link rel="preload" as="image" href="${mobile}" media="(max-width:767px)" fetchpriority="high">
-<style>.hero{background-image:url("${desktop}");background-position:${config.presentation.heroFocalPoint}}@media(max-width:767px){.hero{background-image:url("${mobile}");background-position:${config.presentation.heroMobileFocalPoint}}}</style>
+<style>.homepage :is(.testimonials,.faq-section,.how-it-works,.why-choose-us){content-visibility:auto;contain-intrinsic-size:auto 420px}.hero{background-image:url("${desktop}");background-position:${config.presentation.heroFocalPoint}}@media(max-width:767px){.hero{background-image:url("${mobile}");background-position:${config.presentation.heroMobileFocalPoint}}}</style>
 <script id="homepage-initial-config" type="application/json">${data}</script>
 <!-- INITIAL_HOMEPAGE_END -->`;
  html=html.replace('</head>',initial+'\n</head>');fs.writeFileSync(path.join(root,'index.html'),html);
