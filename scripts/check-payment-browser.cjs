@@ -94,7 +94,7 @@ const server=http.createServer((req,res)=>{
    assert.match(await page.locator('#requestStatus').textContent(),/verification pending/i);
    assert.equal(await page.locator('#paymentChecklist [aria-current="step"]').getAttribute('data-payment-step'),'3');
    assert.match(await page.locator('#paymentChecklist li').last().innerText(),/Details submitted/);
-   assert.match(await page.locator('.payment-verification-note').innerText(),/verify your payment and availability/);
+   assert.equal(await page.locator('.payment-verification-note').innerText(),'We’ll verify your payment and update your booking status.');
    const directDetails=decodeURIComponent(await page.locator('#requestReceived [data-send-booking-details]').getAttribute('href'));
    assert.match(directDetails,/Direct UPI payment/);assert.match(directDetails,/Transaction ID: UPI123456789/);
    await page.screenshot({path:path.join(output,`payment-direct-${width}.png`)});

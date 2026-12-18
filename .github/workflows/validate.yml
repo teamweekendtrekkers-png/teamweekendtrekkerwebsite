@@ -145,6 +145,7 @@ jobs:
           node scripts/check-editor-presentation-browser.cjs
           node scripts/check-journey-analytics-browser.cjs
           node scripts/check-site-motion-browser.cjs
+          node scripts/check-audit-browser.cjs
           node scripts/check-gallery-layout-browser.cjs
           node scripts/check-destination-slider-browser.cjs
         ) &
