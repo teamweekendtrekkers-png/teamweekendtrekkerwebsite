@@ -23,7 +23,7 @@
   const totalLabel=card.querySelector('.total-price > span');
   const labelTotal=()=>{if(totalLabel)totalLabel.textContent='Total for '+people.value+(people.value==='1'?' traveller':' travellers');};
   people.addEventListener('change',labelTotal);labelTotal();
-  const nextStep=document.createElement('p');nextStep.className='booking-next-step';nextStep.textContent='Next: traveller details, then UPI payment. Our team reviews payment and availability before confirming your place.';continueButton.after(nextStep);
+  const nextStep=document.createElement('p');nextStep.className='booking-next-step';nextStep.textContent='Next: traveller details, then UPI payment. Accepting bookings means you can submit a booking; your seat is confirmed after our team checks payment and availability. Track updates in My Booking.';continueButton.after(nextStep);
   const departureState=document.createElement('p');departureState.id='selectedDepartureStatus';departureState.className='departure-status';departureState.setAttribute('role','status');departureState.hidden=true;select.after(departureState);
   const alternatives=document.createElement('div');
   alternatives.className='booking-next-step';
@@ -52,14 +52,16 @@
   select.addEventListener('change',updateBookingAction);
   const essentials=document.createElement('div');essentials.className='trip-essentials';document.getElementById('tripTitle').after(essentials);
   const fragment=document.createDocumentFragment();
-  [trip.duration,trip.difficulty,trip.price&&trip.price+' / person'].filter(Boolean).forEach(text=>{const chip=document.createElement('span');chip.textContent=text;fragment.append(chip);});essentials.append(fragment);
+  [trip.duration,trip.difficulty].filter(Boolean).forEach(text=>{const chip=document.createElement('span');chip.textContent=text;fragment.append(chip);});essentials.append(fragment);
+  const priceChip=document.createElement('span');essentials.append(priceChip);
+  const syncPrice=()=>{const fare=TripDateUtils.departurePricing(trip,select.value);priceChip.textContent=(select.value?'':trip.departurePricing&&Object.keys(trip.departurePricing).length?'From ':'')+(fare?TripDateUtils.formatPrice(fare.price):trip.price)+' / person';};select.addEventListener('change',syncPrice);syncPrice();
   const dateChip=document.createElement('span');essentials.append(dateChip);
   const suppliedPeople=new URLSearchParams(location.search).get('people');if([...people.options].some(option=>option.value===suppliedPeople)){people.value=suppliedPeople;updateTotal();}
   function refresh(){
    labelTotal();
    const chosen=select.value,ranges=TripDateUtils.getUpcomingDateRanges(trip,new Date());
    select.replaceChildren();const placeholder=new Option(ranges.length?'Choose a date':TripDateUtils.unavailableDateLabel(trip,new Date()),'');select.add(placeholder);
-   for(const range of ranges)select.add(new Option(range.originalLabel,range.originalLabel));
+   for(const range of ranges){const fare=TripDateUtils.departurePricing(trip,range.originalLabel);select.add(new Option(range.originalLabel+' — '+(fare?TripDateUtils.formatPrice(fare.price):trip.price)+' / person',range.originalLabel));}
    select.disabled=!ranges.length;
    alternatives.hidden=ranges.length>0;
    const soldOut=TripDateUtils.getUpcomingDateRanges({...trip,closedDepartures:[],soldOutDepartures:[]},new Date()).filter(range=>(trip.soldOutDepartures||[]).includes(range.key));
@@ -117,7 +119,7 @@
      select.disabled ? 'Dates unavailable' : range ? 'Review booking' : 'View dates';
     link.querySelector('#floatPrice').firstChild.textContent = range
      ? total + ' total'
-     : (special ? TripDateUtils.formatPrice(special.price) : trip.price) + ' / person';
+     : (trip.departurePricing&&Object.keys(trip.departurePricing).length?'From ':'')+(special ? TripDateUtils.formatPrice(special.price) : trip.price) + ' / person';
     const date = link.querySelector('.mobile-book-date');
     if (date) date.textContent = range
      ? range.shortLabel + ' · ' + count + (count === 1 ? ' traveller' : ' travellers')

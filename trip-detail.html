@@ -939,7 +939,7 @@
             const note = document.getElementById('departurePriceNote');
             note.textContent = special?.note || '';
             note.hidden = !special;
-            document.getElementById('currentPrice').textContent = special ? TripDateUtils.formatPrice(price) : trip.price;
+            document.getElementById('currentPrice').textContent = (document.getElementById('dateSelect').value ? '' : trip.departurePricing && Object.keys(trip.departurePricing).length ? 'From ' : '') + (special ? TripDateUtils.formatPrice(price) : trip.price);
             const total = price * people;
             document.getElementById('totalAmount').textContent = '₹' + total.toLocaleString('en-IN');
             const date = document.getElementById('dateSelect').value;

@@ -150,7 +150,7 @@
             if (sort && !visitorSorted) sort.value = config.exploreDefaultSort === 'manager' ? 'manager' : 'next';
             renderExploreTrips(referenceDate);
             const primary = document.querySelector('.hero .btn-primary');
-            if (primary) primary.href = config.upcomingBatches.enabled ? '#upcoming-batches' : 'trips.html';
+            if (primary) primary.href = 'trips.html?weekend-trips=1';
             const trust = document.getElementById('hero-trust'), rating = document.getElementById('hero-trust-rating'), link = document.getElementById('hero-trust-link');
             if (trust) trust.hidden = !config.sections.reviews.enabled;
             if (rating) rating.textContent = '⭐ ' + config.sections.reviews.rating + '/5 on Google';

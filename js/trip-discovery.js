@@ -98,7 +98,7 @@
         const money = value => '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 });
         if (!trip.price) return '<span class="trip-price-unit">Ask us for pricing</span>';
         return (discounted ? '<del class="trip-original-price" aria-label="Original price '+escape(money(original))+'">'+escape(money(original))+'</del>' : '') +
-            '<span class="trip-price"'+(discounted ? ' aria-label="Discounted price '+escape(money(selling))+'"' : '')+'>'+escape(trip.price)+'</span><span class="trip-price-unit">per person</span>'+(discounted?'<span class="trip-savings">Save '+escape(money(original-selling))+'</span>':'');
+            (trip.departurePricing && Object.keys(trip.departurePricing).length ? '<span class="trip-price-unit">From </span>' : '') + '<span class="trip-price"'+(discounted ? ' aria-label="Discounted price '+escape(money(selling))+'"' : '')+'>'+escape(trip.price)+'</span><span class="trip-price-unit">per person</span>'+(discounted?'<span class="trip-savings">Save '+escape(money(original-selling))+'</span>':'');
     }
     function renderCard(trip, referenceDate, state) {
         state = state || {};
