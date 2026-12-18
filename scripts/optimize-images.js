@@ -1,6 +1,5 @@
 // Original files stay untouched. Only referenced site photos are converted.
 const fs=require('node:fs/promises'), path=require('node:path');
-const sharp=require('sharp');
 const {createHash}=require('node:crypto');
 const cache=process.env.OPTIMIZED_IMAGE_CACHE;
 const root=path.resolve(process.argv[2] || path.join(__dirname,'..'));
@@ -39,6 +38,7 @@ async function main() {
   console.log('Reused published image set:',Object.keys(ready).length);
   return;
  }
+ const sharp=require('sharp');
  const manifest={}; let before=0, after=0, reused=0;
  const used=new Set();
  if(cache) await fs.mkdir(cache,{recursive:true});

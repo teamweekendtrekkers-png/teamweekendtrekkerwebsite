@@ -117,16 +117,29 @@ jobs:
       env:
         PAYMENT_REVIEW_DIR: ${{ github.workspace }}/build/payment-reviews
       run: |
-        npm run test:payment
-        npm run test:checkout
-        node scripts/check-trip-brochure-browser.cjs
-        node scripts/check-travel-planner-browser.cjs
-        node scripts/check-catalogue-filters-browser.cjs
-        node scripts/check-editor-presentation-browser.cjs
-        node scripts/check-journey-analytics-browser.cjs
-        node scripts/check-site-motion-browser.cjs
-        node scripts/check-gallery-layout-browser.cjs
-        node scripts/check-destination-slider-browser.cjs
+        # Keep payment fixtures together. Other browser suites use isolated pages.
+        (
+          set -e
+          npm run test:payment
+          npm run test:checkout
+        ) &
+        checkout=$!
+        (
+          set -e
+          node scripts/check-trip-brochure-browser.cjs
+          node scripts/check-travel-planner-browser.cjs
+          node scripts/check-catalogue-filters-browser.cjs
+          node scripts/check-editor-presentation-browser.cjs
+          node scripts/check-journey-analytics-browser.cjs
+          node scripts/check-site-motion-browser.cjs
+          node scripts/check-gallery-layout-browser.cjs
+          node scripts/check-destination-slider-browser.cjs
+        ) &
+        layout=$!
+        failed=0
+        wait "$checkout" || failed=1
+        wait "$layout" || failed=1
+        exit "$failed"
 
     - name: Save homepage layout screenshots
       if: always()
@@ -229,9 +242,6 @@ jobs:
     - name: Setup Pages
       uses: actions/configure-pages@v4
 
-    - name: Install image optimiser
-      run: npm install --no-audit --no-fund --package-lock=false
-
     - name: Identify photo inputs
       id: photos
       run: |
@@ -246,6 +256,10 @@ jobs:
           images
           js/image-manifest.js
         key: ready-v1-${{ hashFiles('scripts/optimize-images.js','scripts/publish-photos.cjs','package.json','scripts/photo-worker.mjs') }}-${{ steps.photos.outputs.tree }}-${{ steps.photos.outputs.refs }}
+
+    - name: Install image optimiser only for uncached photos
+      if: steps.ready.outputs.cache-hit != 'true'
+      run: npm install --omit=dev --no-audit --no-fund --package-lock=false
 
     - name: Fetch originals on a photo cache miss
       if: steps.ready.outputs.cache-hit != 'true'
@@ -319,7 +333,7 @@ jobs:
         script: |
           const repo = context.repo;
           const name = process.env.PAGES_ARTIFACT;
-          const pause = () => new Promise(resolve => setTimeout(resolve, 5000));
+          const pause = () => new Promise(resolve => setTimeout(resolve, 3000));
           let artifact;
           for (let attempt = 0; attempt < 12 && !artifact; attempt++) {
             const { data } = await github.rest.actions.listWorkflowRunArtifacts({
