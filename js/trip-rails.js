@@ -45,7 +45,10 @@
     document.addEventListener('visibilitychange',refresh);window.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh);
     window.addEventListener('pagehide',()=>autoplay.stop());window.addEventListener('pageshow',refresh);
     reduced.addEventListener('change',()=>{toggle.hidden=!ready||reduced.matches;refresh();});
-    fetch('/js/homepage-config.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Slider settings unavailable');return response.json();}).then(config=>{
+    const sliderConfig=window.HomepageSettings && document.getElementById('homepage-initial-config')
+      ? window.HomepageSettings.load(window.fetch.bind(window))
+      : fetch('/js/homepage-config.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Slider settings unavailable');return response.json();});
+    sliderConfig.then(config=>{
       const options=TripGallerySlideshow.normalize(config.destinationSlider);ready=options.autoSlide;
       toggle.hidden=!ready||reduced.matches;autoplay.configure(options);update();
     }).catch(()=>{ready=false;toggle.hidden=true;autoplay.stop();});

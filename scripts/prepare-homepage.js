@@ -79,6 +79,8 @@ function prepare(root){
  html=html.replace(/<img src="(https:\/\/lh3\.googleusercontent\.com\/[^"]+)"([^>]*class="reviewer-photo"[^>]*)>/g,'<img src="$1" fetchpriority="low"$2>');
  const first=firstCard(root,config);
  html=primeHomepage(html,config,manifest,first);
+ // Let the parser finish the first card before executing the ordered homepage scripts.
+ html=html.replace(/<script src="(\/?js\/[^"]+)"><\/script>/g,'<script defer src="$1"></script>');
  const data=JSON.stringify(config).replace(/</g,'\\u003c');
  const initial=`<!-- INITIAL_HOMEPAGE_START -->
 <link rel="preconnect" href="https://images.teamweekendtrekkers.com">
