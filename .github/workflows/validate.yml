@@ -302,6 +302,8 @@ jobs:
         key: incremental-v2-${{ hashFiles('scripts/optimize-images.js', 'package.json') }}-${{ github.sha }}-${{ github.run_attempt }}
         restore-keys: |
           incremental-v2-${{ hashFiles('scripts/optimize-images.js', 'package.json') }}-
+          # Same encoder settings before test fixtures were excluded from discovery.
+          incremental-v2-e8444de677e38ecda3dd367c8d3e1b1aa13faf8c8575e21635dc77c6467a462f-
           responsive-photos-v1-
 
     - name: Generate only missing WebP and AVIF photos

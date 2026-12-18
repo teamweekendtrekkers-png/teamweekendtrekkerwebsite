@@ -10,6 +10,17 @@ test('deployment creates responsive candidates, retains original bytes and avoid
   const hash=async()=>crypto.createHash('sha256').update(await fs.readFile(photo)).digest('hex'),before=await hash();
   await fs.writeFile(path.join(root,'index.html'),'<html><head></head><body><img src="images/photo.jpg" alt="Photo"></body></html>');
   const script=path.resolve(__dirname,'../scripts/optimize-images.js');
+  const fingerprint=async()=>{
+   const output=path.join(root,'result.txt');
+   await run(process.execPath,[script,root,'--fingerprint'],{env:{...process.env,GITHUB_OUTPUT:output}});
+   return (await fs.readFile(output,'utf8')).trim().split('\n').at(-1);
+  };
+  const original=await fingerprint();
+  await fs.mkdir(path.join(root,'tests'));
+  await fs.writeFile(path.join(root,'tests/example.js'),'"images/test-only.jpg"');
+  assert.equal(await fingerprint(),original);
+  await fs.writeFile(path.join(root,'js/extra.js'),'"images/extra.jpg"');
+  assert.notEqual(await fingerprint(),original);
   await run(process.execPath,[script,root]);
   assert.equal(await hash(),before);
   const built=await fs.readFile(path.join(root,'index.html'),'utf8');

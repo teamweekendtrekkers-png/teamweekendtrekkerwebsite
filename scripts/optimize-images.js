@@ -15,6 +15,8 @@ async function main() {
  const texts=[];
  async function walk(dir) { for(const item of await fs.readdir(dir,{withFileTypes:true})) {
   if(['.git','node_modules','images','App'].includes(item.name)) continue;
+  // Fixture paths must not cause a cold production cache or create derivatives.
+  if(dir===root && ['tests','build'].includes(item.name)) continue;
   const file=path.join(dir,item.name);
   if(item.isDirectory()) await walk(file);
   else if(item.name !== 'image-manifest.js' && /\.(html|js|json|css)$/.test(item.name)) {
