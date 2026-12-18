@@ -71,7 +71,7 @@ input[type=checkbox] { width: 1.2rem; height: 1.2rem; vertical-align: middle; ma
 
 .print-count{display:none}
 @media print{
- #manifest button,#manifest li div,#boardingFilter,#captainDetails,#notice{display:none!important}
+ #snapshot,#manifest button,#manifest li div,#boardingFilter,#captainDetails,#notice{display:none!important}
  #manifest .print-count{display:inline}
  #manifest li{break-inside:avoid}
  #manifest h3{break-after:avoid}

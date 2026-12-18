@@ -83,8 +83,7 @@ function prepare(root){
  const initial=`<!-- INITIAL_HOMEPAGE_START -->
 <link rel="preconnect" href="https://images.teamweekendtrekkers.com">
 ${firstCardHints(first,manifest)}
-<link rel="preload" as="image" href="${desktop}" media="(min-width:768px)" fetchpriority="high">
-<link rel="preload" as="image" href="${mobile}" media="(max-width:767px)" fetchpriority="high">
+<!-- Discovery hides the fallback hero. Device overrides load through site-presentation. -->
 <style>.homepage :is(.testimonials,.faq-section,.how-it-works,.why-choose-us){content-visibility:auto;contain-intrinsic-size:auto 420px}.hero{background-image:url("${desktop}");background-position:${config.presentation.heroFocalPoint}}@media(max-width:767px){.hero{background-image:url("${mobile}");background-position:${config.presentation.heroMobileFocalPoint}}}</style>
 <script id="homepage-initial-config" type="application/json">${data}</script>
 <!-- INITIAL_HOMEPAGE_END -->`;

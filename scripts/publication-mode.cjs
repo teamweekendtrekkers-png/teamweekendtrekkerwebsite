@@ -44,7 +44,10 @@ async function route() {
     {redirect:'error',signal:AbortSignal.timeout(5000)});
   const live=(await response.text()).trim();
   if (!response.ok || !/^[a-f0-9]{40}$/.test(live)) return 'full';
-  git('fetch','--filter=blob:none','--no-tags','--depth=1','origin',live);
+  // The common single-push case already has both revisions.
+  if (git('rev-list','--max-count=2','HEAD').trim().split('\n').indexOf(live) === -1) {
+    git('fetch','--filter=blob:none','--no-tags','--depth=1','origin',live);
+  }
   const parts=git('diff','--no-renames','--name-status','-z',live,'HEAD').split('\0');
   const changes=[];
   for (let i=0;i<parts.length-1;i+=2) changes.push([parts[i],parts[i+1]]);

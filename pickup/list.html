@@ -6,14 +6,28 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <title>Captain pickup list | Team Weekend Trekkers</title>
-  <link rel="stylesheet" href="pickup.css?v=2026121810">
+  <link rel="stylesheet" href="pickup.css?v=2026121811">
   <script src="api.js" defer></script>
   <script src="password-toggle.js" defer></script>
-  <script src="list.js?v=2026121810" defer></script>
+  <script src="offline.js" defer></script>
+  <script src="list.js?v=2026121811" defer></script>
 </head>
 <body><main>
   <h1>Captain pickup list</h1>
   <p id="notice" role="status"></p>
+  <section id="snapshot" hidden>
+    <h2 id="snapshotHeading">Offline pickup list</h2>
+    <p id="snapshotHint"></p>
+    <form id="snapshotForm">
+      <label for="phrase">Separate offline passphrase (12+ characters)</label>
+      <input type="password" id="phrase" required minlength="12" maxlength="128" autocomplete="off">
+      <button id="snapshotAction">Unlock offline copy</button>
+    </form>
+    <button id="forget" type="button">Delete offline copy</button>
+    <p id="snapshotMessage" role="status"></p>
+    <div id="savedRows"></div>
+    <button id="hideRows" type="button" hidden>Lock offline copy</button>
+  </section>
   <form id="access" hidden>
     <label for="username">Username</label><input id="username" name="username" required maxlength="72" autocomplete="username" autocapitalize="none">
     <label for="listPassword">Password</label>
@@ -26,6 +40,7 @@
     <h2 id="tripLabel"></h2>
     <p id="total"></p>
     <button id="reload" type="button">Refresh list</button>
+    <button id="saveOffline" type="button" hidden>Save encrypted offline copy</button>
     <button id="printRoster" type="button">Print / save offline PDF</button>
     <button id="lock" type="button">Close list</button>
     <div id="boardingFilter" hidden><label><input type="checkbox" id="waitingOnly"> Still expected only</label></div>

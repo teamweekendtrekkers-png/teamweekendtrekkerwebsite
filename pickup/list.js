@@ -104,6 +104,7 @@
     el('captainDetails').hidden = !details.length;
     el('access').hidden = true;
     el('manifest').hidden = false;
+    globalThis.rosterVault?.online(data);
     if (typeof navigator !== 'undefined' && navigator.onLine === false) connectivity();
   }
 
@@ -111,6 +112,7 @@
     revision++;
     credentials = null;
     manifest = null;
+    globalThis.rosterVault?.reset();
     el('waitingOnly').checked = false;
     el('access').reset();
     el('groups').replaceChildren();

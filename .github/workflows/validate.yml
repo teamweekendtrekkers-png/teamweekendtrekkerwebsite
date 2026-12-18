@@ -30,6 +30,11 @@ jobs:
         with:
           sparse-checkout: |
             /scripts/publication-mode.cjs
+            /js/*.json
+            /js/trips-data.js
+            /js/featured-trips.js
+            /js/trip-content-defaults.js
+          fetch-depth: 2
           sparse-checkout-cone-mode: false
       - if: github.event_name == 'push'
         run: npm install --no-save --ignore-scripts --no-audit --no-fund acorn@8.15.0
@@ -131,6 +136,7 @@ jobs:
           node scripts/check-travel-planner-browser.cjs
           node scripts/check-catalogue-filters-browser.cjs
           node scripts/check-captain-print.cjs
+          node scripts/check-captain-offline.cjs
           node scripts/check-editor-presentation-browser.cjs
           node scripts/check-journey-analytics-browser.cjs
           node scripts/check-site-motion-browser.cjs
