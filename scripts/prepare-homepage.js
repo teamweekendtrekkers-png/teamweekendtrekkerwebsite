@@ -36,7 +36,7 @@ function primeHomepage(html,config,manifest,first){
  if(stories.enabled && stories.items.length){
   const links=stories.items.map(({name,image,url,deviceImages})=>{
    const sources=photos.deviceSources(deviceImages,{sizes:'56px'});
-   const img='<img width="56" height="56" loading="lazy" decoding="async" alt="" src="'+esc(photos.source(image,192))+'">';
+   const img='<img width="56" height="56" fetchpriority="low" loading="lazy" decoding="async" alt="" src="'+esc(photos.source(image,192))+'">';
    return '<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+(sources?'<picture>'+sources+img+'</picture>':img)+'<span>'+esc(name)+'</span></a>';
   });
   html=html.replace(/(<nav id="story-highlights"[^>]*?) hidden><\/nav>/,(_,tag)=>tag+'>'+links.join('')+'</nav>');
@@ -72,13 +72,23 @@ function prepare(root){
  };
  const desktop=choose(config.hero.backgroundImage,1600),mobile=choose(config.presentation.heroMobileImage||config.hero.backgroundImage,640);
  if(!safeImage(desktop)||!safeImage(mobile))throw new Error('Invalid homepage image');
- require('./bundle-homepage-styles.cjs').bundleHomepageStyles(root);
+ const sheet=require('./bundle-homepage-styles.cjs').bundleHomepageStyles(root);
  let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
  html=html.replace(/<!-- INITIAL_HOMEPAGE_START -->[\s\S]*?<!-- INITIAL_HOMEPAGE_END -->\s*/,'');
  // Fallback reviews should not compete with the first visible trip photo.
  html=html.replace(/<img src="(https:\/\/lh3\.googleusercontent\.com\/[^"]+)"([^>]*class="reviewer-photo"[^>]*)>/g,'<img src="$1" fetchpriority="low"$2>');
  const first=firstCard(root,config);
  html=primeHomepage(html,config,manifest,first);
+ // The homepage bundle contains no relative assets. Keep the link if that changes.
+ if(sheet){
+  const css=fs.readFileSync(path.join(root,sheet),'utf8');
+  if(!/url\s*\(|<\/style/i.test(css)){
+   html=html.replace('<link rel="stylesheet" href="'+sheet+'">',()=>'<style id="homepage-styles">'+css+'</style>');
+  }
+ }
+ // The header logo is only a few dozen pixels wide, even on desktop.
+ html=html.replace(/<picture>[^<]*<source[^>]+><img[^>]+class="logo-img"[^>]*><\/picture>/g,
+   picture=>picture.replace(/sizes="[^"]*"/g,'sizes="48px"'));
  const data=JSON.stringify(config).replace(/</g,'\\u003c');
  const initial=`<!-- INITIAL_HOMEPAGE_START -->
 <link rel="preconnect" href="https://images.teamweekendtrekkers.com">
@@ -87,7 +97,11 @@ ${firstCardHints(first,manifest)}
 <style>.homepage :is(.testimonials,.faq-section,.how-it-works,.why-choose-us){content-visibility:auto;contain-intrinsic-size:auto 420px}.hero{background-image:url("${desktop}");background-position:${config.presentation.heroFocalPoint}}@media(max-width:767px){.hero{background-image:url("${mobile}");background-position:${config.presentation.heroMobileFocalPoint}}}</style>
 <script id="homepage-initial-config" type="application/json">${data}</script>
 <!-- INITIAL_HOMEPAGE_END -->`;
- html=html.replace('</head>',initial+'\n</head>');fs.writeFileSync(path.join(root,'index.html'),html);
+ // Discover the first photo before the stylesheet bytes arrive.
+ // Discover the first photo before the stylesheet bytes arrive.
+ const marker=html.includes('<style id="homepage-styles">')?'<style id="homepage-styles">':'</head>';
+ html=html.replace(marker,()=>initial+'\n'+marker);
+ fs.writeFileSync(path.join(root,'index.html'),html);
  return {desktop,mobile};
 }
 if(require.main===module){

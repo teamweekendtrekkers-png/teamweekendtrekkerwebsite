@@ -15,3 +15,22 @@ test('first paint reserves only enabled stories, trust and the first trip withou
  config.sections.reviews.enabled=false;
  assert.equal(primeHomepage(html,config,{},null),html);
 });
+test('homepage discovers photos early and only inlines self-contained styles',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'twt-home-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ for(const dir of ['css','js'])fs.mkdirSync(path.join(root,dir));
+ fs.copyFileSync(require.resolve('../js/homepage-config.json'),path.join(root,'js/homepage-config.json'));
+ const file=path.join(root,'index.html');
+ for(const css of ['body{color:green}','body{background:url(../images/test.jpg)}']){
+  fs.writeFileSync(file,'<head><link rel="stylesheet" href="css/test.css"></head>');
+  fs.writeFileSync(path.join(root,'css/test.css'),css);
+  require('../scripts/prepare-homepage').prepare(root);
+  const output=fs.readFileSync(file,'utf8');
+  if(css.includes('url('))assert.match(output,/href="css\/homepage-bundle-/);
+  else {
+   assert(output.indexOf('homepage-styles')>output.indexOf('INITIAL_HOMEPAGE_START'));
+   assert(output.includes(css));
+  }
+ }
+});

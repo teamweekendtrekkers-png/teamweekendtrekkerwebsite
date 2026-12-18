@@ -161,6 +161,7 @@
                 link.rel = 'noopener noreferrer';
                 const cover = document.createElement('img');
                 cover.loading = 'lazy';
+                  cover.fetchPriority = 'low';
                 cover.alt = '';
                 cover.width = 56;
                 cover.height = 56;
