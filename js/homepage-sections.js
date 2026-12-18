@@ -348,8 +348,8 @@
         const canSlide = () => grid.scrollWidth > grid.clientWidth + 2 && config.enabled;
         const stop = () => { if (timer) view.clearInterval(timer); timer = null; };
         const sync = () => {
-            stop(); controls.hidden = !canSlide();
-            if (canSlide() && config.autoPlay && !media.matches && !hovering && !focused && !dragging && !document.hidden)
+            stop(); const scrollable = canSlide(); controls.hidden = !scrollable;
+            if (scrollable && config.autoPlay && !media.matches && !hovering && !focused && !dragging && !document.hidden)
                 timer = view.setInterval(() => move(1, false), config.intervalSeconds * 1000);
         };
         const move = (direction, manual = true) => {
@@ -375,14 +375,27 @@
         view.addEventListener('pointerup', release); view.addEventListener('pointercancel', release);
         for (const node of [grid, controls]) { node.addEventListener('pointerenter', enter); node.addEventListener('pointerleave', leave); node.addEventListener('focusin', focus); node.addEventListener('focusout', blur); }
         document.addEventListener('visibilitychange', sync); media.addEventListener('change', sync); view.addEventListener('resize', sync);
+        let observer;
         grid._reviewCleanup = () => {
+            observer?.disconnect();
+            observer = null;
             stop(); if (frame) view.cancelAnimationFrame(frame); controls.remove();
             grid.removeEventListener('keydown', key); grid.removeEventListener('scroll', scroll); grid.removeEventListener('pointerdown', interact);
             view.removeEventListener('pointerup', release); view.removeEventListener('pointercancel', release);
             for (const node of [grid, controls]) { node.removeEventListener('pointerenter', enter); node.removeEventListener('pointerleave', leave); node.removeEventListener('focusin', focus); node.removeEventListener('focusout', blur); }
             document.removeEventListener('visibilitychange', sync); media.removeEventListener('change', sync); view.removeEventListener('resize', sync);
         };
-        scroll(); sync();
+        // Create controls immediately, measure below-fold cards only when needed.
+        if (view.IntersectionObserver) {
+            controls.hidden = true;
+            observer = new view.IntersectionObserver(entries => {
+                if (!observer || !entries.some(entry => entry.isIntersecting)) return;
+                observer.disconnect();
+                observer = null;
+                scroll(); sync();
+            }, {rootMargin:'350px'});
+            observer.observe(grid);
+        } else { scroll(); sync(); }
     }
     return { defaults, normalize, safeGoogleMapsUrl, visibleItems, apply };
 }));

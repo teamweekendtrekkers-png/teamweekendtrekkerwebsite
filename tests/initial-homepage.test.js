@@ -34,3 +34,20 @@ test('homepage discovers photos early and only inlines self-contained styles',t=
   }
  }
 });
+
+test('inline only one shared, small phone photo and respect individual device crops',t=>{
+ const {phonePreview}=require('../scripts/prepare-homepage');
+ const fs=require('node:fs'),path=require('node:path');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'twt-phone-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file='images/optimized/photo-640.avif';
+ fs.mkdirSync(path.join(root,'images/optimized'),{recursive:true});
+ const trip={cardCoverSmallPhone:'shared',cardCoverLargePhone:'shared'};
+ const manifest={shared:{avif:[{width:640,path:file}]}};
+ assert.equal(phonePreview(root,trip,manifest),'');
+ fs.writeFileSync(path.join(root,file),'sample');
+ assert.equal(phonePreview(root,trip,manifest),'data:image/avif;base64,c2FtcGxl');
+ assert.equal(phonePreview(root,{...trip,cardCoverLargePhone:'other'},manifest),'');
+ fs.writeFileSync(path.join(root,file),Buffer.alloc(40961));
+ assert.equal(phonePreview(root,trip,manifest),'');
+});

@@ -29,7 +29,20 @@ function firstCardHints(first,manifest){
   return '<link rel="preload" as="image" '+(variants[0].path.endsWith('.avif')?'type="image/avif" ':'')+'imagesrcset="'+srcset+'" imagesizes="calc(88vw - 25px)" media="'+media+'" fetchpriority="high">';
  }).join('\n');
 }
-function primeHomepage(html,config,manifest,first){
+// Only embed a single small, shared phone photo. Keep distinct crops and
+// larger files on the normal responsive preload path.
+function phonePreview(root,first,manifest){
+ if(!first)return '';
+ const {imagePath}=require('../js/trip-discovery');
+ const [small,large]=['SmallPhone','LargePhone'].map(slot=>first['cardCover'+slot]||first['cover'+slot]||imagePath(first));
+ if(small!==large)return '';
+ const file=manifest[small]?.avif?.find(v=>v.width===640)?.path;
+ if(!/^images\/optimized\/[\w-]+\.avif$/.test(file||''))return '';
+ const location=path.join(root,file);
+ if(!fs.existsSync(location)||fs.statSync(location).size>40960)return '';
+ return 'data:image/avif;base64,'+fs.readFileSync(location).toString('base64');
+}
+function primeHomepage(html,config,manifest,first,preview=''){
  const {escapeHtml:esc}=require('./generate-trip-pages');
  const photos=require('../js/responsive-images').withManifest(manifest);
  const {storyHighlights:stories,sections:{reviews}}=config;
@@ -50,7 +63,7 @@ function primeHomepage(html,config,manifest,first){
   // Render only stable information. Live dates and prices still come from the browser.
   const {imagePath}=require('../js/trip-discovery');
   const sizes='(max-width: 767px) calc(88vw - 25px), (max-width: 1000px) calc(50vw - 34px), (max-width: 1279px) calc(33.33vw - 30px), min(380px, 25vw - 23px)';
-  const avif=['SmallPhone','LargePhone'].map((slot,i)=>{
+  const avif=preview?'<source type="image/avif" media="(max-width: 767px)" srcset="'+preview+'">':['SmallPhone','LargePhone'].map((slot,i)=>{
    const src=first['cardCover'+slot]||first['cover'+slot]||imagePath(first);
    if(!manifest[src]?.avif?.length)return '';
    const candidates=firstPhotoVariants(src,manifest).map(v=>esc(v.path)+' '+v.width+'w').join(', ');
@@ -78,7 +91,8 @@ function prepare(root){
  // Fallback reviews should not compete with the first visible trip photo.
  html=html.replace(/<img src="(https:\/\/lh3\.googleusercontent\.com\/[^"]+)"([^>]*class="reviewer-photo"[^>]*)>/g,'<img src="$1" fetchpriority="low"$2>');
  const first=firstCard(root,config);
- html=primeHomepage(html,config,manifest,first);
+ const preview=phonePreview(root,first,manifest);
+ html=primeHomepage(html,config,manifest,first,preview);
  // The homepage bundle contains no relative assets. Keep the link if that changes.
  if(sheet){
   const css=fs.readFileSync(path.join(root,sheet),'utf8');
@@ -92,12 +106,11 @@ function prepare(root){
  const data=JSON.stringify(config).replace(/</g,'\\u003c');
  const initial=`<!-- INITIAL_HOMEPAGE_START -->
 <link rel="preconnect" href="https://images.teamweekendtrekkers.com">
-${firstCardHints(first,manifest)}
+${preview?'':firstCardHints(first,manifest)}
 <!-- Discovery hides the fallback hero. Device overrides load through site-presentation. -->
 <style>.homepage :is(.testimonials,.faq-section,.how-it-works,.why-choose-us){content-visibility:auto;contain-intrinsic-size:auto 420px}.hero{background-image:url("${desktop}");background-position:${config.presentation.heroFocalPoint}}@media(max-width:767px){.hero{background-image:url("${mobile}");background-position:${config.presentation.heroMobileFocalPoint}}}</style>
 <script id="homepage-initial-config" type="application/json">${data}</script>
 <!-- INITIAL_HOMEPAGE_END -->`;
- // Discover the first photo before the stylesheet bytes arrive.
  // Discover the first photo before the stylesheet bytes arrive.
  const marker=html.includes('<style id="homepage-styles">')?'<style id="homepage-styles">':'</head>';
  html=html.replace(marker,()=>initial+'\n'+marker);
@@ -109,4 +122,4 @@ if(require.main===module){
  console.log(prepare(root));
  require('./bundle-homepage-styles.cjs').bundleBookingStyles(root);
 }
-module.exports={prepare,primeHomepage,firstCard};
+module.exports={prepare,primeHomepage,firstCard,phonePreview};

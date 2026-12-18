@@ -10,13 +10,13 @@ const photo = name => /^images\/(?:gallery|trips|device-covers)\/[\w./ -]+\.(?:j
 
 async function compact(file, cache) {
   const input = await fs.readFile(file);
-  if (input.length < 400000) return;
-  const saved = cache + '/fallback-v1-' + hash(input) + '.bin';
+  if (input.length < 180000) return;
+  const saved = cache + '/fallback-v2-' + hash(input) + '.bin';
   let result = await fs.readFile(saved).catch(()=>null);
   if (!result) {
-    const image = sharp(input).rotate().resize(2048,2048,{fit:'inside',withoutEnlargement:true});
+    const image = sharp(input).rotate().resize(1600,1600,{fit:'inside',withoutEnlargement:true});
     if ((await image.metadata()).pages > 1) return;
-    result = await image.jpeg({quality:88,force:false}).png({palette:true,quality:95,force:false}).toBuffer();
+    result = await image.jpeg({quality:80,force:false}).png({palette:true,quality:90,force:false}).toBuffer();
     if (result.length >= input.length) return;
     await fs.writeFile(saved,result);
   }
