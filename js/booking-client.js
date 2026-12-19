@@ -93,7 +93,7 @@
         reference.textContent = 'Booking reference: ' + result.booking_reference;
         const statusLink = document.createElement('a');
         statusLink.href = 'my-booking.html#key=' + encodeURIComponent(payload.idempotency_key);
-        statusLink.textContent = 'Check booking status';
+        statusLink.textContent = 'Track my booking';
         statusLink.referrerPolicy = 'no-referrer';
         reference.append(document.createElement('br'), statusLink);
         const note = document.createElement('span');

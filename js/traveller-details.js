@@ -3,14 +3,14 @@
     const fields = [
         {key: 'name', label: 'Full name', type: 'text', maxLength: 150, autocomplete: 'name'},
         {key: 'age', label: 'Age', type: 'number', min: 0, max: 120, step: 1},
-        {key: 'phone', label: 'Phone number', type: 'tel', maxLength: 30, pattern: '\\+?[0-9 \(\)\-]{10,30}', autocomplete: 'tel'},
+        {key: 'phone', label: 'Phone number', type: 'tel', maxLength: 30, pattern: '\\+?(?:[ \\(\\)\\-]*[0-9]){10,13}[ \\(\\)\\-]*', autocomplete: 'tel'},
         {key: 'email', label: 'Email address', type: 'email', maxLength: 254, autocomplete: 'email'}
     ];
     const contactFields = {name: 'fullName', phone: 'phone', email: 'email'};
     const edited = new Set();
-    let solo = false;
+
     function syncContact() {
-        if (!solo) return;
+
         for (const [key, id] of Object.entries(contactFields)) {
             const field = document.getElementById('traveller-1-' + key);
             if (field && !edited.has(key)) field.value = document.getElementById(id).value;
@@ -35,7 +35,8 @@
     function addField(parent, input, label, index, key) {
         input.id = 'traveller-' + index + '-' + key;
         input.dataset.label = label.toLowerCase();
-        input.required = true;
+        input.required = index === 1 || !['phone','email'].includes(key);
+        if (!input.required) label += ' (optional)';
         const wrapper = document.createElement('div');
         wrapper.className = 'form-group';
         const caption = document.createElement('label');
@@ -47,8 +48,8 @@
     function read() {
         return Array.from(document.querySelectorAll('#travellerCards fieldset'), card => {
             const value = key => card.querySelector('[id$="-' + key + '"]')?.value.trim() || '';
-            return {name: value('name'), age: Number(value('age')), phone: value('phone'),
-                email: value('email'), pickup: value('pickup')};
+            return {name: value('name'), age: Number(value('age')), phone: value('phone') || document.getElementById('phone').value.trim(),
+                email: value('email') || document.getElementById('email').value.trim(), pickup: value('pickup')};
         });
     }
     function render(trip, count) {
@@ -66,13 +67,38 @@
             const grid = document.createElement('div');
             grid.className = 'traveller-fields';
             card.append(legend);
+            const toggle = button('Hide', () => {
+                card.classList.toggle('folded');
+                update();
+            });
+            function update() {
+                const folded = card.classList.contains('folded');
+                toggle.textContent = folded ? 'Edit' : 'Hide';
+                toggle.setAttribute('aria-expanded',String(!folded));
+                legend.firstChild.nodeValue = 'Traveller ' + index + (folded ? ' · ' + (card.querySelector('[id$="-name"]').value || 'Details') : '');
+            }
+            toggle.classList.add('fold-traveller');
+            legend.append(toggle);
+            card.addEventListener('checkout-invalid', () => { card.classList.remove('folded'); update(); });
+            card.addEventListener('invalid', () => { card.classList.remove('folded'); update(); }, true);
+            card.addEventListener('focusout', e => {
+                const next = e.relatedTarget?.closest('.traveller-card');
+                if (next && next !== card && [...card.querySelectorAll('input,select')].every(x=>x.validity.valid)) {
+                    card.classList.add('folded'); update();
+                }
+            });
+            if(index>1) {
+                const hint=document.createElement('p');
+                hint.textContent='Leave phone or email blank to use the booking contact.';
+                card.append(hint);
+            }
             if (index === 1) card.append(button('Use booking contact details', () => {
                 for (const [key, id] of Object.entries(contactFields)) {
                     edited.delete(key);
                     document.getElementById('traveller-1-' + key).value = document.getElementById(id).value;
                 }
             }));
-            if (count === 1) {
+            if (index === 1) {
                 const hint = document.createElement('p');
                 hint.textContent = 'Contact details are filled in for you. You can edit them below.';
                 card.append(hint);
@@ -104,7 +130,8 @@
             cards.push(card);
         }
         host.replaceChildren(...cards);
-        solo = count === 1;
+        host.dispatchEvent(new Event('travellers-rendered',{bubbles:true}));
+
         syncContact();
     }
     window.TravellerDetails = {render, read};

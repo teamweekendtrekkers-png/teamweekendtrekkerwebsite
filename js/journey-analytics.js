@@ -8,7 +8,7 @@
  }else api.install(root);
 }})(typeof window==='undefined'?null:window,function(){
 'use strict';
-const intentEvents=new Set([...["active_15s","active_60s","active_180s","depth_50","depth_90","visit_new","visit_return","load_fast","load_medium","load_slow","price_under5k","price_5to10k","price_10kplus"],'link_recovered','link_unmatched','dates_opened','checkout_clicked','whatsapp_clicked','brochure_opened','brochure_download_clicked','brochure_share_clicked','brochure_share_handoff','itinerary_opened','pickup_opened','inclusions_opened']);
+const intentEvents=new Set(['form_started','pickup_selected','companion_started','companion_complete','contact_error','age_error','pickup_error','companion_error','coupon_failed','form_under_1m','form_1_3m','form_over_3m','upi_opened','payment_return','payment_left',...["active_15s","active_60s","active_180s","depth_50","depth_90","visit_new","visit_return","load_fast","load_medium","load_slow","price_under5k","price_5to10k","price_10kplus"],'link_recovered','link_unmatched','dates_opened','checkout_clicked','whatsapp_clicked','brochure_opened','brochure_download_clicked','brochure_share_clicked','brochure_share_handoff','itinerary_opened','pickup_opened','inclusions_opened']);
 const events=new Set([...intentEvents,'site_visit','trip_view','date_selected','checkout_open','payment_shown','payment_submitted','booking_requested','upi_copied','qr_downloaded','checkout_error','search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout']);
 const errors=new Set(['date_unavailable','payment_unavailable','checkout_unavailable','booking_submit_failed','qr_failed','pickup_missing','invalid_traveller_details']);
 const extendedEvent = event => ['search_no_results','trip_no_departure','departure_searched','departure_selected','departure_checkout'].includes(event.name) || ['pickup_missing','invalid_traveller_details'].includes(event.error);
@@ -158,6 +158,35 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
   }
   if(target.closest('a[href^="https://wa.me/"],a[href^="https://api.whatsapp.com/"]'))tracker.track('whatsapp_clicked',id);
  },true);
+ const form=d.getElementById('checkoutForm');
+ if(form){
+  let start,paid=false,away=false;
+  const mark=name=>tracker.track(name,trip());
+  form.addEventListener('input',event=>{
+   if(!event.isTrusted)return;
+   start??=Date.now();mark('form_started');
+   if(/^traveller-(?!1-)\d+-/.test(event.target.id))mark('companion_started');
+  });
+  form.addEventListener('change',event=>{
+   if(event.target.id.endsWith('-pickup')&&event.target.value)mark('pickup_selected');
+  });
+  form.addEventListener('checkout-invalid',event=>{
+   const id=event.target.id;
+   mark(id.endsWith('-pickup')?'pickup_error':id.endsWith('-age')?'age_error':/^traveller-(?!1-)\d+-/.test(id)?'companion_error':'contact_error');
+  });
+  d.addEventListener('coupon-rejected',()=>mark('coupon_failed'));
+  d.addEventListener('traveller-form-valid',()=>{
+   if(d.getElementById('traveller-2-name'))mark('companion_complete');
+   if(start){const elapsed=Date.now()-start;mark(elapsed<60000?'form_under_1m':elapsed<180000?'form_1_3m':'form_over_3m');}
+  });
+  d.addEventListener('upi-launch',()=>mark('upi_opened'));
+  d.addEventListener('twt:booking-accepted',()=>{paid=true;});
+  d.addEventListener('visibilitychange',()=>{
+   if(paid||d.getElementById('paymentSection')?.style.display!=='block')return;
+   if(d.hidden){away=true;mark('payment_left');tracker.flush();}
+   else if(away){away=false;mark('payment_return');}
+  });
+ }
  d.addEventListener('invalid',event=>{
   const field=event.target;if(!field.closest('#checkoutForm'))return;
   tracker.track('checkout_error',trip(),/^traveller-\d+-pickup$/.test(field.id)?'pickup_missing':'invalid_traveller_details');

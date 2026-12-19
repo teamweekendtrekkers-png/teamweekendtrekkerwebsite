@@ -11,7 +11,7 @@ const payment=()=>({checkoutVersion:2,mode:'direct',requestTripIds:[],profiles:[
  fs.mkdirSync(output,{recursive:true});
  try{
   for(const width of [360,390,1440]){
-   const page=await browser.newPage({viewport:{width,height:900}}),errors=[],posts=[],leads=[];
+   const page=await browser.newPage({viewport:{width,height:900},...(width<768?{userAgent:'Mozilla/5.0 (Linux; Android 14) Mobile'}:{})}),errors=[],posts=[],leads=[];
    await page.addInitScript(()=>{if(window===window.top)localStorage.setItem('twt-analytics-consent','no');});
    let p=payment(),closed=[],delayTripData=false,maxTravellers=50;
    page.on('pageerror',e=>errors.push(e.message));
@@ -138,9 +138,17 @@ const payment=()=>({checkoutVersion:2,mode:'direct',requestTripIds:[],profiles:[
    assert.equal(new URL(page.url()).searchParams.get('date'),later);assert.equal(new URL(page.url()).searchParams.get('people'),'2');
    assert.equal(await page.inputValue('#traveller-1-name'),'Demo Traveller 1');
    await fillTravellers();
+   await page.fill('#traveller-2-phone','');
+   await page.fill('#traveller-2-email','');
+   assert.equal(await page.inputValue('#traveller-1-name'),'Demo Traveller 1');
+   assert.equal(await page.locator('#traveller-2-email').evaluate(x=>x.required),false);
+   assert.equal(await page.evaluate(()=>TravellerDetails.read()[1].email),'demo@example.com');
+   assert.equal(await page.evaluate(()=>TravellerDetails.read()[1].phone),await page.inputValue('#phone'));
    await page.locator('#couponEntry summary').click();await page.fill('#couponCode','SAVE100');await page.click('#applyCoupon');await page.waitForFunction(()=>window.bookingData.total===8898);
    await page.click('#submitDetailsBtn');await page.waitForSelector('#paymentSection',{state:'visible'});
    assert.equal(await page.locator('[data-booking-step="2"]').getAttribute('aria-current'),'step');
+   assert.equal(await page.locator('#openUpi').isVisible(),width<768);
+   assert.ok((await page.textContent('#openUpi')).includes(await page.textContent('#paymentDue')));
    assert.match(await page.locator('#paymentTripContext').innerText(),/Demo Trip/);
    assert.match(await page.locator('#paymentTripContext').innerText(),/8,898/);
    if(width<768)assert.equal(await page.locator('.mobile-trip-summary').getAttribute('open'),null,'Trip summary collapses when payment starts');

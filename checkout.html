@@ -19,6 +19,7 @@
 <script src="/js/website-pages.js?v=20261116"></script>
 <link rel="stylesheet" href="css/site-colour-layout.css?v=2026112002">
 <link rel="stylesheet" href="css/booking-responsive.css?v=2026121101">
+<link rel="stylesheet" href="css/booking-flow.css?v=1">
 </head>
 <body class="checkout-page" data-site-page="checkout">
     <nav class="navbar">
@@ -78,7 +79,7 @@
                                 </div>
                             </div>
                             <div class="form-group">
-                                <div id="travellerCards"></div>
+                                <p class="draft-info">Details can be restored in this tab for 30 minutes after leaving checkout. Clear them on shared devices.</p><div id="travellerCards"></div>
                             </div>
                             <div class="form-group">
                                 <label for="notes">Special Requests</label>
@@ -97,10 +98,13 @@
                             <input type="hidden" id="hiddenPeople" name="peopleCount">
                             <input type="hidden" id="hiddenTotal" name="totalAmount">
                             
+                            <button id="forgetDraft" type="button" hidden>Clear traveller details</button>
+                            <div class="checkout-continue">
+                            <div class="continue-summary"><small id="remainingFields" role="status"></small><strong id="continueTotal"></strong></div>
                             <button type="button" id="submitDetailsBtn" disabled class="btn btn-primary btn-full" onclick="submitDetails()">
                                 <i class="fas fa-paper-plane"></i> Send Booking Request
                             </button>
-                            <p class="submit-note"><i class="fas fa-lock"></i> Our team will confirm availability before you pay.</p>
+                            </div><p class="submit-note"><i class="fas fa-lock"></i> Our team will confirm availability before you pay.</p>
                             <p class="contact-sharing-note">Continuing shares your contact and trip details with our team so we can help with your booking.</p>
                         </form>
                         
@@ -161,7 +165,10 @@
  <img id="paymentQrImage" alt="UPI payment QR code" width="260" height="260"><a id="downloadPaymentQr" class="btn btn-secondary" download>Download QR</a>
  <p id="qrLoadFeedback" hidden role="status">The QR image could not load. Use Copy UPI ID instead.</p>
  <p>Scan from another device, or download the QR and upload it in your UPI app.</p>
-<a class="btn btn-secondary" href="#paymentReportSection" id="jumpToPaymentReport">Already paid? Submit payment details</a></section><section class="copy-payment-section" aria-labelledby="copyPaymentTitle"><h3 id="copyPaymentTitle">Or copy the UPI ID</h3><div class="payment-copy-row"><p class="payment-upi-value">UPI ID: <strong id="paymentUpiValue" data-show-upi></strong></p><div class="upi-buttons"><button type="button" class="btn btn-primary" id="copyPaymentUpi">Copy UPI ID</button></div></div><p id="receiverLine" hidden>Receiver: <strong id="receiverName"></strong></p><p id="paymentFeedback" role="status" data-show-upi></p></section>
+<a class="btn btn-secondary" href="#paymentReportSection" id="jumpToPaymentReport">Already paid? Submit payment details</a></section><section id="mobileUpiAction" hidden>
+ <button class="btn btn-primary btn-full" id="openUpi" type="button">Open UPI app</button>
+ <p>Confirm the recipient and amount in your UPI app. Return here to submit the transaction ID. If no app opens, use the QR or UPI ID.</p>
+</section><section class="copy-payment-section" aria-labelledby="copyPaymentTitle"><h3 id="copyPaymentTitle">Or copy the UPI ID</h3><div class="payment-copy-row"><p class="payment-upi-value">UPI ID: <strong id="paymentUpiValue" data-show-upi></strong></p><div class="upi-buttons"><button type="button" class="btn btn-primary" id="copyPaymentUpi">Copy UPI ID</button></div></div><p id="receiverLine" hidden>Receiver: <strong id="receiverName"></strong></p><p id="paymentFeedback" role="status" data-show-upi></p></section>
 <span id="upiAmount" hidden></span>
                         <section id="paymentReportSection" aria-labelledby="paymentReportHeading">
  <h3 id="paymentReportHeading">Already paid?</h3>
@@ -260,7 +267,7 @@
     <script src="js/footer-settings.js?v=2"></script>
     <script src="js/inline-format.js?v=1"></script>
     <script src="js/trips-data.js?v=2026112102"></script>
-    <script src="js/traveller-details.js?v=2026120902"></script>
+    <script src="js/traveller-details.js?v=2026121912"></script>
     <script src="js/trip-date-utils.js?v=2026121908"></script>
     <script src="js/trip-decision.js?v=6"></script>
     <script src="js/trip-links.js"></script>
@@ -428,7 +435,8 @@
             }
             for (const field of document.querySelectorAll('#travellerCards input, #travellerCards select')) {
                 clearFieldError(field);
-                if (!field.value.trim() || !field.checkValidity()) {
+                if ((field.required && !field.value.trim()) || !field.checkValidity()) {
+                    field.closest('fieldset')?.classList.remove('folded');
                     showError(field.id, 'Enter a valid ' + field.dataset.label + '.');
                     firstError ||= field;
                 }
@@ -444,6 +452,7 @@
             const field = document.getElementById(fieldId);
             clearFieldError(field);
             field.classList.add('input-error');
+            field.dispatchEvent(new Event('checkout-invalid',{bubbles:true}));
             field.setAttribute('aria-invalid','true');
             const errorDiv = document.createElement('div');
             errorDiv.id=fieldId+'-error';errorDiv.className='form-error';errorDiv.textContent=message;
@@ -535,9 +544,10 @@
         });
     </script>
     <script src="js/security.js"></script>
-<dialog id="requestReceived" class="request-dialog"><h2>Your booking request has been received</h2><p>Our team will contact you to confirm availability and the next steps. Your place is confirmed only after our team confirms availability and payment.</p><a data-send-booking-details hidden class="btn btn-whatsapp" target="_blank" rel="noopener">Send booking details on WhatsApp</a><a data-trip-help class="btn btn-whatsapp" href="https://wa.me/917019235581" target="_blank" rel="noopener">Chat on WhatsApp</a><a id="requestViewTrip" class="btn" href="trips.html">View Trip</a><p class="payment-reminder">Wait for our team to confirm availability and the amount before paying.</p><button id="popupCopyUpi" type="button">Copy UPI ID</button><p id="popupPaymentFeedback" role="status"></p><button id="closeRequestPopup" type="button">View payment instructions</button></dialog><script src="js/booking-client.js?v=2026112104"></script><script src="js/checkout-booking-change.js?v=2026111904"></script><script src="js/checkout-experience.js?v=2026121401"></script>
-<script src="js/payment-checkout.js?v=2026121401"></script>
+<dialog id="requestReceived" class="request-dialog"><h2>Your booking request has been received</h2><p>Our team will contact you to confirm availability and the next steps. Your place is confirmed only after our team confirms availability and payment.</p><a data-send-booking-details hidden class="btn btn-whatsapp" target="_blank" rel="noopener">Send booking details on WhatsApp</a><a data-trip-help class="btn btn-whatsapp" href="https://wa.me/917019235581" target="_blank" rel="noopener">Chat on WhatsApp</a><a id="requestViewTrip" class="btn" href="trips.html">View Trip</a><p class="payment-reminder">Wait for our team to confirm availability and the amount before paying.</p><button id="popupCopyUpi" type="button">Copy UPI ID</button><p id="popupPaymentFeedback" role="status"></p><button id="closeRequestPopup" type="button">View payment instructions</button></dialog><script src="js/booking-client.js?v=2026121912"></script><script src="js/checkout-booking-change.js?v=2026111904"></script><script src="js/checkout-experience.js?v=2026121912"></script>
+<script src="js/payment-checkout.js?v=2026121912"></script>
+<script src="js/checkout-progress.js?v=1"></script>
 <script src="js/site-motion.js?v=20261116"></script>
-<script defer src="/js/journey-analytics.js?v=2026120905"></script>
+<script defer src="/js/journey-analytics.js?v=2026121912"></script>
 </body>
 </html>

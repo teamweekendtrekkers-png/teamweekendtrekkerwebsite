@@ -1,0 +1,39 @@
+.people-stepper{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;align-items:center}
+.people-stepper select{min-width:0;width:100%}
+.people-stepper button,.fare-compare button,.fold-traveller,#forgetDraft{background:#ebf7f2;color:#115443;border:1px solid #badbce;border-radius:10px;min-height:44px;font:inherit;cursor:pointer}
+.people-stepper button{font-size:22px}
+.people-stepper button:disabled{opacity:.5;cursor:default}
+.fare-compare{grid-column:1/-1;margin-block:6px}
+.fare-compare summary{cursor:pointer;padding:9px 0;font-size:14px;color:#125948;font-weight:650}
+.fare-compare button{display:block;width:100%;padding:8px;text-align:left;margin:4px 0;font-size:14px}
+.fare-compare button[aria-pressed=true],#heroDepartureChoices button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #087468;background:#e3f7ed}
+.traveller-card.folded>:not(legend){display:none!important}
+.traveller-card legend{width:100%;overflow-wrap:anywhere}
+.fold-traveller,#forgetDraft{padding:4px 10px;font-size:14px}
+.fold-traveller{float:right;margin-left:6px}
+.checkout-continue{background:white;padding:8px 0}
+.continue-summary{display:flex;justify-content:space-between;align-items:center;gap:4px;color:#12473b;flex-wrap:wrap}
+.checkout-page .checkout-continue #submitDetailsBtn{margin:0}
+.checkout-page #mobileUpiAction[hidden],.checkout-page #forgetDraft[hidden]{display:none!important}
+#remainingFields,.draft-info,#mobileUpiAction p{display:block;font-size:14px;color:#38534d;margin:4px 0 8px}
+#mobileUpiAction{padding:12px 0}
+[data-booking-reference]{padding:12px;background:#ecf8f2;color:#133f36;border-radius:12px;overflow-wrap:anywhere}
+[data-booking-reference] a{display:inline-block;padding:10px 0;font-weight:bold;text-decoration:underline}
+.checkout-page .checkout-help{margin-top:16px}
+.checkout-page .checkout-help summary{cursor:pointer;color:#125948;font-weight:650}
+.checkout-page #checkoutForm :is(input,select){scroll-margin-block:100px 150px}
+@media(max-width:959px){
+ .checkout-page .checkout-header{padding-bottom:8px}
+ .checkout-page .checkout-header p,.checkout-page #bookingJourneyMessage{display:none}
+ .checkout-page .checkout-layout{gap:10px}
+ .checkout-page .checkout-section{padding-block:10px 24px}
+ .checkout-page .checkout-card,.checkout-page .summary-card{padding:12px}
+ .checkout-page .checkout-main .form-group{margin-bottom:10px}
+ .checkout-page #bookingJourney{margin-block:0 10px;padding:10px}
+ .checkout-page .checkout-continue{position:sticky;bottom:0;z-index:5;border-top:1px solid #d4e5dc;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .checkout-page #checkoutForm,.checkout-page .checkout-main>.checkout-card:first-child{overflow:visible}
+}
+@media(max-width:650px){
+ .people-stepper{grid-template-columns:40px minmax(82px,1fr) 40px}
+ #bookingCard .form-group:has(.people-stepper){grid-column:1/-1}
+}

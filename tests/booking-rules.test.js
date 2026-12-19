@@ -52,7 +52,7 @@ test('submission stops for changed offers, expired dates or unavailable settings
  const wrapper=text.slice(text.indexOf('const originalSubmit=window.submitDetails;'),text.indexOf("byId('copyPaymentUpi').addEventListener"));
  for(const scenario of ['unchanged','changed','expired','offline']){
   let sends=0;const elements={checkoutForm:{style:{display:''}},offerUpdate:{hidden:true},bookingIssue:{hidden:true,setAttribute(){}}};
-  const context={busy:false,submit:{disabled:false,innerHTML:'Send Booking Request',setAttribute(){},removeAttribute(){}},window:{bookingData:{total:100,coupon:'TEST'},submitDetails:async()=>sends++},byId:id=>elements[id],dateValid:()=>scenario!=='expired',invalidRequest:()=>{elements.bookingIssue.hidden=false;},validateForm:()=>true,refresh:async()=>{if(scenario==='offline')throw Error('offline');if(scenario==='changed')context.window.bookingData.total=120;}};
+  const context={document:new EventTarget(),Event,busy:false,submit:{disabled:false,innerHTML:'Send Booking Request',setAttribute(){},removeAttribute(){}},window:{bookingData:{total:100,coupon:'TEST'},submitDetails:async()=>sends++},byId:id=>elements[id],dateValid:()=>scenario!=='expired',invalidRequest:()=>{elements.bookingIssue.hidden=false;},validateForm:()=>true,refresh:async()=>{if(scenario==='offline')throw Error('offline');if(scenario==='changed')context.window.bookingData.total=120;}};
   vm.createContext(context);vm.runInContext(wrapper,context);await context.window.submitDetails();
   assert.equal(sends,scenario==='unchanged'?1:0);
   if(scenario==='changed')assert.equal(elements.offerUpdate.hidden,false);

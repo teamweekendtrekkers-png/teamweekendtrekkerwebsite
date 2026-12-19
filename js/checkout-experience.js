@@ -28,6 +28,7 @@
   byId('summarySubtotal').textContent=money(subtotal);
   byId('priceBreakdownLabel').textContent='Price breakdown · '+money(window.bookingData.price)+' / person';
   byId('summaryTotal').textContent=money(data.total);
+  byId('continueTotal').textContent='Total '+money(data.total);
   byId('couponSavings').textContent='−'+money(data.discount);
   byId('couponSavingsRow').querySelector('span').textContent=quote.valid?'Coupon '+quote.code:'Coupon savings';
   if(quote.valid)byId('priceBreakdown').open=true;
@@ -99,10 +100,10 @@
   byId('fullName').autocomplete='name';byId('email').autocomplete='email';byId('phone').autocomplete='tel';byId('altPhone').autocomplete='tel';
   const support=document.querySelector('.support-card');support.classList.remove('support-locked');
   const help=document.createElement('details');help.className='checkout-help';help.open=!matchMedia('(width < 960px)').matches;
-  const helpTitle=document.createElement('summary');helpTitle.textContent='Questions about this trip?';help.append(helpTitle,document.querySelector('.summary-note'),support);summary.append(help);
+  const helpTitle=document.createElement('summary');helpTitle.textContent='Questions about this trip?';help.append(helpTitle,document.querySelector('.summary-note'),support);document.querySelector('.checkout-main').append(help);
   byId('changeBooking').addEventListener('click',()=>{disclosure.open=true;});
   byId('checkoutForm').addEventListener('submit',event=>{event.preventDefault();window.submitDetails();});
-  byId('applyCoupon').addEventListener('click',async()=>{try{await refresh();if(!config.showCoupons)return;const result=BookingRules.quote(config,byId('couponCode').value,getTripFromURL(),window.bookingData.price*window.bookingData.people);code=result.valid?result.code:'';recalculate();message(result.message);}catch{message('Offers could not be loaded. Please try again.');}});
+  byId('applyCoupon').addEventListener('click',async()=>{try{await refresh();if(!config.showCoupons)return;const result=BookingRules.quote(config,byId('couponCode').value,getTripFromURL(),window.bookingData.price*window.bookingData.people);if(!result.valid)document.dispatchEvent(new Event('coupon-rejected'));code=result.valid?result.code:'';recalculate();message(result.message);}catch{message('Offers could not be loaded. Please try again.');}});
   byId('removeCoupon').addEventListener('click',()=>{code='';byId('couponCode').value='';message('Coupon removed.');recalculate();});
   byId('couponCode').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();byId('applyCoupon').click();}});
   const originalSubmit=window.submitDetails;
@@ -118,6 +119,7 @@
     if(previousCoupon&&previousTotal!==window.bookingData.total){byId('offerUpdate').hidden=false;byId('offerUpdate').textContent='Your coupon offer changed. Review the updated total and submit again when ready.';return;}
     if(!dateValid()){invalidRequest();return;}
     if(!validateForm())return;
+    document.dispatchEvent(new Event('traveller-form-valid'));
     // Quotes are requests only: the team verifies coupons and availability before any payment.
     if(window.preparePaymentSubmission && !await window.preparePaymentSubmission())return;
     await originalSubmit();

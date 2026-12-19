@@ -23,7 +23,14 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
   await page.goto(origin+'/tour.html');
   await page.waitForFunction(()=>document.querySelector('#dateSelect option[value="Dec 25-27, 2026"]')?.textContent.includes('6,499'));
   assert.match(await page.locator('#currentPrice').innerText(),/^₹6,499$/);
-  await page.locator('#dateSelect').selectOption('Dec 25-27, 2026');
+  await page.locator('.fare-compare summary').click();
+  await page.locator('.fare-compare button').filter({hasText:'Dec 25'}).click();
+  assert.equal(await page.inputValue('#dateSelect'),'Dec 25-27, 2026');
+  await page.getByRole('button',{name:'Add traveller',exact:true}).click();
+  assert.equal(await page.inputValue('#peopleCount'),'2');
+  await page.getByRole('button',{name:'Remove traveller',exact:true}).click();
+  assert.equal(await page.inputValue('#peopleCount'),'1');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.locator('#peopleCount').selectOption('2');
   assert.match(await page.locator('#currentPrice').innerText(),/6,499/);
   assert.match(await page.locator('.trip-essentials').innerText(),/6,499/);

@@ -100,6 +100,9 @@
     el('receiverName').textContent=p.receiverName||'';
     el('receiverLine').hidden=!p.receiverName;
     el('copyPaymentUpi').disabled=!upi;
+    const launch = el('mobileUpiAction');
+    launch.hidden = !(direct && started && !reported && !saving && p.receiverName && p.upiId && amount().due>0 && /Android|iPhone|iPad/i.test(navigator.userAgent));
+    el('openUpi').textContent='Pay '+money(amount().due)+' to '+p.receiverName+' via UPI';
     el('downloadPaymentQr').href=p.qrImage||'#';
     el('downloadPaymentQr').hidden=!(p.showQr&&p.qrImage);
     el('downloadPaymentQr').download='payment-qr.'+(p.qrImage.split('.').pop()||'png');
@@ -146,6 +149,25 @@
     return true;
   }
   document.addEventListener('DOMContentLoaded',()=>{
+    el('openUpi').addEventListener('click', async () => {
+      const button = el('openUpi');
+      if(button.disabled || el('mobileUpiAction').hidden) return;
+      button.disabled=true;
+      const paymentTarget=()=>JSON.stringify([config.payment.upiId,config.payment.receiverName,amount().due]);
+      const previous=paymentTarget();
+      try {
+        if(!await beforePayment() || reported || saving || !started || mode()!=='direct') return;
+        render();
+        if(previous!==paymentTarget() || el('mobileUpiAction').hidden){
+          el('paymentFeedback').textContent='Payment details changed. Review the recipient and amount again.';
+          return;
+        }
+        const {upiId,receiverName}=config.payment;
+        const params=new URLSearchParams({pa:upiId,pn:receiverName,am:amount().due.toFixed(2),cu:'INR'});
+        document.dispatchEvent(new Event('upi-launch'));
+        location.href='upi://pay?'+params.toString().replace(/\+/g,'%20');
+      } finally {button.disabled=false;}
+    });
     el('paymentSent').addEventListener('change',updateChecklist);
     document.querySelectorAll('input[name="bookingPaymentMode"],input[name="paymentType"]').forEach(r=>r.addEventListener('change',render));
     el('paymentQrImage').addEventListener('error',()=>{el('paymentQrImage').hidden=true;el('qrLoadFeedback').hidden=false;});

@@ -19,11 +19,61 @@
    const syncPolicyLink=()=>{policyLink.hidden=policyPanel.hidden;};syncPolicyLink();
    new MutationObserver(syncPolicyLink).observe(policyPanel,{attributes:true,attributeFilter:['hidden']});
   }
+  const stepper=document.createElement('div');
+  stepper.className='people-stepper';
+  people.before(stepper);
+  function step(label,delta) {
+   const button=document.createElement('button');
+   button.type='button';button.textContent=delta>0?'+':'−';
+   button.setAttribute('aria-label',label);
+   button.addEventListener('click',()=>{
+    const target=people.selectedIndex+delta;
+    if(!people.disabled && people.options[target] && !people.options[target].disabled){
+     people.selectedIndex=target;
+     people.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+   });
+   return button;
+  }
+  const minus=step('Remove traveller',-1),plus=step('Add traveller',1);
+  stepper.append(minus,people,plus);
+  function limits(){
+   minus.disabled=people.disabled||people.selectedIndex<=0;
+   plus.disabled=people.disabled||people.selectedIndex>=people.options.length-1;
+  }
+  people.addEventListener('change',limits);limits();
+  new MutationObserver(limits).observe(people,{childList:true,attributes:true,attributeFilter:['disabled']});
   const continueButton=document.getElementById('bookNowBtn');
   const totalLabel=card.querySelector('.total-price > span');
   const labelTotal=()=>{if(totalLabel)totalLabel.textContent='Total for '+people.value+(people.value==='1'?' traveller':' travellers');};
   people.addEventListener('change',labelTotal);labelTotal();
   const nextStep=document.createElement('p');nextStep.className='booking-next-step';nextStep.textContent='Next: traveller details, then UPI payment. Accepting bookings means you can submit a booking; your seat is confirmed after our team checks payment and availability. Track updates in My Booking.';continueButton.after(nextStep);
+  const comparison=document.createElement('details');
+  comparison.className='fare-compare';
+  const caption=document.createElement('summary');
+  caption.textContent='Compare departures';
+  comparison.append(caption);
+  select.closest('.form-group')?.after(comparison);
+  if(!comparison.isConnected)select.after(comparison);
+  function compare(){
+   const dates=TripDateUtils.getUpcomingDateRanges(trip);
+   comparison.hidden=dates.length<2;
+   comparison.replaceChildren(caption);
+   dates.forEach((range,index)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    const chosen=select.value===range.originalLabel;
+    button.setAttribute('aria-pressed',String(chosen));
+    button.textContent=(chosen?'✓ ':'')+(index===0?'Next · ':'')+range.shortLabel+' · '+TripDateUtils.displayPrice(trip,range.originalLabel)+' · '+TripDateUtils.departureStatus(trip,range.key).label;
+    button.onclick=()=>{
+     if(!select.disabled && [...select.options].some(o=>o.value===range.originalLabel&&!o.disabled)){
+      select.value=range.originalLabel;comparison.open=false;select.dispatchEvent(new Event('change',{bubbles:true}));select.focus();
+     }
+    };
+    comparison.append(button);
+   });
+  }
+  select.addEventListener('change',compare);compare();
   const departureState=document.createElement('p');departureState.id='selectedDepartureStatus';departureState.className='departure-status';departureState.setAttribute('role','status');departureState.hidden=true;select.after(departureState);
   const alternatives=document.createElement('div');
   alternatives.className='booking-next-step';

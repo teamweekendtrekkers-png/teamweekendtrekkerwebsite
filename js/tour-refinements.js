@@ -45,7 +45,11 @@
   const syncFacts=()=>{
    const chosen=TripDateUtils.parseTripDateRange(select?.value||'');
    const next=departureOptions[0];
-   for(const [key,button] of quickButtons)button.setAttribute('aria-pressed',String(chosen?.key===key));
+   for(const [key,button] of quickButtons){
+    const active=chosen?.key===key;
+    button.setAttribute('aria-pressed',String(active));
+    button.querySelector('.hero-departure-action').textContent=active?'✓ Selected':'Select this date →';
+   }
    const date=chosen&&chosen.key!==next?.key?'Selected: '+chosen.shortLabel:quickButtons.size?'':next?'Next: '+next.shortLabel:'New dates coming soon';
    const price=TripDateUtils.displayPrice(trip,select?.value)+' / person';
    facts.textContent=[trip.duration,trip.difficulty,price,date].filter(Boolean).join(' · ');
