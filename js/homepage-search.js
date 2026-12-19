@@ -17,7 +17,7 @@
     const copy=document.createElement('span'),title=document.createElement('strong'),meta=document.createElement('small');title.textContent=trip.title.trim();
     const window=TripDateUtils.dateWindow(when,new Date()),date=TripDateUtils.getUpcomingDateRanges(trip,new Date()).find(range=>!window||(range.start.getTime()>=window.start&&range.start.getTime()<window.end));
     if(when&&date)link.href=TripLinks.departureUrl(trip.id,date.originalLabel);
-    meta.textContent=[date?date.shortLabel:'New dates coming soon',trip.price&&trip.price+' / person'].filter(Boolean).join(' · ');copy.append(title,meta);link.append(image,copy);results.append(link);
+    meta.textContent=[date?date.shortLabel:'New dates coming soon',trip.price&&TripDateUtils.displayPrice(trip,date?.originalLabel)+' / person'].filter(Boolean).join(' · ');copy.append(title,meta);link.append(image,copy);results.append(link);
    }
    if(!matches.length){emptySearchTimer=window.setTimeout(()=>window.TwtJourney?.track('search_no_results'),600);const text=document.createElement('p');text.textContent='No matching trips. Try another destination or ask us on WhatsApp.';results.append(text);}
    const params=new URLSearchParams({q:query});if(when)params.set('when',when);if(experience!=='all')params.set('experience',experience);

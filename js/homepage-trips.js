@@ -94,7 +94,7 @@
                         </div>
                         ${TripDateUtils.renderTripDateTags(trip, referenceDate, 3, {hideAvailableStatus: true})}
                         <div class="trip-footer">
-                            <span class="trip-price">${escapeHTML(trip.price || '')}</span>
+                            <span class="trip-price">${escapeHTML(TripDateUtils.displayPrice(trip,null,referenceDate) || '')}</span>
                             <a href="${TripLinks.detailUrl(trip.id)}" class="btn btn-small">Explore</a>
                         </div>
                     </div>

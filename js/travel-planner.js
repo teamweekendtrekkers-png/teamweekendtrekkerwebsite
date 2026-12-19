@@ -69,7 +69,7 @@
     box.append(link,make('div','',trip.duration || 'Duration pending'),
       make('div','',trip.difficulty || 'Difficulty pending'),
       make('div','',next?.shortLabel || 'Dates pending'),
-      make('strong','',next && dates.departurePricing(trip,next.originalLabel)?.price != null ? dates.formatPrice(dates.departurePricing(trip,next.originalLabel).price) : '—'));
+      make('strong','',next ? dates.displayPrice(trip,next.originalLabel) || '—' : '—'));
     table.append(box);
    }
   }
@@ -248,7 +248,8 @@
       const bookable=['available','confirmed'].includes(item.status.key);link.href=bookable?win.TripLinks.departureUrl(item.trip.id,item.range.originalLabel):win.TripLinks.detailUrl(item.trip.id);
       card.append(link,make('p','planner-muted',item.range.fullLabel));const status=make('span','departure-status',item.status.label);status.dataset.status=item.status.key;card.append(status);
       const special=dates.departurePricing(item.trip,item.range.originalLabel);
-      if(special)card.append(make('p','planner-muted',dates.formatPrice(special.price)+' / person: '+special.note));
+      const price=dates.displayPrice(item.trip,item.range.originalLabel);
+      if(price && !item.trip.hidePrice)card.append(make('p','planner-muted',price+' / person'+(special?' · '+special.note:'')));
       if(current&&bookable){const select=button('Choose this departure','planner-enquiry');select.onclick=()=>{const input=doc.getElementById('dateSelect');if([...input.options].some(option=>option.value===item.range.originalLabel)){input.value=item.range.originalLabel;input.dispatchEvent(new Event('change',{bubbles:true}));focusAfterClose=input;host.close();}};card.append(select);}
       results.append(card);
      }

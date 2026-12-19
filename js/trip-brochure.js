@@ -13,6 +13,14 @@
 
     function buildModel(trip, options = {}) {
         if (!trip || typeof trip !== 'object') throw new Error('Trip details are unavailable.');
+        const upcoming = dates.getUpcomingDateRanges(trip, options.referenceDate);
+        const selected = dates.parseTripDateRange(options.selectedDate);
+        const match = selected && upcoming.find(range => range.key === selected.key);
+        const headline = dates.displayPrice(trip, (match || upcoming[0])?.originalLabel, options.referenceDate);
+        const departureLine = range => {
+            const amount = dates.displayPrice(trip, range.originalLabel);
+            return range.fullLabel + (!trip.hidePrice && amount && trip.departurePricing ? ' · ' + amount + ' / person' : '');
+        };
         const title = text(trip.title || trip.name) || 'Trip itinerary';
         const blocks = [{ kind: 'title', text: title }];
         const section = (heading, lines, metadata = {}) => {
@@ -25,7 +33,7 @@
         const glance = resolve('glance');
         const fallbackGlance = ['Location: ' + text(trip.location || trip.destination),
             ...['duration', 'difficulty', 'distance', 'elevation', 'groupSize'].filter(key => text(trip[key])).map(key => `${({ groupSize: 'Group size' })[key] || key[0].toUpperCase() + key.slice(1)}: ${text(trip[key])}`),
-            ...(!trip.hidePrice && text(trip.price) ? ['Price: ' + text(trip.price)] : []),
+            ...(!trip.hidePrice && text(headline) ? ['Price: ' + text(headline)] : []),
             ...(trip.isActive === false ? ['Currently unavailable for booking.'] : [])];
         if (trip.contentSections?.glance?.mode !== 'hidden' && (glance || config.sections.glance?.mode !== 'hidden')) {
             section(text(glance?.heading) || 'Trip at a glance', glance ? [
@@ -33,14 +41,11 @@
                     const value = text(item.field ? trip[item.field] : item.value);
                     return value ? `${text(item.label)}: ${value}` : '';
                 }).filter(Boolean),
-                ...(!trip.hidePrice && text(trip.price) ? ['Price: ' + text(trip.price)] : []),
+                ...(!trip.hidePrice && text(headline) ? ['Price: ' + text(headline)] : []),
                 ...(trip.isActive === false ? ['Currently unavailable for booking.'] : [])
             ] : fallbackGlance);
         }
-        const upcoming = dates.getUpcomingDateRanges(trip, options.referenceDate);
-        const selected = dates.parseTripDateRange(options.selectedDate);
-        const match = selected && upcoming.find(range => range.key === selected.key);
-        section(match ? 'Selected departure' : 'Upcoming departures', match ? [match.fullLabel] : upcoming.length ? upcoming.map(range => range.fullLabel) : [dates.unavailableDateLabel(trip, options.referenceDate) + '. Contact us to confirm.']);
+        section(match ? 'Selected departure' : 'Upcoming departures', match ? [departureLine(match)] : upcoming.length ? upcoming.map(departureLine) : [dates.unavailableDateLabel(trip, options.referenceDate) + '. Contact us to confirm.']);
         section('About this trip', items([trip.about || trip.description]));
         const highlights = resolve('highlights');
         section(text(highlights?.heading) || 'Highlights', visibleItems(highlights).map(item => [text(item.title), text(item.description)].filter(Boolean).join('\n')).filter(Boolean));
@@ -76,7 +81,7 @@
         section('Booking & enquiries', [bookingUrl, ...(phone ? ['WhatsApp: +' + phone] : []), 'Dates, prices and availability can change. Confirm before booking.'], {group:'contacts'});
         if (blocks.reduce((sum, block) => sum + block.text.length, 0) > 500000) throw new Error('This itinerary is too large to export. Please shorten it.');
         const priceNumber = value => { const raw=text(value).replace(/[^0-9.]/g, '');return raw ? Number(raw) : NaN; };
-        const sellingPrice=priceNumber(trip.price),originalPrice=priceNumber(trip.originalPrice);
+        const sellingPrice=priceNumber(headline),originalPrice=priceNumber(trip.originalPrice);
         const price=!trip.hidePrice && Number.isFinite(sellingPrice) && sellingPrice>0 ? sellingPrice : null;
         const original=price!==null && Number.isFinite(originalPrice) && originalPrice>price ? originalPrice : null;
         const facts=glance ? visibleItems(glance).map(item=>({label:text(item.label),value:text(item.field?trip[item.field]:item.value)})).filter(item=>item.value).slice(0,4)

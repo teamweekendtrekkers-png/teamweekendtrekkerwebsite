@@ -69,7 +69,7 @@
         const keyed = trips.map((trip, index) => ({ trip, index, ranges: dates.getUpcomingDateRanges(trip, referenceDate).filter(range =>
             !window || (range.start.getTime() >= window.start && range.start.getTime() < window.end)) }));
         const rank = item => item.trip.isActive === false ? 2 : item.ranges.length ? 0 : 1;
-        const price = item => {const range=pricedDeparture(item.ranges,departure,when);const fare=range&&dates.departurePricing(item.trip,range.originalLabel);if(fare)return fare.price;const value=String(item.trip.price??'').replace(/[₹,\s]/g,'');return /^\d+(?:\.\d+)?$/.test(value)&&Number(value)>0?Number(value):null;};
+        const price = item => {const range=pricedDeparture(item.ranges,departure,when)||item.ranges[0];const fare=range&&dates.departurePricing(item.trip,range.originalLabel);if(fare)return fare.price;const value=String(item.trip.price??'').replace(/[₹,\s]/g,'');return /^\d+(?:\.\d+)?$/.test(value)&&Number(value)>0?Number(value):null;};
         const compare = (a,b) => {
             if(order==='title')return displayTitle(a.trip).localeCompare(displayTitle(b.trip),'en',{sensitivity:'base'});
             if(order==='price-asc'||order==='price-desc'){const x=price(a),y=price(b);return x===null?(y===null?0:1):y===null?-1:(order==='price-desc'?-1:1)*(x-y);}
@@ -98,7 +98,7 @@
         const money = value => '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 });
         if (!trip.price) return '<span class="trip-price-unit">Ask us for pricing</span>';
         return (discounted ? '<del class="trip-original-price" aria-label="Original price '+escape(money(original))+'">'+escape(money(original))+'</del>' : '') +
-            (trip.departurePricing && Object.keys(trip.departurePricing).length ? '<span class="trip-price-unit">From </span>' : '') + '<span class="trip-price"'+(discounted ? ' aria-label="Discounted price '+escape(money(selling))+'"' : '')+'>'+escape(trip.price)+'</span><span class="trip-price-unit">per person</span>'+(discounted?'<span class="trip-savings">Save '+escape(money(original-selling))+'</span>':'');
+            '<span class="trip-price"'+(discounted ? ' aria-label="Discounted price '+escape(money(selling))+'"' : '')+'>'+escape(trip.price)+'</span><span class="trip-price-unit">per person</span>'+(discounted?'<span class="trip-savings">Save '+escape(money(original-selling))+'</span>':'');
     }
     function renderCard(trip, referenceDate, state) {
         state = state || {};
@@ -130,7 +130,7 @@
             <div class="trip-meta">${trip.duration ? `<span><i class="fas fa-clock" aria-hidden="true"></i> ${escape(trip.duration)}</span>` : ''}${trip.difficulty ? `<span><i class="fas fa-signal" aria-hidden="true"></i> ${escape(trip.difficulty)}</span>` : ''}${trip.isActive !== false && typeof document !== 'undefined' && document.getElementById?.('tripsDynamicGrid') ? '<button type="button" class="save-choice" data-save-trip="'+escape(trip.id)+'" aria-pressed="false">Save</button>' : ''}</div>
             ${trip.departureCity && String(trip.departureCity).trim() ? `<p class="trip-departure-city">Departs from ${escape(String(trip.departureCity).trim().slice(0, 80))}</p>` : ''}
 
-            <div class="trip-footer"><div class="trip-footer-top"><div${state.hidePrice ? ' hidden' : ''}>${fare ? renderPrice({price: dates.formatPrice(fare.price)}) : renderPrice(trip)}${fareText ? '<small> · ' + escape(fareText) + '</small>' : ''}</div><button type="button" class="planner-enquiry trip-card-help" data-enquiry-trip="${escape(trip.id)}" data-enquiry-date="${escape(selected?.originalLabel||'')}" aria-label="${escape('Request a callback about '+title)}">Help me choose</button></div><a href="${escape(href)}" class="btn btn-small trip-card-details" aria-label="${escape((trip.isActive === false ? 'View details for ' : 'View dates and details for ') + title)}">${trip.isActive === false ? 'View Details' : 'View trip'}</a></div></div></article>`;
+            <div class="trip-footer"><div class="trip-footer-top"><div${state.hidePrice ? ' hidden' : ''}>${renderPrice({...trip, price: dates.displayPrice(trip, (selected || ranges[0])?.originalLabel, referenceDate)})}${fareText ? '<small> · ' + escape(fareText) + '</small>' : ''}</div><button type="button" class="planner-enquiry trip-card-help" data-enquiry-trip="${escape(trip.id)}" data-enquiry-date="${escape(selected?.originalLabel||'')}" aria-label="${escape('Request a callback about '+title)}">Help me choose</button></div><a href="${escape(href)}" class="btn btn-small trip-card-details" aria-label="${escape((trip.isActive === false ? 'View details for ' : 'View dates and details for ') + title)}">${trip.isActive === false ? 'View Details' : 'View trip'}</a></div></div></article>`;
     }
     function attachImageFallbacks(container) {
         if (!container || typeof container.querySelectorAll !== 'function') return;

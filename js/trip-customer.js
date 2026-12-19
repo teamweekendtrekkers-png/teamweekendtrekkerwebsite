@@ -54,7 +54,7 @@
   const fragment=document.createDocumentFragment();
   [trip.duration,trip.difficulty].filter(Boolean).forEach(text=>{const chip=document.createElement('span');chip.textContent=text;fragment.append(chip);});essentials.append(fragment);
   const priceChip=document.createElement('span');essentials.append(priceChip);
-  const syncPrice=()=>{const fare=TripDateUtils.departurePricing(trip,select.value);priceChip.textContent=(select.value?'':trip.departurePricing&&Object.keys(trip.departurePricing).length?'From ':'')+(fare?TripDateUtils.formatPrice(fare.price):trip.price)+' / person';};select.addEventListener('change',syncPrice);syncPrice();
+  const syncPrice=()=>{priceChip.textContent=TripDateUtils.displayPrice(trip,select.value)+' / person';};select.addEventListener('change',syncPrice);syncPrice();
   const dateChip=document.createElement('span');essentials.append(dateChip);
   const suppliedPeople=new URLSearchParams(location.search).get('people');if([...people.options].some(option=>option.value===suppliedPeople)){people.value=suppliedPeople;updateTotal();}
   function refresh(){
@@ -114,12 +114,12 @@
     const range = TripDateUtils.parseTripDateRange(select.value);
     const count = Number(people.value);
     const total = document.getElementById('totalAmount').textContent;
-    const special = TripDateUtils.departurePricing(trip, select.value);
+
     link.querySelector('.float-cta').textContent =
      select.disabled ? 'Dates unavailable' : range ? 'Review booking' : 'View dates';
     link.querySelector('#floatPrice').firstChild.textContent = range
      ? total + ' total'
-     : (trip.departurePricing&&Object.keys(trip.departurePricing).length?'From ':'')+(special ? TripDateUtils.formatPrice(special.price) : trip.price) + ' / person';
+     : TripDateUtils.displayPrice(trip,select.value) + ' / person';
     const date = link.querySelector('.mobile-book-date');
     if (date) date.textContent = range
      ? range.shortLabel + ' · ' + count + (count === 1 ? ' traveller' : ' travellers')

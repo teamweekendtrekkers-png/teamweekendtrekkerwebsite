@@ -12,7 +12,7 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
  try{for(const width of [390,1280]){
   const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.clock.install({time:new Date('2026-12-17T06:00:00Z')});
+  await page.clock.install({time:new Date('2026-12-19T06:00:00Z')});
   await page.route('**/*',route=>{
    const req=route.request(),url=new URL(req.url());
    if(req.method()!=='GET'||url.origin!==origin)return route.abort();
@@ -22,7 +22,7 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
   });
   await page.goto(origin+'/tour.html');
   await page.waitForFunction(()=>document.querySelector('#dateSelect option[value="Dec 25-27, 2026"]')?.textContent.includes('6,499'));
-  assert.match(await page.locator('#currentPrice').innerText(),/From.*5,999/);
+  assert.match(await page.locator('#currentPrice').innerText(),/^₹6,499$/);
   await page.locator('#dateSelect').selectOption('Dec 25-27, 2026');
   await page.locator('#peopleCount').selectOption('2');
   assert.match(await page.locator('#currentPrice').innerText(),/6,499/);
@@ -41,6 +41,8 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
   await page.goto(origin+'/trips.html');
   await page.waitForFunction(()=>document.querySelectorAll('.trip-card').length>0);
   const theyyam=page.locator('[data-trip-id="kannur-theyyam"]');
+  assert.equal(await theyyam.locator('.trip-price').innerText(),'₹6,499');
+  assert.equal(await theyyam.locator('.trip-savings').count(),0);
   assert.match(await theyyam.innerText(),/6,499/,'Departure tags show holiday price before selection');
   const cruise=page.locator('[data-trip-id="scuba-day-trip"]');
   assert.doesNotMatch(await cruise.locator('.trip-card-types').innerText(),/Day Trip/);

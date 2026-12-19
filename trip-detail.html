@@ -740,7 +740,7 @@
 
             // Update price
             const priceEl = document.getElementById('tripPrice');
-            if (priceEl) priceEl.textContent = trip.price;
+            if (priceEl) priceEl.textContent = TripDateUtils.displayPrice(trip);
 
             // Replace every paragraph, including when content is cleared.
             const aboutContainer = document.querySelector('[data-trip-section="about"] .trip-section-body');
@@ -913,11 +913,11 @@
             }
 
             // Update booking sidebar prices and meta
-            document.getElementById('currentPrice').textContent = trip.price;
+            document.getElementById('currentPrice').textContent = TripDateUtils.displayPrice(trip);
             // Mirror price into mobile float button
             const floatPrice = document.getElementById('floatPrice');
-            if (floatPrice) floatPrice.textContent = trip.price + ' ·';
-            document.getElementById('totalAmount').textContent = trip.price;
+            if (floatPrice) floatPrice.textContent = TripDateUtils.displayPrice(trip) + ' ·';
+            document.getElementById('totalAmount').textContent = TripDateUtils.displayPrice(trip);
             window.bookingTrip = trip;
             const note = document.createElement('p');
             note.id = 'departurePriceNote';
@@ -934,12 +934,12 @@
         function updateTotal() {
             const people = parseInt(document.getElementById('peopleCount').value) || 1;
             const trip = window.bookingTrip;
-            const special = TripDateUtils.departurePricing(trip, document.getElementById('dateSelect').value);
+            const special = TripDateUtils.departurePricing(trip, document.getElementById('dateSelect').value || TripDateUtils.getUpcomingDateRanges(trip)[0]?.originalLabel);
             const price = special?.price ?? Number(trip.price.replace(/[^\d.]/g, ''));
             const note = document.getElementById('departurePriceNote');
             note.textContent = special?.note || '';
             note.hidden = !special;
-            document.getElementById('currentPrice').textContent = (document.getElementById('dateSelect').value ? '' : trip.departurePricing && Object.keys(trip.departurePricing).length ? 'From ' : '') + (special ? TripDateUtils.formatPrice(price) : trip.price);
+            document.getElementById('currentPrice').textContent = (special ? TripDateUtils.formatPrice(price) : trip.price);
             const total = price * people;
             document.getElementById('totalAmount').textContent = '₹' + total.toLocaleString('en-IN');
             const date = document.getElementById('dateSelect').value;
@@ -1097,18 +1097,18 @@
             }, { passive: true });
         })();
     </script>
-    <script src="js/trip-date-utils.js?v=2026121903"></script>
+    <script src="js/trip-date-utils.js?v=2026121908"></script>
     <script src="js/trip-decision.js?v=6"></script>
     <script src="js/security.js"></script>
-<script src="js/trip-customer.js?v=2026121401"></script><script src="js/trip-content-defaults.js?v=3"></script><script src="js/trip-content.js?v=2026111705"></script><script src="js/packing-checklist.js?v=2026111902"></script>
-    <script src="js/trip-brochure.js?v=2026121808"></script>
-<script src="js/tour-refinements.js?v=2026120206"></script>
+<script src="js/trip-customer.js?v=2026121908"></script><script src="js/trip-content-defaults.js?v=3"></script><script src="js/trip-content.js?v=2026111705"></script><script src="js/packing-checklist.js?v=2026111902"></script>
+    <script src="js/trip-brochure.js?v=2026121908"></script>
+<script src="js/tour-refinements.js?v=2026121908"></script>
 <script src="js/site-motion.js?v=20261116"></script>
 <script defer src="/js/journey-analytics.js?v=2026121819"></script>
 <script src="js/trip-links.js"></script>
 <script src="js/homepage-sections.js"></script>
 <script src="js/homepage-settings.js?v=2026112010"></script>
 <script src="js/departure-colors.js?v=1"></script>
-<script src="js/travel-planner.js?v=2026121805"></script>
+<script src="js/travel-planner.js?v=2026121908"></script>
 </body>
 </html>

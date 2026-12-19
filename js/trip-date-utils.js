@@ -349,7 +349,7 @@
                     batch.trips.push({
                         id: trip.id,
                         title: trip.title,
-                        price: trip.price,
+                        price: displayPrice(trip, dateRange.originalLabel),
                         location: trip.location
                     });
                 }
@@ -367,6 +367,13 @@
             .filter(point => typeof point?.name === "string" && point.name.trim());
     }
 
+    // A chosen departure always wins, including when it has the regular fare.
+    function displayPrice(trip, label, referenceDate) {
+        const date = label || getUpcomingDateRanges(trip, referenceDate)[0]?.originalLabel;
+        const fare = date && departurePricing(trip, date);
+        return fare ? formatPrice(fare.price) : trip.price;
+    }
+
     function departurePricing(trip, date) {
         const key = parseTripDateRange(date)?.key;
         const entry = key && trip.departurePricing?.[key];
@@ -377,7 +384,7 @@
     const formatPrice = amount => '\u20b9' + amount.toLocaleString('en-IN');
 
     return {
-        departurePricing,
+        displayPrice, departurePricing,
         pickupPoints,
         formatPrice,
         departureStatus,
