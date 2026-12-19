@@ -99,6 +99,11 @@ const payment=()=>({checkoutVersion:2,mode:'direct',requestTripIds:[],profiles:[
     await page.screenshot({path:path.join(output,`checkout-compact-${width}.png`),fullPage:true});
    }
    // Initialization enables the button with a CSS transition; measure its final interactive state.
+   await page.fill('#fullName','First Contact');
+   await page.fill('#traveller-1-name','Edited Guest');
+   page.once('dialog',dialog=>dialog.accept());
+   await page.click('#forgetDraft');
+   assert.equal(await page.inputValue('#traveller-1-name'),'');
    await page.fill('#fullName','Solo Contact');
    await page.fill('#phone','9876543210');
    await page.fill('#email','solo@example.com');

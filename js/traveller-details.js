@@ -18,7 +18,10 @@
     }
     function contactChanged(event) {
         for (const [key, id] of Object.entries(contactFields)) {
-            if (event.target.id === 'traveller-1-' + key) edited.add(key);
+            if (event.target.id === 'traveller-1-' + key) {
+                if (event.target.value === document.getElementById(id).value) edited.delete(key);
+                else edited.add(key);
+            }
             if (event.target.id === id) syncContact();
         }
     }
