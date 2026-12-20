@@ -554,7 +554,7 @@
         {
           "id": "review-2",
           "name": "Pavan Shinde",
-          "date": "4 months ago",
+          "date": "4 days ago",
           "rating": 5,
           "text": "This was my first trip in Bangalore with an unknown group of people, but by the end of it, I genuinely felt like I'd made some amazing friends. Wonderful experience!",
           "photo": "https://lh3.googleusercontent.com/a/ACg8ocL6BOYdFlrubH2qQg4YaY7epbmpu_nlM3Htq27nFC64_64u3cEu=w72-h72-p-rp-mo-ba7-br100",
@@ -563,42 +563,42 @@
         },
         {
           "id": "review-3",
-          "name": "S N",
-          "date": "4 months ago",
+          "name": "\r\rDr Muthu Meenal M",
+          "date": "4 days ago",
           "rating": 5,
-          "text": "The guide Mr. Richee is a very humble guy. Who took care of each individual traveller. Patiently waiting for everyone to arrive and made sure no one was left out. Creates a comfort zone!",
-          "photo": "https://lh3.googleusercontent.com/a-/ALV-UjWKrLJJZTHX0LGC9ltiPPKAFgO3chglSLiW-vzUW6zLdRbdaIOb-g=w72-h72-p-rp-mo-ba5-br100",
-          "googleMapsUrl": "",
+          "text": "I recently went to experience the Theyyam in Kannur,as I wanted to experience less crowded areas of Kerala  and it was truly remarkable experience and it was the best session I made.The whole trip was a blend of peace and divinity .Totally worth the trip and our trip lead Mr.Giridhar made it a truly valuable experience by explaining the significance of such beautiful culture and the history behind it.Thanks TWT.",
+          "photo": "",
+          "googleMapsUrl": "https://maps.app.goo.gl/9MRJDbbWB26XkkFA6",
           "visible": true
         },
         {
           "id": "review-4",
-          "name": "Harjinder Bhatti",
-          "date": "3 months ago",
+          "name": "Reshma Mukund",
+          "date": "3 days ago",
           "rating": 5,
-          "text": "I went on a trip to Rameshwaram, Dhanushkodi, navagraha temples and Thanjavur Temple. My first solo trip and I quickly found comfort in the amazing people I met. 😃",
-          "photo": "https://lh3.googleusercontent.com/a-/ALV-UjUE7_9pFqJN-1fn_l_kqDafhrkQfkhpnI_gKZlsGeBG8PHXpEBJ=w72-h72-p-rp-mo-br100",
-          "googleMapsUrl": "",
-          "visible": true
-        },
-        {
-          "id": "review-5",
-          "name": "Sandeep Reddy",
-          "date": "2 months ago",
-          "rating": 5,
-          "text": "Amazing experience on Rameshwaram-Dhanushkodi trip! Our tour guide Vinayaka S was so kind and patient with all of us. Though we part ways, the memories we've made will always keep us connected.",
-          "photo": "https://lh3.googleusercontent.com/a-/ALV-UjXs3IaRcUWq0K0ELrv3dMkqYTQ9T2uY6oV9Xmigxt7uBnQraye0=w72-h72-p-rp-mo-br100",
-          "googleMapsUrl": "",
+          "text": "My first-ever trip with strangers, and what an amazing experience it turned out to be! ❤️ Everything was so well organised, and the team at TeamWeekend Trekkers took such good care of us throughout the trip. Theyyam was always on my bucket list, and I'm so glad I finally got to experience it. More than just the destination, what made this trip truly special was meeting such genuine people. They made us feel incredibly comfortable, safe, relaxed and completely at ease. It honestly felt less like travelling with strangers and more like travelling with a bunch of friends. Couldn't have asked for a better first experience! ✨❤️\r\n",
+          "photo": "",
+          "googleMapsUrl": "https://maps.app.goo.gl/jT5qEELzYydJnDoy7",
           "visible": true
         },
         {
           "id": "review-6",
           "name": "Uma Bhat",
-          "date": "3 weeks ago",
+          "date": "1 week ago",
           "rating": 5,
           "text": "Me and my friend booked for Rameshwaram and Tanjavur weekend package. Met many new people and spending these 2 days as a group was fun. Highly recommended!",
           "photo": "https://lh3.googleusercontent.com/a-/ALV-UjWv_1VanAp09wFyIUFNk2a9GExbFNDSBPyS6W3F9gVWX3o3ytg=w72-h72-p-rp-mo-br100",
           "googleMapsUrl": "",
+          "visible": true
+        },
+        {
+          "id": "review-5",
+          "name": "\rApoorva R S",
+          "date": "2 days ago",
+          "rating": 5,
+          "text": "This trip was very nice, Good hotel rooms and breakfast, and the trip was very well organised knowing what fit wells for the day and no unnecessary delays anywhere.",
+          "photo": "",
+          "googleMapsUrl": "https://maps.app.goo.gl/ToJuhAfygjkZmASH9",
           "visible": true
         }
       ]
