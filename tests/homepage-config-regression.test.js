@@ -44,5 +44,7 @@ test('the whole homepage behavior suite passes even when published settings are 
         cwd: path.resolve(__dirname), encoding:'utf8', timeout:15000, env:environment,
     });
     assert.match(output, /# fail 0/);
-    assert.match(output, /# pass 15/);
+    const passed = Number(output.match(/# pass (\d+)/)?.[1]);
+    assert.ok(passed >= 16, 'Expected all homepage behavior tests to run');
+    assert.equal(passed, Number(output.match(/# tests (\d+)/)?.[1]));
 });

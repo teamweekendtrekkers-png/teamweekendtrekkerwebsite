@@ -4,6 +4,13 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const settings = require('../js/homepage-settings');
 const dates = require('../js/trip-date-utils');
+test('homepage timing accepts 2 seconds, defaults to 3 and leaves gallery timing independent', () => {
+    for (const seconds of [undefined, 1, 2, 3, 30, 31]) {
+        const config = settings.normalize({version: 1, destinationSlider: {intervalSeconds: seconds}, tripGallery: {intervalSeconds: 7}});
+        assert.equal(config.destinationSlider.intervalSeconds, [2, 3, 30].includes(seconds) ? seconds : 3);
+        assert.equal(config.tripGallery.intervalSeconds, 7);
+    }
+});
 // Fixed characterization fixture, never the manager-editable published content.
 const defaults = require('./fixtures/homepage-defaults.json');
 const now = new Date('2026-08-13T12:00:00Z');
