@@ -8,7 +8,7 @@
     const defaults = {
         version: 1,
         storyHighlights: { enabled: false, items: [] },
-        tripGallery: { autoSlide: true, intervalSeconds: 5 },
+        tripGallery: { autoSlide: true, intervalSeconds: 3 },
         destinationSlider: { autoSlide: true, intervalSeconds: 5 },
         calendarHolidays: [{"date":"2026-12-25","name":"Christmas Day"},{"date":"2027-01-01","name":"New Year’s Day"},{"date":"2027-01-26","name":"Republic Day"}],
         tripDisplayOrder: { explore: [], weekend: [], all: [] },
@@ -90,7 +90,7 @@
         if (Number.isInteger(slider.intervalSeconds) && slider.intervalSeconds >= 3 && slider.intervalSeconds <= 30) result.destinationSlider.intervalSeconds = slider.intervalSeconds;
         const gallery = raw.tripGallery || {};
         if (typeof gallery.autoSlide === 'boolean') result.tripGallery.autoSlide = gallery.autoSlide;
-        if (Number.isInteger(gallery.intervalSeconds) && gallery.intervalSeconds >= 3 && gallery.intervalSeconds <= 30) result.tripGallery.intervalSeconds = gallery.intervalSeconds;
+        if (Number.isInteger(gallery.intervalSeconds) && gallery.intervalSeconds >= 2 && gallery.intervalSeconds <= 30) result.tripGallery.intervalSeconds = gallery.intervalSeconds;
         const hero = raw.hero || {};
         for (const key of ['title', 'tagline', 'description']) {
             if (typeof hero[key] === 'string' && hero[key].trim()) result.hero[key] = hero[key].trim();

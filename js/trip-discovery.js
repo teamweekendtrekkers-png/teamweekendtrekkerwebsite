@@ -243,7 +243,7 @@
         const root = document.defaultView;
         const bengaluru = new URLSearchParams(root.location.search).get('weekend-trips') === '1';
         const trips = Object.entries(tripsData)
-            .map(([id, trip]) => ({ ...trip, id }))
+            .map(([id, trip]) => ({ ...trip, id, departureCity: String(trip.departureCity || '').trim() || 'Bengaluru' }))
             .filter(trip => !bengaluru || /^(bengaluru|bangalore)$/i.test(String(trip.departureCity || '').trim()));
         const referenceDate = new Date();
         if (bengaluru) {

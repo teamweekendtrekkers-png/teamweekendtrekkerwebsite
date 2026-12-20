@@ -4,11 +4,11 @@
   else root.TripGallerySlideshow=api;
 }(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const defaults={autoSlide:true,intervalSeconds:5};
+  const defaults={autoSlide:true,intervalSeconds:3};
   function normalize(raw){
     raw=raw||{};
     return {autoSlide:typeof raw.autoSlide==='boolean'?raw.autoSlide:defaults.autoSlide,
-      intervalSeconds:Number.isInteger(raw.intervalSeconds)&&raw.intervalSeconds>=3&&raw.intervalSeconds<=30?raw.intervalSeconds:defaults.intervalSeconds};
+      intervalSeconds:Number.isInteger(raw.intervalSeconds)&&raw.intervalSeconds>=2&&raw.intervalSeconds<=30?raw.intervalSeconds:defaults.intervalSeconds};
   }
   // One pending timeout; every interaction starts a fresh interval.
   function timer({advance,blocked=()=>false,set=setTimeout,clear=clearTimeout,options={}}){
@@ -67,7 +67,7 @@
     if(lightbox)observer.observe(lightbox,{attributes:true,attributeFilter:['class']});
     settings=settings||win.fetch('/js/homepage-config.json',{cache:'no-cache'})
       .then(response=>{if(!response.ok)throw Error('Gallery settings unavailable');return response.json();})
-      .then(value=>normalize(value.tripGallery)).catch(()=>({autoSlide:false,intervalSeconds:5}));
+      .then(value=>normalize(value.tripGallery)).catch(()=>({autoSlide:false,intervalSeconds:3}));
     settings.then(value=>{if(destroyed)return;config=value;clock.configure(value);viewport();update();});
     return {reset(){clock.refresh();},destroy(){
       destroyed=true;clock.destroy();observer.disconnect();button.remove();

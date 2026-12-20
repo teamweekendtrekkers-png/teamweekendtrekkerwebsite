@@ -1,10 +1,11 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {normalize,timer}=require('../js/trip-gallery-slideshow');
-test('legacy settings enable five-second sliding; only valid intervals apply',()=>{
- assert.deepEqual(normalize(),{autoSlide:true,intervalSeconds:5});
+test('legacy settings enable three-second sliding; only valid intervals apply',()=>{
+ assert.deepEqual(normalize(),{autoSlide:true,intervalSeconds:3});
  assert.deepEqual(normalize({autoSlide:false,intervalSeconds:30}),{autoSlide:false,intervalSeconds:30});
- for(const intervalSeconds of [0,2,31,3.5,'5',null])assert.equal(normalize({intervalSeconds}).intervalSeconds,5);
+ for(const intervalSeconds of [0,1,31,3.5,'5',null])assert.equal(normalize({intervalSeconds}).intervalSeconds,3);
+ assert.equal(normalize({intervalSeconds:2}).intervalSeconds,2);
 });
 test('one timer honors saved timing, restarts after browsing, pauses and cleans up',()=>{
  const pending=new Map();let next=0,photos=0,blocked=false;

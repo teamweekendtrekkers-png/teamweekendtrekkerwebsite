@@ -467,6 +467,7 @@ const tripsData = {
         isActive: true,
     },
     ooty: {
+        departureCity: "Bengaluru",
         title: "Ooty & Coonoor Trip",
         location: "Nilgiris, Tamil Nadu",
         badge: "Hill Station",
@@ -496,6 +497,7 @@ const tripsData = {
         isActive: false,
     },
     spiti: {
+        departureCity: "Bengaluru",
         title: "Spiti Valley Expedition",
         location: "Himachal Pradesh",
         badge: "Expedition",
@@ -566,6 +568,7 @@ const tripsData = {
         isActive: true,
     },
     munnar: {
+        departureCity: "Bengaluru",
         title: "Munnar with Kolukkumalai Sunrise",
         location: "Munnar, Kerala",
         badge: "Hill Station",
@@ -638,6 +641,7 @@ const tripsData = {
         isActive: true,
     },
     "netrani-island-scuba": {
+        departureCity: "Bengaluru",
         title: "Netrani Island Scuba Diving",
         location: "Murudeshwar, Karnataka",
         badge: "Adventure",
@@ -667,6 +671,7 @@ const tripsData = {
         isActive: false,
     },
     "alleppey-varkala": {
+        departureCity: "Bengaluru",
         title: "Alleppey-Varkala-Athirappilly Falls",
         location: "Kerala",
         badge: "Road Trip",
@@ -697,6 +702,7 @@ const tripsData = {
         isActive: false,
     },
     "goa-waterfalls": {
+        departureCity: "Bengaluru",
         title: "Goa & Karnataka Waterfalls Trek",
         location: "Goa & Karnataka",
         badge: "Adventure",
@@ -726,6 +732,7 @@ const tripsData = {
         isActive: false,
     },
     "dandeli-netrani-scuba": {
+        departureCity: "Bengaluru",
         title: "Dandeli & Netrani Scuba Diving",
         location: "Dandeli & Murudeshwar",
         badge: "Adventure",
@@ -794,6 +801,7 @@ const tripsData = {
         isActive: true,
     },
     "wayanad-3-days": {
+        departureCity: "Bengaluru",
         title: "Wayanad 3 Days Trip",
         location: "Wayanad, Kerala",
         badge: "Hill Station",
@@ -824,6 +832,7 @@ const tripsData = {
         isActive: false,
     },
     kudremukh: {
+        departureCity: "Bengaluru",
         title: "Kudremukh Trek",
         location: "Western Ghats, Karnataka",
         badge: "Trek",
@@ -857,6 +866,7 @@ const tripsData = {
         isActive: false,
     },
     goa: {
+        departureCity: "Bengaluru",
         title: "Goa Beach Backpacking",
         location: "North Goa",
         badge: "Backpacking",
