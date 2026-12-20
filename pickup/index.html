@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="pickup.css?v=2026112612">
   <script src="api.js" defer></script>
   <script src="../js/packing-checklist.js?v=2026112603" defer></script>
-  <script src="pickup.js?v=2026121101" defer></script>
+  <script src="pickup.js?v=2026122001" defer></script>
 </head>
 <body><main class="traveller-departure">
   <a href="../trips.html">← All trips</a>
@@ -40,6 +40,23 @@
           <div id="passengerFields"></div>
         </fieldset>
         <label for="stop">Pickup point</label><select id="stop" required></select>
+        <fieldset style="min-width:0;margin:1rem 0;border:1px solid #bdd5ca;border-radius:12px">
+          <legend>Group payment</legend>
+          <p>Enter the correct amounts for everyone in this booking. No payment is taken here.</p>
+          <label for="paid">Already paid (₹)</label>
+          <input id="paid" type="number" inputmode="decimal" min="0" max="9999999.99" step="0.01" required>
+          <label for="statusPaid">Payment status</label>
+          <select id="statusPaid" required><option value="">Select status</option><option value="full">Paid in full</option><option value="due">Balance pending</option></select>
+          <p id="locked" hidden>Balance set by your organiser. Contact them for corrections.</p>
+          <div id="pending" hidden>
+            <label for="due">Balance to pay (₹)</label>
+            <input id="due" type="number" inputmode="decimal" min="0.01" max="9999999.99" step="0.01" required disabled>
+            <label for="method">How will you pay the balance?</label>
+            <select id="method" required disabled><option value="">Choose a method</option><option value="upi">UPI</option><option value="cash">Cash</option></select>
+          </div>
+          <p id="groupTotal" aria-live="polite"></p>
+          <label><input type="checkbox" id="ack" style="width:auto;min-height:0" required> I confirm the amount paid and balance due are correct for my whole group.</label>
+        </fieldset>
         <button>Save check-in</button>
       </form>
       <div id="checkinComplete" class="checkin-complete" hidden>

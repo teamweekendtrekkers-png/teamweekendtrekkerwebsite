@@ -87,7 +87,11 @@
     for (const stop of data.stops) {
       for (const party of stop.parties) {
         const lines = [
-          party.balancePaise != null ? `Balance to collect: ${formatter.format(party.balancePaise / 100)}` : '',
+          party.paidPaise != null ? 'Reported paid: ' + formatter.format(party.paidPaise / 100) : '',
+          party.paidPaise != null && party.balancePaise != null ? 'Group total: ' + formatter.format((party.paidPaise + party.balancePaise) / 100) : '',
+          party.balanceLocked ? 'Balance set by manager' : party.paidPaise != null ? 'Self-reported' : '',
+          party.balancePaise > 0 && party.balanceMethod ? 'Planned payment: ' + party.balanceMethod.toUpperCase() : '',
+          party.balancePaise === 0 ? 'Paid in full' : party.balancePaise != null ? `Balance to collect: ${formatter.format(party.balancePaise / 100)}` : '',
           party.room ? `Room: ${party.room}` : '',
           party.specialRequest ? `Special request: ${party.specialRequest}` : '',
         ].filter(Boolean);

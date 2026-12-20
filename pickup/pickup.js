@@ -16,7 +16,7 @@
   const legacy = uuid.test(previousInvite || '');
   const storageKey = `twt-shared-checkin:${slug}`;
   let code;
-  const call = data => pickupApi.request('/rest/v1/rpc/pickup_party_checkin_with_gender',
+  const call = data => pickupApi.request('/rest/v1/rpc/pickup_group_checkin',
     {p_departure: slug, p_code: code, p_legacy: legacy, ...data});
   let stops = [];
   let departureTitle;
@@ -27,12 +27,13 @@
   function genderField(index) {
     const label = document.createElement('label');
     const select = document.createElement('select');
+    select.required = true;
     select.id = `gender-${index + 1}`;
     label.htmlFor = select.id;
-    label.textContent = index === 0 ? 'Lead traveller gender (optional)' :
-      `Traveller ${index + 1} gender (optional)`;
+    label.textContent = index === 0 ? 'Lead traveller gender' :
+      `Traveller ${index + 1} gender`;
     for (const [value, text] of [
-      ['', 'Prefer not to say'], ['woman', 'Woman'], ['man', 'Man'], ['non-binary', 'Non-binary'],
+      ['', 'Select gender'], ['woman', 'Woman'], ['man', 'Man'], ['non-binary', 'Non-binary'],
     ]) select.add(new Option(text, value));
     select.value = genders[index] || '';
     select.addEventListener('change', () => { genders[index] = select.value; });
@@ -52,12 +53,14 @@
       const label = document.createElement('label');
       const input = document.createElement('input');
       input.id = `passenger-${index + 2}`;
+      input.required = true;
+      input.pattern = ".*\\S.*";
       input.maxLength = 100;
       input.autocomplete = 'off';
       input.value = passengerNames[index] || '';
       input.addEventListener('input', () => { passengerNames[index] = input.value; });
       label.htmlFor = input.id;
-      label.textContent = `Traveller ${index + 2} name (optional)`;
+      label.textContent = `Traveller ${index + 2} name`;
       row.append(label, input, genderField(index + 1));
       return row;
     }));
@@ -88,7 +91,30 @@
     document.head.append(catalogue);
   }
 
+  const money = paise => '₹' + (paise / 100).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  const amount = id => Math.round(byId(id).valueAsNumber * 100);
+  const owing = () => byId('statusPaid').value === 'due';
+  function updateTotal() {
+    const due = owing();
+    byId('pending').hidden = byId('due').disabled = byId('method').disabled = !due;
+    byId('paid').min = due ? '0' : '0.01';
+    const sum = amount('paid') + (due ? amount('due') : 0);
+    byId('groupTotal').textContent = byId('statusPaid').value && Number.isFinite(sum) ?
+      'Group total · ' + money(sum) + (due ? '' : ' · ₹0 due') : '';
+    byId('ack').checked = false;
+  }
+  for (const id of ['paid','due','method','statusPaid','people']) byId(id).addEventListener('input', updateTotal);
+  function payment(data) {
+    byId('paid').value = data.paidPaise == null ? '' : data.paidPaise / 100;
+    byId('due').value = data.balancePaise > 0 ? data.balancePaise / 100 : '';
+    byId('statusPaid').value = data.balancePaise == null ? '' : data.balancePaise ? 'due' : 'full';
+    byId('statusPaid').disabled = byId('due').readOnly = !!data.balanceLocked;
+    byId('locked').hidden = !data.balanceLocked;
+    byId('method').value = data.balanceMethod || '';
+    updateTotal();
+  }
   function complete(data) {
+    payment(data);
     const point = stops.find(stop => stop.id === data.stop);
     if (!point) return false;
     byId('checkin').hidden = true;
@@ -100,12 +126,17 @@
     if (map) details.append(' · ', map);
     const names = (data.passengers || []).filter(Boolean);
     if (names.length) details.append(document.createElement('br'), `Travelling with ${names.join(', ')}`);
+    if (data.paidPaise != null) details.append(document.createElement('br'),
+      'Group · Paid ' + money(data.paidPaise) + ' · ' + (data.balancePaise ?
+        money(data.balancePaise) + ' due ' + (data.balanceMethod || '').toUpperCase() : 'Paid in full') +
+      (data.balanceLocked ? ' · Balance locked by organiser' : ' · Self-reported'));
     announce('');
     byId('checkinCompleteTitle').focus();
     return true;
   }
 
   function fill(data) {
+    payment(data);
     byId('name').value = data.name || '';
     byId('phone').value = data.phone || '';
     byId('people').value = data.people || 1;
@@ -121,6 +152,8 @@
     }
     const data = await call({p_name: byId('name').value,
       p_phone: byId('phone').value, p_people: Number(byId('people').value), p_stop: byId('stop').value,
+      p_paid_paise: amount('paid'), p_balance_paise: owing() ? amount('due') : 0,
+      p_method: owing() ? byId('method').value : null, p_ack: byId('ack').checked,
       p_genders: Array.from({length: Number(byId('people').value)}, (_, index) => genders[index] || ''),
       p_passengers: [...byId('passengerFields').querySelectorAll('input')].map(input => input.value.trim())});
     if (!data) return announce('Check-in has closed. Please contact your captain.');
