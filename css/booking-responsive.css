@@ -203,3 +203,28 @@
   .tour-refined .gallery-main .gallery-next { order: 4; }
 }
 
+
+/* Keep the results count and sort together as filters wrap. */
+body[data-site-page="trips"] .trips-section .catalogue-status {
+  display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:8px 0; padding:0;
+}
+.catalogue-status #trip-results-status { margin:0; flex:0 1 auto }
+.catalogue-status .catalogue-sort { display:flex; margin:0 0 0 auto; flex:0 1 180px; min-width:0 }
+.catalogue-status .catalogue-sort select { width:100%; min-width:0; min-height:44px }
+.catalogue-status .catalogue-sort .sr-only { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden }
+.catalogue-status .catalogue-selected-filters:not([hidden]) { width:auto; flex:1 1 210px; margin:0; gap:6px; min-width:0 }
+.catalogue-status .catalogue-selected-filters[hidden] { display:none }
+.catalogue-status .catalogue-filter-chip { max-width:100%; overflow-wrap:anywhere }
+.catalogue-status .clear-all { color:#07584e; background:white; text-decoration:underline }
+@media(max-width:640px){
+  .catalogue-status .catalogue-selected-filters:not([hidden]) { order:3; flex-basis:100% }
+  .catalogue-status .catalogue-sort { flex-basis:148px }
+  .catalogue-status #trip-results-status { flex:1 }
+  body[data-site-page="trip-detail"] .trip-hero-gallery .trip-heading { gap:8px; margin-bottom:8px }
+}
+@media(min-width:768px){
+  .homepage .hero.homepage-discovery-ready .homepage-hero-layout .hero-content h1 { font-size:clamp(1.85rem,3vw,2.6rem); line-height:1.12; margin:6px 0 }
+  .homepage .homepage-hero-layout .hero-content .hero-tagline { line-height:1.4; margin:4px 0 10px }
+  .homepage .homepage-hero-layout .hero-content .hero-buttons { gap:4px 12px; margin-top:8px }
+  .homepage .homepage-hero-layout .hero-content .hero-buttons a { font-size:.92rem; padding:10px 12px; min-height:44px }
+}

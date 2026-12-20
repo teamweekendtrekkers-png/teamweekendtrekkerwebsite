@@ -329,6 +329,17 @@
                 });
                 selectedFilters.append(button);
             });
+            if (entries.length > 1 && controls) {
+                const clear = document.createElement('button');
+                clear.type = 'button';
+                clear.className = 'catalogue-filter-chip clear-all';
+                clear.textContent = 'Clear all filters';
+                clear.onclick = () => {
+                    controls.reset();
+                    status?.focus({ preventScroll: true });
+                };
+                selectedFilters.append(clear);
+            }
         };
         const typeButtons = [...document.querySelectorAll('.filter-buttons [data-filter]')];
         let emptySearchTimer;

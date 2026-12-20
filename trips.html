@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="css/travel-planner.css?v=2026121805">
 <link rel="stylesheet" href="css/layout-refinement.css?v=2026112405">
 <link rel="stylesheet" href="css/site-colour-layout.css?v=2026112401">
-<link rel="stylesheet" href="css/booking-responsive.css?v=2026120301">
+<link rel="stylesheet" href="css/booking-responsive.css?v=2026122102">
 </head>
 <body data-site-page="trips">
     <nav class="navbar">
@@ -77,7 +77,7 @@
     <section class="trips-section">
         <div class="container">
             <div class="catalogue-status">
-                <p id="trip-results-status" aria-live="polite">Loading trips…</p>
+                <p id="trip-results-status" tabindex="-1" aria-live="polite">Loading trips…</p>
                 <label class="catalogue-sort" for="catalogueSort"><span class="sr-only">Sort trips</span><select id="catalogueSort" aria-label="Sort trips" disabled><option value="next">Next departure</option><option value="manager">Recommended</option><option value="title">Name: A–Z</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option></select></label>
                 <label class="coming-soon-toggle"><input type="checkbox" id="show-coming-soon"> Show trips without available dates</label>
             </div>
@@ -142,7 +142,7 @@
     <script src="js/homepage-settings.js?v=2026122021"></script>
     <script src="js/inline-format.js?v=1"></script>
     <script src="js/departure-colors.js?v=1"></script>
-    <script src="js/trip-discovery.js?v=2026122020"></script>
+    <script src="js/trip-discovery.js?v=2026122102"></script>
     <script>
     // UPI Protection - Display masked, copy actual
     (function() {
