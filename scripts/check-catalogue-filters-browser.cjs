@@ -96,6 +96,7 @@ const fixtures={
    await experience.selectOption('trek');await departure.selectOption('2099-10-23/2099-10-25');
    assert.deepEqual(await ids(),['coorg']);assert.match(await toggle.innerText(),/Filters \(2\)/);
    assert.equal(await page.locator('.catalogue-filter-chip').count(),3);
+   assert.equal(await page.getByRole('button',{name:'Clear all filters',exact:true}).count(),1);
    await page.getByRole('button',{name:'Remove filter: Treks',exact:true}).click();
    assert.equal(await experience.inputValue(),'all');
    assert.equal(await departure.inputValue(),'2099-10-23/2099-10-25');
@@ -118,6 +119,7 @@ const fixtures={
    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
    assert.equal(await page.locator('#trip-results-status').evaluate(el=>el===document.activeElement),true);
    assert.equal(await page.locator('.catalogue-filter-chip').count(),3);
+   assert.equal(await page.getByRole('button',{name:'Clear all filters',exact:true}).count(),1);
    await toggle.click();
    await departure.focus();await page.keyboard.press('Escape');
    assert.equal(await toggle.getAttribute('aria-expanded'),'false');

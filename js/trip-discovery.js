@@ -332,7 +332,7 @@
             if (entries.length > 1 && controls) {
                 const clear = document.createElement('button');
                 clear.type = 'button';
-                clear.className = 'catalogue-filter-chip clear-all';
+                clear.className = 'clear-all';
                 clear.textContent = 'Clear all filters';
                 clear.onclick = () => {
                     controls.reset();

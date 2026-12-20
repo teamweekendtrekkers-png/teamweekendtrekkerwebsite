@@ -215,7 +215,7 @@ body[data-site-page="trips"] .trips-section .catalogue-status {
 .catalogue-status .catalogue-selected-filters:not([hidden]) { width:auto; flex:1 1 210px; margin:0; gap:6px; min-width:0 }
 .catalogue-status .catalogue-selected-filters[hidden] { display:none }
 .catalogue-status .catalogue-filter-chip { max-width:100%; overflow-wrap:anywhere }
-.catalogue-status .clear-all { color:#07584e; background:white; text-decoration:underline }
+.catalogue-status .clear-all { padding:6px 12px; border:1px solid #82aa9e; border-radius:22px; min-height:44px; cursor:pointer; color:#07584e; background:white; text-decoration:underline }
 @media(max-width:640px){
   .catalogue-status .catalogue-selected-filters:not([hidden]) { order:3; flex-basis:100% }
   .catalogue-status .catalogue-sort { flex-basis:148px }
