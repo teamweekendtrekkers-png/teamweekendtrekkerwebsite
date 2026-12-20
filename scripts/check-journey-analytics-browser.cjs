@@ -19,7 +19,9 @@ const fixture='<!doctype html><html><head><meta name="viewport" content="width=d
  assert(!JSON.stringify(posts).includes('PRIVATE'));
  await page.evaluate(()=>{document.getElementById('paymentSection').style.display='block';});await page.getByText('Scan to pay',{exact:true}).waitFor();await page.evaluate(()=>window.TwtJourney.flush());await assertEventually(()=>collected().some(e=>e.name==='payment_shown'));assert(!collected().some(e=>e.name==='payment_submitted'));
  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('twt:booking-accepted',{detail:{payment:true}})));await page.evaluate(()=>window.TwtJourney.flush());assert.equal(collected().filter(e=>e.name==='payment_submitted').length,1);
- await page.getByRole('button',{name:'Copy UPI ID',exact:true}).click();await page.evaluate(()=>window.TwtJourney.flush());assert(collected().some(e=>e.name==='upi_copied'));
+ await page.getByRole('button',{name:'Copy UPI ID',exact:true}).click();await page.evaluate(()=>window.TwtJourney.flush());assert(!collected().some(e=>e.name==='upi_copied'));
+ await page.evaluate(()=>{document.dispatchEvent(new Event('twt:upi-copied'));window.TwtJourney.flush();});
+ await assertEventually(()=>collected().filter(e=>e.name==='upi_copied').length===1);
  await fs.promises.mkdir(path.join(root,'build/analytics-review'),{recursive:true});await page.screenshot({path:path.join(root,'build/analytics-review/no-notice-'+width+'.png')});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));await page.close();}
  for(const available of [true,false]){
   const page=await browser.newPage(),posts=[];await setup(page,posts);
