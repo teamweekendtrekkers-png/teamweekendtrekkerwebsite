@@ -83,7 +83,7 @@
   },
   "tripGallery": {
     "autoSlide": true,
-    "intervalSeconds": 5
+    "intervalSeconds": 3
   },
   "destinationSlider": {
     "autoSlide": true,
