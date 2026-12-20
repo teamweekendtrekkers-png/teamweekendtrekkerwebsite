@@ -163,6 +163,11 @@ const payment=()=>({checkoutVersion:2,mode:'direct',requestTripIds:[],profiles:[
    assert.equal(await page.textContent('#paymentUpiValue'),'first@upi');
    await page.screenshot({path:path.join(output,`checkout-v2-payment-${width}.png`),fullPage:true});
    await page.click('#copyPaymentUpi');assert.equal(await page.evaluate(()=>window.copiedUpi),'first@upi');
+   assert.match(await page.textContent('#copyPaymentUpi'),/Copied/);
+   await page.waitForFunction(()=>!document.querySelector('#copyPaymentUpi').disabled);
+   await page.evaluate(()=>{navigator.clipboard.writeText=async()=>{throw new Error('Denied')};});
+   await page.click('#copyPaymentUpi');
+   assert.match(await page.textContent('#paymentFeedback'),/Copy manually.*first@upi/);
    p.accountRoutes={demo:'backup'};await page.evaluate(()=>window.refreshCheckoutCommerce());
    assert.equal(await page.textContent('#paymentUpiValue'),'second@upi');assert.equal(await page.textContent('#receiverName'),'Second receiver');assert.match(await page.getAttribute('#paymentQrImage','src'),/backup-qr.png/);assert.match(await page.getAttribute('#downloadPaymentQr','href'),/backup-qr.png/);
    await page.check('input[name="paymentType"][value="full"]');assert.match(await page.textContent('#paymentDue'),/8,898/);assert.match(await page.textContent('#paymentBalance'),/₹0/);

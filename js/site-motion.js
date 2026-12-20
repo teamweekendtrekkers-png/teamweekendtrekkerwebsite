@@ -49,6 +49,19 @@
   const stop = () => [...running.values()].forEach(finish => finish());
   reduced.addEventListener('change', stop); window.addEventListener('beforeprint', stop, true);
   document.getElementById('submitSuccess')?.setAttribute('role','status');
+  const total = document.getElementById('totalAmount');
+  if (total) {
+   let previous = total.textContent, pulse;
+   new MutationObserver(() => {
+    if (previous === total.textContent) return;
+    previous = total.textContent;
+    pulse?.cancel();
+    if (!motionOff() && total.animate) {
+     pulse = total.animate([{opacity:.65,translate:'0 3px'}, {opacity:1,translate:'0 0'}],
+       {duration:180,easing:'ease-out'});
+    }
+   }).observe(total,{childList:true,characterData:true,subtree:true});
+  }
   const bar = document.getElementById('mobileBookBtn');
   if (bar) {
    const reserve = () => {

@@ -191,7 +191,8 @@ function install(w){if(!w||w.TwtJourney)return;const d=w.document;const blocked=
   const field=event.target;if(!field.closest('#checkoutForm'))return;
   tracker.track('checkout_error',trip(),/^traveller-\d+-pickup$/.test(field.id)?'pickup_missing':'invalid_traveller_details');
  },true);
- d.addEventListener('click',e=>{if(e.target.closest('#copyPaymentUpi'))tracker.track('upi_copied',trip());if(e.target.closest('#downloadPaymentQr'))tracker.track('qr_downloaded',trip());});
+ d.addEventListener('twt:upi-copied',()=>tracker.track('upi_copied',trip()));
+ d.addEventListener('click',e=>{if(e.target.closest('#downloadPaymentQr'))tracker.track('qr_downloaded',trip());});
  d.addEventListener('twt:booking-accepted',e=>tracker.track(e.detail?.payment===true?'payment_submitted':'booking_requested',trip()));
  d.addEventListener('twt:booking-error',()=>tracker.track('checkout_error',trip(),'booking_submit_failed'));
  d.getElementById('paymentQrImage')?.addEventListener('error',()=>tracker.track('checkout_error',trip(),'qr_failed'));

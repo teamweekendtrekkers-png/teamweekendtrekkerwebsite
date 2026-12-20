@@ -126,10 +126,33 @@
    }catch{byId('bookingIssue').hidden=false;byId('bookingIssue').textContent='Unable to verify current booking settings. Please retry or contact us on WhatsApp.';}
    finally{busy=false;submit.removeAttribute('aria-busy');if(dateValid()&&byId('checkoutForm').style.display!=='none'){submit.disabled=false;submit.innerHTML=previousLabel;}}
   };
-  byId('copyPaymentUpi').addEventListener('click',async()=>{const value=upiId();if(!value){byId('paymentFeedback').textContent='Please ask our team for the current UPI ID.';return;}try{await navigator.clipboard.writeText(value);byId('paymentFeedback').textContent=window.paymentCopyMessage?.()||'UPI ID copied. Pay only after availability is confirmed.';}catch{byId('paymentFeedback').textContent='UPI ID: '+value;}});
+  byId('copyPaymentUpi').addEventListener('click', () => copyAccount('copyPaymentUpi','paymentFeedback'));
+  async function copyAccount(id, status) {
+    const button=byId(id), feedback=byId(status), value=upiId();
+    if (!value) { feedback.textContent='Ask our team for the current UPI ID.'; return; }
+    if (button.dataset.copied) return;
+    const original=button.textContent;
+    button.disabled=true;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (value!==upiId()) { feedback.textContent='Payment details changed. Please copy the current UPI ID.'; button.disabled=!upiId(); return; }
+      button.textContent='✓ Copied';
+      button.dataset.copied='true';
+      feedback.textContent=window.paymentCopyMessage?.() || 'UPI ID copied. Pay only after availability is confirmed.';
+      document.dispatchEvent(new Event('twt:upi-copied'));
+      setTimeout(()=>{
+        button.textContent=original;
+        delete button.dataset.copied;
+        button.disabled=!upiId();
+      },1600);
+    } catch {
+      button.disabled=false;
+      feedback.textContent='Copy manually · UPI ID: '+value;
+    }
+  }
   const originalSuccess=window.showPaymentSection;
   window.showPaymentSection=()=>{originalSuccess();window.legacyPaymentAccepted=!window.bookingData.bookingReference;if(window.renderPaymentResult)window.renderPaymentResult();else byId('requestStatus').textContent='Availability confirmation pending';const dialog=byId('requestReceived');if(!dialog.open)dialog.showModal();helpLinks();};
-  byId('popupCopyUpi').addEventListener('click',async()=>{byId('copyPaymentUpi').click();const value=upiId();byId('popupPaymentFeedback').textContent=value?'UPI ID: '+value+'. '+(window.paymentCopyMessage?.()||'Pay after team confirmation.'):'Ask our team for the current UPI ID.';});
+  byId('popupCopyUpi').addEventListener('click', () => copyAccount('popupCopyUpi','popupPaymentFeedback'));
   byId('closeRequestPopup').addEventListener('click',()=>byId('requestReceived').close());
   try{await refresh();helpLinks();if(dateValid())submit.disabled=false;else invalidRequest();}
   catch{byId('bookingIssue').hidden=false;byId('bookingIssue').textContent='Booking settings could not be loaded. Reload this page or ask us on WhatsApp.';byId('paymentModeNotice').textContent='Payment options could not be loaded. Please reload or contact our team.';}

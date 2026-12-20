@@ -38,3 +38,18 @@ html[data-site-animations="false"] .trip-card:hover,html[data-site-animations="f
  html:not([data-site-animations="false"]) .homepage-info-card{transition:transform 180ms ease,box-shadow 180ms ease}
  html:not([data-site-animations="false"]) .homepage-info-card:hover{transform:translateY(-2px);box-shadow:0 5px 16px #173f3514}
 }
+
+/* Feedback stays inside the current layout, including on narrow screens. */
+[data-save-trip][aria-pressed="true"]{background:#d9f5e8;color:#104937;border-color:#237157}
+:is(#copyPaymentUpi,#popupCopyUpi)[data-copied]{background:#166244;color:white}
+:is(#paymentFeedback,#popupPaymentFeedback){overflow-wrap:anywhere}
+:is(.packing-item,.trip-card):focus-within{outline-offset:2px}
+.packing-item:has(.packing-checkbox:focus-visible){outline:2px solid #087f73}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-site-animations="false"]) :is(.btn,.planner-enquiry,[data-filter],[data-trip-duration],#popupCopyUpi):not(:disabled):active{scale:.975}
+ html:not([data-site-animations="false"]) :is([data-filter],[data-trip-duration],[data-save-trip])[aria-pressed="true"],
+ html:not([data-site-animations="false"]) [data-copied]{animation:twt-confirm 200ms ease-out}
+ html:not([data-site-animations="false"]) .packing-checkbox:checked{animation:twt-tick 220ms ease-out}
+ @keyframes twt-confirm{from{scale:.965}to{scale:1}}
+ @keyframes twt-tick{0%{scale:.85}55%{scale:1.15}100%{scale:1}}
+}
