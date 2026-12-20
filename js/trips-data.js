@@ -24,7 +24,7 @@ const tripsData = {
         difficulty: "Moderate",
         bestTime: "July - Dec",
         duration: "2D/1N",
-        availableDates: ["Dec 4-6, 2026", "Jan 1-3, 2027"],
+        availableDates: ["Jan 8-10, 2027"],
         about: "Escape to the heart of the Western Ghats with a weekend packed with adventure, waterfalls, rainforest trails, scenic viewpoints, an off-road jeep ride, and peaceful Malenadu landscapes. Trek to Kodachadri Peak, unwind at Hidlumane Falls, and return with unforgettable memories.",
         highlights: ["\uD83C\uDF3F Kodachadri Trek – Trek through misty forests to a breathtaking summit.", "\uD83D\uDCA6 Hidlumane Falls – Refresh at a beautiful multi-tiered waterfall.", "\uD83D\uDE99 Jeep Ride (Optional) – Thrilling off-road adventure through forest trails.", "\uD83D\uDCA7 Devagange Ponds – Relax by peaceful natural poo", "\uD83C\uDFEF Nagara Fort – Explore a historic fort with scenic views.", "\uD83C\uDFAC Malgudi Museum (Optional) – Relive the charm of R.K. Narayan's Malgudi.", "\uD83C\uDF3F Rainforest Trails – Walk through lush forests and streams.", "\uD83D\uDCF8 Mountain Views – Capture stunning Western Ghats landscapes.", "\uD83C\uDFE1 Homestay Stay – Enjoy local food and a peaceful stay.", "\uD83D\uDD25 Campfire Night – Good food, music, and great company.", "\uD83D\uDC9A Perfect Weekend – Adventure, nature, and unforgettable memories."],
         itinerary: [
@@ -117,7 +117,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Sept - Nov",
         duration: "2D/1N",
-        availableDates: ["Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Dec 11-13, 2026", "Jan 1-3, 2027"],
+        availableDates: ["Jan 8-10, 2027"],
         about: "An offbeat weekend escape through misty mountains, hidden waterfalls, scenic treks, coffee estates, and thrilling jeep rides—all in one unforgettable adventure.",
         highlights: ["Hidden Waterfalls – Take a refreshing dip in pristine waterfalls tucked away in the Western Ghats.", "Doddabetta Trek – Trek through dense forests to a breathtaking summit with panoramic mountain views", "Mallalli Waterfalls – Witness one of Karnataka's most spectacular waterfalls in full flow.", "Coffee Estate Walk – Wander through lush coffee plantations surrounded by mist-covered hills.", "Manjarabad Fort – Explore the historic star-shaped fort overlooking the valleys of Sakleshpur.", "Ancient Shiva Temple – Visit a peaceful temple nestled amidst nature.", "Scenic Western Ghats Drive – Travel through winding roads, misty hills, forests, and coffee plantations."],
         itinerary: [
@@ -251,7 +251,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Aug - Sept",
         duration: "2D/1N",
-        availableDates: ["Nov 6-8, 2026", "Nov 20-22, 2026"],
+        availableDates: ["Jan 8-10, 2027"],
         about: " THE NELJI HILLS EXPERIENCE\n\nExplore one of Coorg's highest peaks on the Nelji Twin Hills Trek, set along the Karnataka–Kerala border. ⛰️\n\nThe 5+5 km trail passes through open grasslands before reaching a summit with sweeping views across the Western Ghats.\n\n\uD83C\uDF38 During the rare Neelakurinji bloom season, the hills take on an unforgettable charm.",
         highlights: ["\uD83C\uDF38 Rare Neelakurinji Blooms — Experience the hills during the special bloom season", "⛰️ Nelji Twin Hills Trek — 5+5 km adventure through scenic grasslands", "\uD83C\uDF04 Karnataka–Kerala Border Views — Panoramic Western Ghats landscapes from the summit", "\uD83C\uDF71 Summit Lunch Experience — Enjoy a packed lunch surrounded by mountains", "\uD83D\uDCA7 Chiklihole Reservoir — Peaceful landscapes and scenic views", "\uD83D\uDED5 Tibetan Golden Temple — Explore the beautiful Namdroling Monastery at Bylakuppe", "\uD83D\uDE98 Payana Car Museum — Discover a unique collection of vintage & classic cars", "\uD83E\uDEA8 Iconic Stone Chariot — A unique architectural highlight of the temple"],
         itinerary: [
@@ -288,7 +288,7 @@ const tripsData = {
         difficulty: "Moderate",
         bestTime: "Oct - May",
         duration: "2D/1N",
-        availableDates: ["Dec 4-6, 2026"],
+        availableDates: ["Jan 8-10, 2027"],
         about: "Get your adrenaline pumping at Dandeli - Karnataka's adventure capital! Known for white water rafting on the Kali River, this destination offers a perfect mix of adventure sports and wildlife experiences.\n\nCamp by the river, try rafting through rapids, go kayaking, and spot crocodiles on a coracle ride. Perfect for adventure enthusiasts and nature lovers alike!",
         highlights: ["White water rafting (Grade 2-3)", "Kayaking on Kali River", "Coracle ride", "Jungle safari", "Night camping by river", "Bonfire and BBQ"],
         itinerary: [
@@ -306,6 +306,8 @@ const tripsData = {
         isActive: true,
     },
     hampi: {
+        publicSlug: "hampi",
+        departureTime: "22:00",
         title: "Hampi - Anjanadri Hills",
         location: "Hampi, Karnataka",
         badge: "Heritage",
@@ -319,7 +321,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Oct - Feb",
         duration: "2D/1N",
-        availableDates: ["Jan 11-12, 2026", "Jan 18-19, 2026", "Jan 25-26, 2026", "Feb 01-02, 2026", "Feb 08-09, 2026", "Dec 4-6, 2026"],
+        availableDates: ["Jan 8-10, 2027"],
         about: "Step back in time at Hampi, the UNESCO World Heritage Site and capital of the mighty Vijayanagara Empire. This open-air museum features stunning temple architecture, boulder-strewn landscapes, and the sacred Tungabhadra River.\n\nClimb Anjanadri Hill (believed to be Lord Hanuman's birthplace), explore ancient ruins, and witness magical sunsets over the surreal boulder landscape!",
         highlights: ["Anjanadri Hill sunrise trek", "Virupaksha Temple", "Vijaya Vittala Temple & Stone Chariot", "Coracle ride on Tungabhadra", "Hemakuta Hill sunset", "Hippie Island exploration"],
         itinerary: [
@@ -399,6 +401,8 @@ const tripsData = {
         isActive: false,
     },
     pondicherry: {
+        publicSlug: "pondicherry",
+        departureTime: "22:00",
         title: "Pondicherry Trip",
         location: "Puducherry",
         badge: "Beach/Cultural",
@@ -412,7 +416,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Oct - Mar",
         duration: "2D/1N",
-        availableDates: ["Jan 11-12, 2026", "Jan 18-19, 2026", "Jan 25-26, 2026", "Feb 01-02, 2026", "Feb 08-09, 2026", "Dec 4-6, 2026"],
+        availableDates: ["Jan 8-10, 2027"],
         about: "Experience the French Riviera of the East! Pondicherry charms visitors with its unique blend of French colonial heritage, spiritual centers, pristine beaches, and vibrant cafes. Walk through the yellow-painted French Quarter, feel the peace at Auroville, and enjoy the laid-back beach vibes.\n\nFrom croissants at French bakeries to sunrise at Paradise Beach, Pondicherry offers a perfect blend of culture, spirituality, and relaxation.",
         highlights: ["French Quarter heritage walk", "Auroville Matrimandir visit", "Paradise Beach sunrise", "Promenade Beach evening", "French cafes and cuisine", "Sri Aurobindo Ashram"],
         itinerary: [
@@ -897,7 +901,7 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Oct - Jan",
         duration: "2D/1N",
-        availableDates: ["Dec 11-13, 2026", "Dec 24-26, 2026", "Dec 25-27, 2026", "Jan 1-3, 2027"],
+        availableDates: ["Dec 24-26, 2026", "Dec 25-27, 2026", "Jan 1-3, 2027"],
         departurePricing: {"2026-12-24/2026-12-26":{"price":6499,"note":"Chrimstmas special Weekend"},"2026-12-25/2026-12-27":{"price":6499,"note":"Chrimstmas special Weekend"},"2027-01-01/2027-01-03":{"price":6499,"note":"New year special"}},
         about: "Journey to the sacred island of Rameswaram, where Lord Rama built the legendary bridge to Lanka! Visit the magnificent Ramanathaswamy Temple with its stunning corridor of 1,212 ornate pillars (world's longest!), explore the haunting beauty of Dhanushkodi ghost town, and witness the UNESCO gem Brihadeeswara Temple in Thanjavur.\n\nThis spiritual circuit covers the most sacred sites associated with the Ramayana and the royal Chola heritage.",
         highlights: ["Ramanathaswamy Temple - 12 Jyotirlingas", "Dhanushkodi Ghost Town & Beach", "Pamban Bridge - Iconic sea bridge", "Ram Setu Viewpoint", "Dhanushkodi Lighthouse", "Brihadeeswara Temple (UNESCO)", "Thanjavur Maratha Palace", "Kothanda Ramar Temple"],
