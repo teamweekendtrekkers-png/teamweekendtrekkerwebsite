@@ -186,6 +186,7 @@ const tripsData = {
         isActive: true,
     },
     "scuba-day-trip": {
+        departureCity: "Bengaluru",
         publicSlug: "new-year-cruise-party",
         departureTime: "22:00",
         videoUrl: "https://youtube.com/shorts/f2nZIH521R0",
@@ -594,6 +595,7 @@ const tripsData = {
         isActive: false,
     },
     "gokarna-new-year-party": {
+        departureCity: "Bengaluru",
         publicSlug: "gokarna-new-year-party",
         departureTime: "22:00",
         title: "\uD83C\uDF89 New Year Beach Blast 2027 – Gokarna Trip- 2Days/1Night",
@@ -926,6 +928,7 @@ const tripsData = {
         isActive: true,
     },
     trip_1793817467369: {
+        departureCity: "Bengaluru",
         publicSlug: "badamitrip",
         departureTime: "22:00",
         title: "Badami – Rock Climbing & Heritage Adventure",
