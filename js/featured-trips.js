@@ -13,7 +13,6 @@ const featuredTripIds = [
     "kannur-theyyam",
     "trip_1792519339566",
     "scuba-day-trip",
-    "gokarna-new-year-party",
     "varkala-kochi-christmas",
     "rameshwaram-dhanushkodi",
     "trip_1793817467369",
