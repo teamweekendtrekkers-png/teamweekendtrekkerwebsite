@@ -3,7 +3,7 @@ const fs = require('node:fs'), path = require('node:path'), http = require('node
 const assert = require('node:assert/strict'), {execFileSync} = require('node:child_process');
 const puppeteer = require(process.env.PUPPETEER_MODULE || 'puppeteer');
 const {readTripsData, renderTripPage, readSiteOrigin} = require('./generate-trip-pages');
-const root = path.resolve(__dirname, '..'), trips = readTripsData(root), id = 'wayanad';
+const root = path.resolve(__dirname, '..'), trips = readTripsData(root), id = 'sakleshpur-coorg-doddhabetta-trek';
 const template = fs.readFileSync(path.join(root, 'trip-detail.html'), 'utf8');
 const baseline = execFileSync('git', ['show', 'HEAD:trip-detail.html'], {cwd: root});
 const output = fs.mkdtempSync('/tmp/twt-trip-decision-browser-');

@@ -6,8 +6,9 @@
     (() => {
         const url = new URL(location.href);
         const ids = url.searchParams.getAll('trip');
-        if (ids.length === 1 && ids[0] === 'scuba-day-trip') {
-            url.searchParams.set('trip', 'new-year-cruise-party');
+        const renamed = new Map([["wayanad-pool-party","kodachadri-hidlumane-falls-trek"],["wayanad","sakleshpur-coorg-doddhabetta-trek"],["theyyam","neelakurinji-nelji-hills-trek"],["yercaud","chikmagaluru-peaks-falls-coffee-trails"],["trip_1792519339566","srisailam-yaganti-belum-caves"],["trip_1793817467369","badami-rock-climbing"],["scuba-day-trip","new-year-cruise-party"]]);
+        if (ids.length === 1 && renamed.has(ids[0])) {
+            url.searchParams.set('trip', renamed.get(ids[0]));
             history.replaceState(history.state, '', url.href);
         }
     })();
@@ -510,7 +511,7 @@
     <script src="js/trip-gallery.js?v=1"></script>
     <script src="js/trip-detail-lists.js?v=20261021"></script>
     <script src="js/trip-sections.js?v=1"></script>
-    <script src="js/trips-data.js?v=2026122106"></script>
+    <script src="js/trips-data.js?v=2026122112"></script>
     <script>
         // Get trip from URL parameter
         function getTripFromURL() {

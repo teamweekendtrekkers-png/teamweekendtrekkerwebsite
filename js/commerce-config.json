@@ -30,9 +30,9 @@
     "qrImage": "images/trips/payment_qr_1792056835095.png",
     "instructions": "",
     "accountRoutes": {
-      "trip_1792519339566": "primary",
-      "trip_1792519339566|2027-01-01/2027-01-03": "primary",
-      "trip_1792519339566|2026-12-18/2026-12-20": "backup"
+      "srisailam-yaganti-belum-caves": "primary",
+      "srisailam-yaganti-belum-caves|2027-01-01/2027-01-03": "primary",
+      "srisailam-yaganti-belum-caves|2026-12-18/2026-12-20": "backup"
     }
   },
   "showCoupons": true,

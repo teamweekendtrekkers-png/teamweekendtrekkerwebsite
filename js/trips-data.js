@@ -7,7 +7,7 @@
 // ============================================
 
 const tripsData = {
-    "wayanad-pool-party": {
+    "kodachadri-hidlumane-falls-trek": {
         publicSlug: "kodachadri-hidlumane-falls-trek",
         departureTime: "22:00",
         previousSlugs: ["wayanad-pool-party"],
@@ -98,7 +98,7 @@ const tripsData = {
         maxTravellers: 12,
         isActive: true,
     },
-    wayanad: {
+    "sakleshpur-coorg-doddhabetta-trek": {
         publicSlug: "sakleshpur-coorg-doddhabetta-trek",
         departureTime: "22:00",
         previousSlugs: ["wayanad"],
@@ -142,8 +142,9 @@ const tripsData = {
         maxTravellers: 12,
         isActive: true,
     },
-    trip_1792519339566: {
+    "srisailam-yaganti-belum-caves": {
         publicSlug: "srisailam-yaganti-belum-cavestrip",
+        previousSlugs: ["trip_1792519339566"],
         departureTime: "20:30",
         title: "Srisailam, Yaganti & Belum Caves Road Trip",
         location: "Andhra Pradesh",
@@ -235,7 +236,7 @@ const tripsData = {
         maxTravellers: 12,
         isActive: true,
     },
-    theyyam: {
+    "neelakurinji-nelji-hills-trek": {
         publicSlug: "neelakurinji-nelji-hills-trek",
         departureTime: "22:00",
         previousSlugs: ["theyyam"],
@@ -529,7 +530,7 @@ const tripsData = {
         groupSize: "",
         isActive: false,
     },
-    yercaud: {
+    "chikmagaluru-peaks-falls-coffee-trails": {
         publicSlug: "chikmagaluru-peaks-falls-coffee-trails",
         departureTime: "22:00",
         previousSlugs: ["yercaud"],
@@ -937,8 +938,9 @@ const tripsData = {
         maxTravellers: 12,
         isActive: true,
     },
-    trip_1793817467369: {
+    "badami-rock-climbing": {
         publicSlug: "badamitrip",
+        previousSlugs: ["trip_1793817467369"],
         departureTime: "22:00",
         title: "Badami – Rock Climbing & Heritage Adventure",
         location: "Badami, Karnataka",

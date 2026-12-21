@@ -233,19 +233,19 @@
       "new-year-cruise-party",
       "varkala-kochi-christmas",
       "rameshwaram-dhanushkodi",
-      "trip_1792519339566",
+      "srisailam-yaganti-belum-caves",
       "gokarna-new-year-party",
-      "trip_1793817467369",
+      "badami-rock-climbing",
       "dandeli",
       "hampi",
-      "theyyam",
+      "neelakurinji-nelji-hills-trek",
       "nandi-hills",
       "gokarna",
       "pondicherry",
       "madurai-rameswaram",
       "ooty",
       "spiti",
-      "yercaud",
+      "chikmagaluru-peaks-falls-coffee-trails",
       "munnar",
       "netrani-island-scuba",
       "alleppey-varkala",
@@ -254,16 +254,16 @@
       "wayanad-3-days",
       "kudremukh",
       "goa",
-      "wayanad",
-      "wayanad-pool-party"
+      "sakleshpur-coorg-doddhabetta-trek",
+      "kodachadri-hidlumane-falls-trek"
     ],
     "weekend": [
       "kannur-theyyam",
-      "wayanad",
+      "sakleshpur-coorg-doddhabetta-trek",
       "gokarna-new-year-party",
       "varkala-kochi-christmas",
-      "wayanad-pool-party",
-      "theyyam",
+      "kodachadri-hidlumane-falls-trek",
+      "neelakurinji-nelji-hills-trek",
       "dandeli",
       "hampi",
       "nandi-hills",
@@ -272,7 +272,7 @@
       "madurai-rameswaram",
       "ooty",
       "spiti",
-      "yercaud",
+      "chikmagaluru-peaks-falls-coffee-trails",
       "munnar",
       "rameshwaram-dhanushkodi",
       "netrani-island-scuba",
@@ -283,16 +283,16 @@
       "wayanad-3-days",
       "kudremukh",
       "goa",
-      "trip_1792519339566",
-      "trip_1793817467369"
+      "srisailam-yaganti-belum-caves",
+      "badami-rock-climbing"
     ],
     "all": [
       "kannur-theyyam",
-      "wayanad",
+      "sakleshpur-coorg-doddhabetta-trek",
       "gokarna-new-year-party",
       "varkala-kochi-christmas",
-      "wayanad-pool-party",
-      "theyyam",
+      "kodachadri-hidlumane-falls-trek",
+      "neelakurinji-nelji-hills-trek",
       "dandeli",
       "hampi",
       "nandi-hills",
@@ -301,7 +301,7 @@
       "madurai-rameswaram",
       "ooty",
       "spiti",
-      "yercaud",
+      "chikmagaluru-peaks-falls-coffee-trails",
       "munnar",
       "rameshwaram-dhanushkodi",
       "netrani-island-scuba",
@@ -312,8 +312,8 @@
       "wayanad-3-days",
       "kudremukh",
       "goa",
-      "trip_1792519339566",
-      "trip_1793817467369"
+      "srisailam-yaganti-belum-caves",
+      "badami-rock-climbing"
     ]
   },
   "discovery": {
@@ -377,7 +377,7 @@
         "date": "Oct 30-Nov 1, 2026"
       },
       {
-        "tripId": "trip_1792519339566",
+        "tripId": "srisailam-yaganti-belum-caves",
         "date": "Oct 23-25, 2026"
       },
       {

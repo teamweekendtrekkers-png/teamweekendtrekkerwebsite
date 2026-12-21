@@ -11,11 +11,11 @@
 
 const featuredTripIds = [
     "kannur-theyyam",
-    "trip_1792519339566",
+    "srisailam-yaganti-belum-caves",
     "new-year-cruise-party",
     "varkala-kochi-christmas",
     "rameshwaram-dhanushkodi",
-    "trip_1793817467369",
+    "badami-rock-climbing",
 ];
 
 // Function to get featured trips data
