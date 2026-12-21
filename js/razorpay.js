@@ -8,11 +8,17 @@ document.addEventListener('DOMContentLoaded', function() {
         rzpButton.addEventListener('click', function(e) {
             e.preventDefault();
             
-            // Get amount from URL params or default
-            const params = new URLSearchParams(window.location.search);
-            const price = parseInt(params.get('price')) || 3499;
-            const people = parseInt(params.get('people')) || 1;
+            // Demo only. Never infer the amount from a URL or a sample fare.
+            const price = Number(window.bookingData?.price);
+            const people = Number(window.bookingData?.people);
             const total = price * people;
+            if (!Number.isFinite(price) || price <= 0 ||
+                !Number.isSafeInteger(people) || people < 1 ||
+                !Number.isSafeInteger(total * 100)) {
+                alert('Select a valid departure and traveller count before paying.');
+                return;
+            }
+            const params = new URLSearchParams(window.location.search);
             
             // Get user details from form
             const fullName = document.getElementById('fullName')?.value || '';
