@@ -187,6 +187,60 @@ body:has(dialog[open]) .floating-calendar{visibility:hidden}
   }
 }
 
+
+/* Departure calendar */
+.calendar-dialog .calendar-navigation {
+  background: #e6f5ef;
+  border-radius: 12px;
+  padding: 3px;
+}
+.calendar-dialog .calendar-navigation h3 { color: #104a41; font-weight: 750 }
+.calendar-dialog .calendar-arrow {
+  background: #fff;
+  color: #075e53;
+  border: 1px solid #89bdb0;
+  border-radius: 10px;
+}
+.calendar-dialog .calendar-table { font-variant-numeric: tabular-nums }
+.calendar-dialog .calendar-table th { color: #45645d }
+.calendar-dialog .calendar-table th:nth-last-child(-n+2) { color: #9b420e }
+.calendar-dialog .calendar-table .calendar-day {
+  font-weight: 700;
+  border-radius: 10px;
+}
+.calendar-dialog .calendar-table .calendar-day[aria-pressed="true"] {
+  background: #075e53;
+  border-color: #03453c;
+  color: white;
+  box-shadow: inset 0 0 0 1px white, 0 2px 4px #06483d29;
+}
+.calendar-dialog .calendar-table .calendar-holiday .calendar-day[aria-pressed="true"] {
+  background: #682443;
+  border-color: #48122b;
+  box-shadow: inset 0 0 0 2px #ffdc85;
+}
+.calendar-dialog .calendar-table .calendar-day[aria-pressed="true"] small {
+  color: #163f37;
+  background: #ffe191;
+  font-weight: 700;
+}
+.calendar-dialog .calendar-results h4 {
+  color: #104a41;
+  border-inline-start: 4px solid #efa81d;
+  padding-inline-start: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .calendar-dialog .calendar-day[aria-pressed="true"] { animation: twt-date-select 185ms ease-out }
+  .calendar-dialog .calendar-results > :is(h4, article, p) { animation: twt-results-in 175ms ease-out }
+  .calendar-dialog :is(.calendar-arrow,.calendar-day) { transition: transform 120ms ease, filter 120ms ease }
+  .calendar-dialog :is(.calendar-arrow,.calendar-day):active { transform: scale(.95) }
+  @media (hover:hover) {
+    .calendar-dialog :is(.calendar-day,.calendar-arrow:enabled):hover { transform: translateY(-1px); filter: brightness(.95) }
+  }
+}
+@keyframes twt-date-select { from { transform: scale(.92) } to { transform: scale(1) } }
+@keyframes twt-results-in { from { opacity: .5; transform: translateY(4px) } to { opacity: 1; transform: translateY(0) } }
+
 .trip-shelf{background:#f3faf7;border:1px solid #c5ded6;border-radius:14px;padding:10px 14px;margin:8px 0;color:#163d35}
 .trip-shelf summary{font-weight:700;cursor:pointer;padding:5px 0}
 .trip-shelf-rows>div{display:flex;align-items:center;gap:10px;border-top:1px solid #cee3dc;padding:6px 0}

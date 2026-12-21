@@ -79,6 +79,12 @@ const trips={culture:{title:'Culture weekend',duration:'2D/1N',experience:'herit
    const chooseDate=(day,count)=>page.getByRole('button',{name:day+' November 2030: '+count+' departure'+(count===1?'':'s'),exact:true}).click();
    await chooseDate(8,1);assert.equal(await page.locator('.calendar-results .departure-status').innerText(),'Sold out');assert.ok(!(await page.locator('.calendar-results a').getAttribute('href')).includes('date='));
    await chooseDate(15,2);assert.equal(await page.locator('.calendar-results h4').innerText(),'15 November 2030 · 2 trips');assert.deepEqual(await page.locator('.calendar-results a').allTextContents(),['Long coastal trip','Culture weekend'],'The configured trip comes before unlisted trips for the selected day');assert.match(await page.locator('.calendar-results').innerText(),/Confirmed departure/);assert.ok((await page.locator('.calendar-results a').first().getAttribute('href')).includes('date='));
+   const picked=page.locator('.calendar-day[aria-pressed="true"]');
+   assert.equal(await picked.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(7, 94, 83)');
+   assert.equal(await picked.evaluate(el=>getComputedStyle(el).animationName),'none');
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   assert.equal(await picked.evaluate(el=>getComputedStyle(el).animationName),'twt-date-select');
+   await page.emulateMedia({reducedMotion:'reduce'});
    await page.getByRole('button',{name:'Next month',exact:true}).click();assert.equal(await page.locator('.calendar-navigation h3').innerText(),'December 2030');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'Homepage fits phone width');
    await page.getByRole('button',{name:'Close departure calendar',exact:true}).click();
