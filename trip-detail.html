@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en" data-trip-id="">
 <head>
+    <script>
+    // Preserve old shared trip and checkout links before any script reads the ID.
+    (() => {
+        const url = new URL(location.href);
+        const ids = url.searchParams.getAll('trip');
+        if (ids.length === 1 && ids[0] === 'scuba-day-trip') {
+            url.searchParams.set('trip', 'new-year-cruise-party');
+            history.replaceState(history.state, '', url.href);
+        }
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- TRIP_BASE -->
@@ -372,7 +383,7 @@
                     <div class="booking-card" id="bookingCard">
                         <h3>Book this trip</h3>
                         <div class="price-display">
-                            <span class="current-price" id="currentPrice">₹3,499</span>
+                            <span class="current-price" id="currentPrice">Loading…</span>
                             <span class="booking-price-unit">Per person</span>
                         </div>
                         <p class="booking-price-note"><a href="#tripPickup" class="booking-pickup-link">Pickup points</a><br><a href="#tripIncludes" class="booking-package-link">Inclusions &amp; exclusions</a></p>
@@ -395,7 +406,7 @@
                             </div>
                             <div class="total-price" role="status" aria-atomic="true">
                                 <span>Total:</span>
-                                <span id="totalAmount">₹3,499</span>
+                                <span id="totalAmount">—</span>
                             </div>
                             <a href="checkout.html" class="btn btn-primary btn-full" id="bookNowBtn" onclick="return goToCheckout(event)">
                                 Continue to traveller details
@@ -499,7 +510,7 @@
     <script src="js/trip-gallery.js?v=1"></script>
     <script src="js/trip-detail-lists.js?v=20261021"></script>
     <script src="js/trip-sections.js?v=1"></script>
-    <script src="js/trips-data.js?v=2026122020"></script>
+    <script src="js/trips-data.js?v=2026122106"></script>
     <script>
         // Get trip from URL parameter
         function getTripFromURL() {

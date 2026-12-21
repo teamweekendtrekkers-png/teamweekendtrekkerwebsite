@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script>
+    // Preserve old shared trip and checkout links before any script reads the ID.
+    (() => {
+        const url = new URL(location.href);
+        const ids = url.searchParams.getAll('trip');
+        if (ids.length === 1 && ids[0] === 'scuba-day-trip') {
+            url.searchParams.set('trip', 'new-year-cruise-party');
+            history.replaceState(history.state, '', url.href);
+        }
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout - Team Weekend Trekkers</title>
@@ -266,7 +277,7 @@
     <script src="js/main.js?v=4"></script>
     <script src="js/footer-settings.js?v=2"></script>
     <script src="js/inline-format.js?v=1"></script>
-    <script src="js/trips-data.js?v=2026122020"></script>
+    <script src="js/trips-data.js?v=2026122106"></script>
     <script src="js/traveller-details.js?v=2026121913"></script>
     <script src="js/trip-date-utils.js?v=2026121908"></script>
     <script src="js/trip-decision.js?v=6"></script>

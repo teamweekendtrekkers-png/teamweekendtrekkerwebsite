@@ -185,7 +185,7 @@ const tripsData = {
         maxTravellers: 12,
         isActive: true,
     },
-    "scuba-day-trip": {
+    "new-year-cruise-party": {
         publicSlug: "new-year-cruise-party",
         departureTime: "22:00",
         videoUrl: "https://youtube.com/shorts/f2nZIH521R0",

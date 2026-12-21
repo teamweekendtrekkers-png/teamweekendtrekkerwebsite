@@ -51,7 +51,7 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
   assert.equal(await theyyam.locator('.trip-price').innerText(),'₹6,499');
   assert.equal(await theyyam.locator('.trip-savings').count(),0);
   assert.match(await theyyam.innerText(),/6,499/,'Departure tags show holiday price before selection');
-  const cruise=page.locator('[data-trip-id="scuba-day-trip"]');
+  const cruise=page.locator('[data-trip-id="new-year-cruise-party"]');
   assert.doesNotMatch(await cruise.locator('.trip-card-types').innerText(),/Day Trip/);
   assert.equal(errors.length,0,errors.join('\n'));
   await page.close();console.log(`Audit browser checks passed: ${width}px`);

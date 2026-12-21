@@ -43,6 +43,14 @@ function metadataFrom(page) {
     return match[0];
 }
 
+test('all generated booking cards wait for the actual fare', () => {
+    for (const file of generatedPages) {
+        const html = fs.readFileSync(file, 'utf8');
+        assert.match(html, /id="currentPrice">Loading…<\/span>/, file);
+        assert.match(html, /id="totalAmount">—<\/span>/, file);
+    }
+});
+
 test.before(() => {
     temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'twt-trip-pages-'));
     outputDirectory = path.join(temporaryRoot, 'trips');
