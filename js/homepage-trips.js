@@ -71,7 +71,8 @@
         const markup = exploreTrips.map((trip, index) => {
             if (typeof TripDiscovery !== 'undefined') return TripDiscovery.renderCard(trip, referenceDate, {
                 compact: true, enhanced: true,
-                photo: { eager: index === 0, deferred: index > 0, sizes: explorePhotoSizes },
+                photo: { eager: index === 0, deferred: index > 0, sizes: explorePhotoSizes,
+                    preferAvif:true, defaultImage:TripDiscovery.imagePath?.(trip) },
             });
             const isInactive = trip.isActive === false;
             const inactiveClass = isInactive ? 'trip-inactive' : '';

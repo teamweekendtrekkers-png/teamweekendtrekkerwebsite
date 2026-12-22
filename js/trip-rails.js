@@ -25,7 +25,8 @@
     const toggle=document.createElement('button');toggle.type='button';toggle.className='rail-arrow rail-playback';toggle.hidden=true;
     const icon=document.createElement('span');icon.className='gallery-playback-icon';icon.setAttribute('aria-hidden','true');
     const label=document.createElement('span');toggle.append(icon,label);controls.append(toggle);
-    const blocked=()=>!ready||paused||hover||document.hidden||reduced.matches||rail.scrollWidth<=rail.clientWidth+2||
+    const constrained=()=>window.HomeDesigner?.constrained?.()===true;
+    const blocked=()=>constrained()||!ready||paused||hover||document.hidden||reduced.matches||rail.scrollWidth<=rail.clientWidth+2||
       rail.getBoundingClientRect().bottom<=0||rail.getBoundingClientRect().top>=innerHeight||
       (document.activeElement!==toggle&&(rail.contains(document.activeElement)||controls.contains(document.activeElement)));
     autoplay=TripGallerySlideshow.timer({blocked,advance(){
@@ -44,13 +45,18 @@
     const refresh=()=>autoplay.refresh();
     document.addEventListener('visibilitychange',refresh);window.addEventListener('scroll',refresh,{passive:true});window.addEventListener('resize',refresh);
     window.addEventListener('pagehide',()=>autoplay.stop());window.addEventListener('pageshow',refresh);
-    reduced.addEventListener('change',()=>{toggle.hidden=!ready||reduced.matches;refresh();});
+    let limited=constrained();
+    window.navigator?.connection?.addEventListener?.('change',()=>{
+      if(limited===constrained())return;
+      limited=constrained();toggle.hidden=limited||!ready||reduced.matches;refresh();
+    });
+    reduced.addEventListener('change',()=>{toggle.hidden=constrained()||!ready||reduced.matches;refresh();});
     const sliderConfig=window.HomepageSettings && document.getElementById('homepage-initial-config')
       ? window.HomepageSettings.load(window.fetch.bind(window))
       : fetch('/js/homepage-config.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Slider settings unavailable');return response.json();});
     sliderConfig.then(config=>{
       const options=TripGallerySlideshow.normalize(config.destinationSlider);ready=options.autoSlide;
-      toggle.hidden=!ready||reduced.matches;autoplay.configure(options);update();
+      toggle.hidden=constrained()||!ready||reduced.matches;autoplay.configure(options);update();
     }).catch(()=>{ready=false;toggle.hidden=true;autoplay.stop();});
    }
   }

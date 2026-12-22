@@ -12,6 +12,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
   return route.fulfill({contentType:'text/javascript; charset=utf-8',body:await fs.readFile(path.join(__dirname,'..',p.slice(1)))});
  });
  await page.goto('https://fixture.test/');await page.getByRole('button',{name:'Pause destination slideshow'}).waitFor();
+ // Start measuring after the initial ResizeObserver refreshes the slider timer.
+ await page.mouse.move(380,750);
+ await page.evaluate(()=>new Promise(resolve=>{
+   const observer=new ResizeObserver(()=>{observer.disconnect();resolve();});
+   observer.observe(document.querySelector('#featured-trips-grid'));
+ }));
  const position=()=>page.locator('#featured-trips-grid').evaluate(el=>el.scrollLeft);
  await page.clock.fastForward(4999);assert.equal(await position(),0);
  await page.clock.fastForward(1);assert.ok(await position()>0);

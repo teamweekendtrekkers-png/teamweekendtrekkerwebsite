@@ -66,6 +66,13 @@
   function deviceSources(covers, options = {}, imageManifest = manifest) {
     const prefix = options.deferred ? 'data-deferred-' : '';
     const sizes = options.sizes || '(max-width: 600px) calc(100vw - 32px), (max-width: 1000px) 45vw, 380px';
+    const avifSource=(path,media='')=>{
+      const sources=imageManifest[path]?.avif;
+      if(!options.preferAvif||!sources?.length)return '';
+      const set=sources.map(item=>escape(item.path)+' '+item.width+'w').join(', ');
+      return '<source type="image/avif" '+(media?'data-device-cover media="'+escape(media)+'" ':'')+
+        prefix+'srcset="'+set+'" sizes="'+escape(sizes)+'">';
+    };
     return deviceSlots.map(([field, media]) => {
       const placement = options.placement === 'card' ? 'card' : 'page';
       const override = covers?.[placement + 'C' + field.slice(1)];
@@ -75,9 +82,9 @@
       const srcset = variants.length
         ? variants.map(item => escape(candidate(item)) + ' ' + item.width + 'w').join(', ')
         : escape(encodeURI(path));
-      return '<source data-device-cover media="' + escape(media) + '" ' +
+      return avifSource(path,media)+'<source data-device-cover media="' + escape(media) + '" ' +
         prefix + 'srcset="' + srcset + '" sizes="' + escape(sizes) + '">';
-    }).join('');
+    }).join('')+avifSource(options.defaultImage);
   }
 
   function set(image,path,options) {

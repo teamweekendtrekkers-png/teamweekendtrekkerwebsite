@@ -162,6 +162,7 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
+        retention-days: 14
         name: homepage-layout-review
         path: build/layout-review/*.png
         if-no-files-found: warn
@@ -170,6 +171,7 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
+        retention-days: 14
         name: catalogue-filter-review
         path: build/search-review/*.png
         if-no-files-found: warn
@@ -178,6 +180,7 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
+        retention-days: 14
         name: brochure-review
         path: build/brochure-review/
         if-no-files-found: warn
@@ -186,6 +189,7 @@ jobs:
       if: always()
       uses: actions/upload-artifact@v4
       with:
+        retention-days: 14
         name: checkout-review
         path: build/payment-reviews/*.png
         if-no-files-found: warn

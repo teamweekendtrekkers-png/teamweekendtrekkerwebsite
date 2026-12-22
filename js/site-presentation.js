@@ -28,6 +28,7 @@
     style.setProperty('--part-'+key+'-bright',colour[2]);
    }else for(const tone of ['ink','tint','bright'])style.removeProperty?.('--part-'+key+'-'+tone);
   }
+  if(win?.HomeDesigner?.layoutFor(config)==='explorer')return;
   const hero=document.querySelector('.hero');if(!hero)return;
   const mobile=win.matchMedia('(max-width: 767px)'),motion=win.matchMedia('(prefers-reduced-motion: reduce)');
   const source=path=>win.ResponsiveImages?win.ResponsiveImages.source(path,mobile.matches?640:1600):path;
