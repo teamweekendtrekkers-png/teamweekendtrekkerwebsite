@@ -48,6 +48,8 @@ const tripsData = {
     },
     "kannur-theyyam": {
         publicSlug: "theyyam-experience",
+        pageLayout: "cinematic",
+        galleryPlayback: "muted",
         departureTime: "22:00",
         videoUrl: "https://youtube.com/shorts/ys58qeRcGwc?si=ErdLvBk4HlVLKpLw",
         previousSlugs: ["kannur-theyyam"],

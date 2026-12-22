@@ -138,7 +138,7 @@
   const desktopAnchor=document.createComment('Desktop booking position');anchor.before(desktopAnchor);
   const mobileBooking=document.createElement('section');mobileBooking.className='mobile-booking-section';mobileBooking.setAttribute('aria-label','Trip dates and price');
   const mobileContainer=document.createElement('div');mobileContainer.className='container';mobileBooking.append(mobileContainer);
-  document.getElementById('tripHeroGallery').after(mobileBooking);
+  document.querySelector('.trip-main').append(mobileBooking);
   const phoneLayout=matchMedia('(width < 1000px)');
   function placeBooking(){
    mobileBooking.hidden=!phoneLayout.matches;
@@ -156,6 +156,8 @@
   document.querySelector('.trip-hero-gallery a[href*="#bookingCard"]')?.addEventListener('click',open);
   const bar=document.getElementById('mobileBookBtn'),oldLink=bar?.querySelector('a');
   if(bar&&typeof IntersectionObserver==='function'){
+   new IntersectionObserver(([entry]) => document.body.classList.toggle('booking-in-view',entry.isIntersecting),
+     {rootMargin:'-100px 0px -80px'}).observe(card);
    // Keep the fixed action available while reading, without duplicating the visible form action.
    new IntersectionObserver(entries=>bar.classList.toggle('inline-booking-visible',entries[0].isIntersecting),{rootMargin:'-80px 0px -90px 0px'}).observe(continueButton);
   }

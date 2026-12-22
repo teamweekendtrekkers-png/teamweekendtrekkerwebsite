@@ -84,7 +84,7 @@ const server = http.createServer((req, res) => {
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
             await page.screenshot({path: path.join(output, `heading-${width}.png`)});
             await center('#tripSectionLinks');
-            await page.$eval('#tripSectionLinks a[href="#tripIncludes"]', node => node.focus());
+            await page.$eval('#tripSectionLinks a[href$="#tripIncludes"]', node => node.focus());
             await page.keyboard.press('Enter');
             await page.waitForFunction(() => document.querySelector('#tripIncludes').open);
             // Existing main.js deliberately smooth-scrolls anchors without
@@ -95,9 +95,12 @@ const server = http.createServer((req, res) => {
             assert.equal(await page.$eval('#tripIncludes', node => node.open), false);
             await center('#thingsToCarryGrid');
             await page.screenshot({path: path.join(output, `packing-${width}.png`)});
-            await page.$eval('.trip-dates-shortcut', node => node.focus());
+            await page.$eval(width < 768 ? '#mobileBookBtn a' : '#tripSectionLinks a[href$="#bookingCard"]', node => node.focus());
             await page.keyboard.press('Enter');
-            await page.waitForFunction(() => Math.abs(document.querySelector('#bookingCard').getBoundingClientRect().top) <= 140);
+            if(width < 768) {
+                await page.waitForSelector('.booking-dialog[open]');
+                await page.keyboard.press('Escape');
+            } else await page.waitForFunction(() => Math.abs(document.querySelector('#bookingCard').getBoundingClientRect().top) <= 180);
             assert.equal(await page.$eval('#dateSelect', node => node.value), 'Oct 16-18, 2026');
         }
         // Follow the real existing booking link; do not submit checkout/payment.

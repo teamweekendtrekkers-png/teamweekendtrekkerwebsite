@@ -88,6 +88,7 @@
         const slider = raw.destinationSlider || {};
         if (typeof slider.autoSlide === 'boolean') result.destinationSlider.autoSlide = slider.autoSlide;
         if (Number.isInteger(slider.intervalSeconds) && slider.intervalSeconds >= 2 && slider.intervalSeconds <= 30) result.destinationSlider.intervalSeconds = slider.intervalSeconds;
+        if (raw.tripPageLayout === 'cinematic') result.tripPageLayout = 'cinematic';
         const gallery = raw.tripGallery || {};
         if (typeof gallery.autoSlide === 'boolean') result.tripGallery.autoSlide = gallery.autoSlide;
         if (Number.isInteger(gallery.intervalSeconds) && gallery.intervalSeconds >= 2 && gallery.intervalSeconds <= 30) result.tripGallery.intervalSeconds = gallery.intervalSeconds;

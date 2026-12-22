@@ -32,7 +32,7 @@ const payment=()=>({checkoutVersion:2,mode:'direct',requestTripIds:[],profiles:[
     if(url.pathname.endsWith('-qr.png'))return route.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')});
     try{
      let body=fs.readFileSync(file);
-     if(url.pathname==='/js/trips-data.js'){if(delayTripData)await new Promise(resolve=>setTimeout(resolve,350));body=body.toString()+`\ntripsData.demo={...tripsData['kannur-theyyam'],title:'Demo Trip',videoUrl:'https://youtu.be/abcdefghijk',cardSummary:'',boardingLocations:[{name:'Central pickup',landmark:'Station entrance',time:'9:30 PM',mapLink:'https://maps.google.com/?q=central'},{name:'Second pickup',landmark:'Metro entrance',time:'10:00 PM'}],maxTravellers:${maxTravellers},about:'Meet **local hosts** and *explore*.',cardImage:'images/card-only.jpg',galleryImages:['images/gallery-second.jpg','images/gallery-first.jpg'],price:'₹4,499',isActive:true,availableDates:${JSON.stringify([date,later])},closedDepartures:${JSON.stringify(closed)},departureTime:'22:00',itinerary:[{day:'🌞 Day 1',title:'🙏 Traditions & culture',activities:['🌞 **Arrive** in *Kannur*','👨‍👩‍👧‍👦 Explore together','✈️ Travel safely']}],highlights:['🔥 Theyyam experience','Meet local hosts','Heritage walk','Coastal views','Explore together'],contentSections:{custom_why_choose_us:{mode:'custom',heading:'Why choose us',expanded:true,items:[{title:'Local hosts',description:'Personal support throughout the journey.',icon:'group'}]},custom_hidden:{mode:'hidden',heading:'Hidden section',items:[]}}};`;}
+     if(url.pathname==='/js/trips-data.js'){if(delayTripData)await new Promise(resolve=>setTimeout(resolve,350));body=body.toString()+`\ntripsData.demo={...tripsData['kannur-theyyam'],pageLayout:'classic',title:'Demo Trip',videoUrl:'https://youtu.be/abcdefghijk',cardSummary:'',boardingLocations:[{name:'Central pickup',landmark:'Station entrance',time:'9:30 PM',mapLink:'https://maps.google.com/?q=central'},{name:'Second pickup',landmark:'Metro entrance',time:'10:00 PM'}],maxTravellers:${maxTravellers},about:'Meet **local hosts** and *explore*.',cardImage:'images/card-only.jpg',galleryImages:['images/gallery-second.jpg','images/gallery-first.jpg'],price:'₹4,499',isActive:true,availableDates:${JSON.stringify([date,later])},closedDepartures:${JSON.stringify(closed)},departureTime:'22:00',itinerary:[{day:'🌞 Day 1',title:'🙏 Traditions & culture',activities:['🌞 **Arrive** in *Kannur*','👨‍👩‍👧‍👦 Explore together','✈️ Travel safely']}],highlights:['🔥 Theyyam experience','Meet local hosts','Heritage walk','Coastal views','Explore together'],contentSections:{custom_why_choose_us:{mode:'custom',heading:'Why choose us',expanded:true,items:[{title:'Local hosts',description:'Personal support throughout the journey.',icon:'group'}]},custom_hidden:{mode:'hidden',heading:'Hidden section',items:[]}}};`;}
      if(url.pathname==='/js/security.js'){
        const upi='first@upi';let checksum=0;for(const c of upi)checksum=((checksum<<5)-checksum+c.charCodeAt(0))|0;
        body=body.toString().replace(/_p1:\s*\[[^\]]+\]/,'_p1: [102,105,114,115,116]').replace(/_p3:\s*\[[^\]]+\]/,'_p3: [117,112,105]').replace(/_checksum:\s*-?\d+/,'_checksum: '+checksum);
@@ -243,6 +243,7 @@ const payment=()=>({checkoutVersion:2,mode:'direct',requestTripIds:[],profiles:[
    assert.equal(await page.locator('#trip-custom_why_choose_us summary').textContent(),'Why choose us');assert.match(await page.locator('#trip-custom_why_choose_us').textContent(),/Personal support throughout the journey/);assert.equal(await page.locator('#trip-custom_hidden').count(),0);
    await page.locator('#trip-custom_why_choose_us').screenshot({path:path.join(output,`custom-trip-section-${width}.png`)});
    if(width<768) {
+    await page.locator('#tripTitle').evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
     await page.locator('#mobileBookBtn a').first().click();
     await page.locator('.booking-dialog[open] .booking-pickup-link').click();
     assert.equal(await page.locator('.booking-dialog[open]').count(),0);
@@ -264,8 +265,8 @@ const payment=()=>({checkoutVersion:2,mode:'direct',requestTripIds:[],profiles:[
     assert.equal(links.length,3,'All booking information links remain available');
     assert.ok(links.every(link=>link.height>=44&&link.inside),'Booking links fit without sideways scrolling and retain touch targets');
     // The dock intentionally hides when the inline Continue button is visible.
-    // Open it from further down the page, as a traveller browsing the itinerary would.
-    await page.locator('footer').scrollIntoViewIfNeeded();
+    // The form follows the itinerary. Open the dock from the trip title.
+    await page.locator('#tripTitle').evaluate(el=>el.scrollIntoView({behavior:'instant',block:'center'}));
     await page.locator('#mobileBookBtn a').first().click();
    }
    assert.equal(await page.locator('#bookNowBtn').innerText(),'Choose a departure date');

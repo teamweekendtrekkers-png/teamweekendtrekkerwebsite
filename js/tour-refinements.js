@@ -11,53 +11,18 @@
   route.textContent=[trip.location,trip.departureCity&&'From '+trip.departureCity].filter(Boolean).join(' · ');
   route.hidden=!route.textContent;
   const facts=document.createElement('p');facts.className='trip-mobile-facts';
-  title.after(route,facts);
+  title.after(route,facts); heading.before(title);
   const select=document.getElementById('dateSelect');
-  const choices=document.getElementById('heroDepartureChoices');
-  const departureOptions=TripDateUtils.getUpcomingDateRanges(trip).slice(0,1);
-  const quickButtons=new Map();
-  if(choices && select && departureOptions.length){
-   for(const range of departureOptions){
-    const special=TripDateUtils.departurePricing(trip,range.originalLabel);
-    const button=document.createElement('button');button.type='button';
-    const dateLabel=document.createElement('strong');dateLabel.textContent=range.shortLabel;
-    const price=document.createElement('span');price.textContent=special?TripDateUtils.formatPrice(special.price):trip.price;
-    const availability=document.createElement('small');availability.textContent=TripDateUtils.departureStatus(trip,range.key).label;
-    const action=document.createElement('small');action.textContent='Select this date →';
-    action.className='hero-departure-action';
-    price.textContent+=' / person';
-    button.append(dateLabel,price,availability,action);
-    if(special){const note=document.createElement('small');note.textContent=special.note;button.append(note);}
-    button.addEventListener('click',()=>{
-     if(![...select.options].some(o=>o.value===range.originalLabel&&!o.disabled))return;
-     select.value=range.originalLabel;
-     select.dispatchEvent(new Event('change',{bubbles:true}));
-     const card=document.getElementById('bookingCard');
-     select.focus({preventScroll:true});
-     card?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-    });
-    choices.append(button);quickButtons.set(range.key,button);
-   }
-   choices.hidden=false;
-   const otherDates=heading.querySelector('.trip-dates-shortcut');
-   if(otherDates && select.options.length>2) otherDates.textContent='See other dates ↓';
-  }
+  const next=TripDateUtils.getUpcomingDateRanges(trip)[0];
   const syncFacts=()=>{
    const chosen=TripDateUtils.parseTripDateRange(select?.value||'');
-   const next=departureOptions[0];
-   for(const [key,button] of quickButtons){
-    const active=chosen?.key===key;
-    button.setAttribute('aria-pressed',String(active));
-    button.querySelector('.hero-departure-action').textContent=active?'✓ Selected':'Select this date →';
-   }
-   const date=chosen&&chosen.key!==next?.key?'Selected: '+chosen.shortLabel:quickButtons.size?'':next?'Next: '+next.shortLabel:'New dates coming soon';
-   const price=TripDateUtils.displayPrice(trip,select?.value)+' / person';
-   facts.textContent=[trip.duration,trip.difficulty,price,date].filter(Boolean).join(' · ');
+   const date=chosen?'Selected: '+chosen.shortLabel:next?'Next: '+next.shortLabel:'New dates coming soon';
+   facts.textContent=[trip.duration,trip.difficulty,date].filter(Boolean).join(' · ');
   };
   select?.addEventListener('change',syncFacts);syncFacts();
   // Keep shortcuts available through the information section, independently of
   // the manager-controlled glance cards, and stop sticking before the footer.
-  details.prepend(nav);
+  document.getElementById('tripHeroGallery').after(nav);
   const links=[...nav.querySelectorAll('a')];
   const targets=links.map(link=>document.getElementById(new URL(link.href,document.baseURI).hash.slice(1)));
   targets.forEach((target,i)=>{links[i].hidden=!target||target.hidden||!!target.closest('[hidden]');});
@@ -82,8 +47,10 @@
   function update(){
    scheduled=false;if(performance.now()<lockedUntil)return;
    const offset=parseFloat(document.body.style.getPropertyValue('--tour-anchor-offset'))||140;
-   let current=links.findIndex(link=>!link.hidden);
-   targets.forEach((target,i)=>{if(target&&!target.hidden&&target.getBoundingClientRect().top<=offset+12)current=i;});
+   let current=links.findIndex(link=>!link.hidden && link.getClientRects().length);
+   targets.forEach((target,i)=>{if(links[i].getClientRects().length && target && target.getClientRects().length && target.getBoundingClientRect().top<=offset+12 &&
+     (!targets[current] || targets[current].getBoundingClientRect().top>offset+12 ||
+     target.getBoundingClientRect().top>=targets[current].getBoundingClientRect().top))current=i;});
    activate(current);
   }
   function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(update);}}

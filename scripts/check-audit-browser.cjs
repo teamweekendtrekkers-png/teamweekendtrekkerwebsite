@@ -23,6 +23,10 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
   await page.goto(origin+'/tour.html');
   await page.waitForFunction(()=>document.querySelector('#dateSelect option[value="Dec 25-27, 2026"]')?.textContent.includes('6,499'));
   assert.match(await page.locator('#currentPrice').innerText(),/^₹6,499$/);
+  if(width < 768) {
+    await page.locator('#mobileBookBtn a').first().click();
+    assert.ok(await page.locator('.booking-dialog').isVisible());
+  }
   await page.locator('.fare-compare summary').click();
   await page.locator('.fare-compare button').filter({hasText:'Dec 25'}).click();
   assert.equal(await page.inputValue('#dateSelect'),'Dec 25-27, 2026');
@@ -34,7 +38,7 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
   await page.locator('#peopleCount').selectOption('2');
   assert.match(await page.locator('#currentPrice').innerText(),/6,499/);
   assert.match(await page.locator('.trip-essentials').innerText(),/6,499/);
-  assert.match(await page.locator('.trip-mobile-facts').innerText(),/6,499/);
+  assert.doesNotMatch(await page.locator('.trip-mobile-facts').innerText(),/₹/);
   assert.match(await page.locator('#totalAmount').innerText(),/12,998/);
   const checkout=new URL(await page.locator('#bookNowBtn').getAttribute('href'),origin);
   assert.equal(checkout.searchParams.get('date'),'Dec 25-27, 2026');

@@ -1,0 +1,79 @@
+.cinematic #tripHeroGallery {background:#f5f9f6;color:#133f36;padding-bottom:18px}
+.cinematic #tripHeroGallery>.container {display:flex;flex-direction:column;align-items:stretch;max-width:1340px;gap:10px}
+.cinematic #tripHeroGallery .trip-heading {order:3;width:100%;margin:4px 0 0;text-align:left;max-width:none}
+.cinematic .film-stage {order:2;min-width:0;width:100%}
+.cinematic .film-grid {display:flex;gap:8px;aspect-ratio:2.68;max-height:490px}
+.cinematic #tripHeroGallery .gallery-wrapper,.cinematic .film-tiles {flex:2;min-width:0;width:auto;min-height:0;height:auto;margin:0;position:relative;overflow:hidden;border-radius:16px;background:#112d28}
+.cinematic .film-tiles {flex:1;display:flex;flex-direction:column;gap:8px;background:transparent}
+.cinematic #tripHeroGallery .gallery-main,.cinematic .film-player {position:absolute;inset:0;height:100%;width:100%;border:none;aspect-ratio:auto;border-radius:inherit}
+.cinematic .film-stage.playing:not(.buffering) .gallery-main,.cinematic .film-off {display:none!important}
+.cinematic .film-tiles button {position:relative;flex:1;min-height:0;border:0;padding:0;overflow:hidden;background:#174539;border-radius:14px;cursor:pointer}
+.cinematic .film-tiles :is(img,picture) {display:block;width:100%;height:100%;object-fit:cover}
+.cinematic .film-tiles span {position:absolute;bottom:12px;right:12px;background:#102a25e6;color:white;padding:7px 12px;border-radius:20px;font-weight:600}
+.cinematic .film-options {display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.cinematic .film-options button,.cinematic .film-external {display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:24px;border:1px solid #b9d5ca;padding:6px 16px;background:white;font:inherit;font-size:14px;font-weight:600;color:#174539;cursor:pointer}
+.cinematic .film-external {margin-left:auto;border:0;background:none;text-decoration:underline}
+.cinematic .playing .film-options .show-film,.cinematic .film-stage:not(.playing) .film-options .show-photos {background:#144c41;color:white;border-color:#144c41}
+.cinematic .film-stage button:focus-visible {outline:3px solid #ffbd27;outline-offset:-4px}
+.tour-refined #tripSectionLinks {display:flex;background:#fff;box-shadow:0 3px 16px #173f3510;border-radius:12px;max-width:1340px}
+.cinematic .trip-main>.content-section:not([hidden]),.cinematic .film-reviews,.cinematic .film-related {border:1px solid #d9e8e1;border-radius:14px;background:white;overflow:hidden;margin:0 0 12px}
+.cinematic .film-reviews,.cinematic .film-related {padding:16px}
+.cinematic .film-reviews blockquote {margin:12px 0;padding:12px 16px;background:#f3f8f5;border-left:3px solid #168271;border-radius:6px;line-height:1.55}
+.cinematic .film-reviews strong {display:block;margin-top:8px}
+.cinematic .film-related a {display:flex;align-items:center;gap:12px;color:#154b40;font-weight:650;padding:10px 0;border-bottom:1px solid #e5efeb}
+.cinematic .film-related img {width:84px;height:58px;object-fit:cover;border-radius:10px}
+.cinematic #tripItinerary {padding:12px}
+.cinematic #tripItinerary .itinerary-accordion {border-left:3px solid #178373}
+.cinematic .trip-main .highlights-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:8px}
+.cinematic .trip-main .highlights-list li {background:#f3f8f5;border-radius:10px;padding:12px}
+.cinematic .film-stage {position:relative}
+.cinematic .film-options {position:absolute;top:10px;left:10px;z-index:4;margin:0;max-width:95%}
+.cinematic .film-options button,.cinematic .film-options .film-retry {background:#102a25ec;color:white;border:1px solid #ffffff66;min-height:40px;text-decoration:none}
+.cinematic .film-options .show-photos,.cinematic .film-stage.playing .film-options .show-film,.cinematic .film-external:not(.film-retry),.cinematic .film-stage.playing .film-external {display:none}
+.cinematic .film-stage.playing .film-options .show-photos {display:inline-flex}
+.cinematic .film-stage.playing .film-options {top:auto;bottom:-1px;left:auto;right:0;position:relative;justify-content:flex-end}
+.cinematic .film-stage.playing .film-options .show-photos {position:absolute;right:12px;bottom:12px}
+.cinematic .film-stage.buffering iframe {opacity:0;pointer-events:none}
+.cinematic .film-stage.buffering .film-options {top:10px;bottom:auto;position:absolute;left:10px;justify-content:flex-start}
+.cinematic .film-stage.buffering .film-options .show-photos {position:static}
+.cinematic .film-stage:not(.playing) .film-retry + button {display:none}
+.cinematic #tripHeroGallery :is(.trip-heading-departure,.trip-selected-departure) {display:none!important}
+.cinematic #tripHeroGallery .trip-heading-summary {max-width:76ch}
+.cinematic #tripSectionLinks {position:sticky;z-index:790}
+.tour-refined .mobile-booking-section>.container {padding-inline:0;width:100%}
+.cinematic #tripHighlightsOverview {display:none!important}
+.cinematic .film-stage.buffering .film-options .show-photos {display:none}
+.cinematic .film-stage.buffering .film-options .show-film {display:inline-flex}
+.cinematic .film-stage.playing:not(.buffering) .film-options {position:static}
+.cinematic .film-stage.playing:not(.buffering) .film-options .show-photos {right:auto;left:10px;bottom:54px;z-index:5}
+@media(min-width:768px){
+ .cinematic #tripHeroGallery .trip-heading-summary {max-width:95ch}
+}
+@media(max-width:767px){
+ .cinematic:has(.mobile-booking-section #bookingCard) .mobile-booking-section {display:block}
+ body.tour-refined.booking-in-view #mobileBookBtn:not(.inline-booking-visible) {display:none!important}
+ .tour-refined #mobileBookBtn:not(.inline-booking-visible) {display:flex!important;opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
+ .tour-refined #tripSectionLinks a[href$="#bookingCard"] {display:none}
+ .cinematic .film-stage.playing:not(.buffering) .film-options .show-photos {bottom:48px;right:auto}
+}
+@media(max-width:740px){
+ .cinematic .film-grid {aspect-ratio:16/10}
+ .cinematic .film-tiles {display:none}
+ .cinematic .film-options {gap:5px}
+ .cinematic .film-options button,.cinematic .film-external {padding:6px 9px;font-size:13px;font-weight:600}
+ .cinematic #tripHeroGallery>.container {gap:4px}
+ .cinematic #tripHeroGallery .trip-heading h1 {font-size:clamp(21px,5.8vw,26px)}
+ .tour-refined #tripSectionLinks {overflow:auto;top:var(--tour-nav-top,56px);margin:0 auto 8px;padding:6px 10px}
+ .cinematic #tripSectionLinks a {font-size:13px;min-height:40px}
+ .cinematic #tripItinerary {padding:8px}
+}
+.tour-refined #tripHeroGallery #tripTitle {grid-column:1/-1;order:1;margin:2px 0 8px;line-height:1.16;font-size:clamp(23px,3vw,38px);color:#153f35;text-align:left;overflow-wrap:anywhere}
+.tour-refined:not(.cinematic) #tripHeroGallery .gallery-wrapper {order:2}
+.tour-refined:not(.cinematic) #tripHeroGallery .trip-heading {order:3}
+@media(max-width:999px) {
+ .tour-refined #tripHeroGallery>.container {display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ .tour-refined #tripHeroGallery .trip-heading {margin:4px 0}
+ .tour-refined #tripHeroGallery .gallery-wrapper {width:100%}
+ .tour-refined #tripHeroGallery #tripTitle {margin:2px 0 5px}
+ .tour-refined #tripHeroGallery .trip-back-link {margin:0}
+}
