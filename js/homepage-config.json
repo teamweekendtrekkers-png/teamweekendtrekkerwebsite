@@ -407,6 +407,50 @@
       "image": true
     }
   },
+  "homeLayout": "explorer",
+  "explorer": {
+    "order": [
+      "stories",
+      "trust",
+      "trips",
+      "two",
+      "three",
+      "long",
+      "categories",
+      "special",
+      "videos",
+      "batches",
+      "reviews",
+      "steps",
+      "why",
+      "contact"
+    ],
+    "hidden": [],
+    "featured": [],
+    "titles": {
+      "stories": "",
+      "trust": "",
+      "trips": "",
+      "two": "",
+      "three": "",
+      "long": "",
+      "categories": "",
+      "special": "",
+      "videos": "",
+      "batches": "",
+      "reviews": "",
+      "steps": "",
+      "why": "",
+      "contact": ""
+    },
+    "start": "",
+    "end": "",
+    "accent": "#087F73",
+    "motion": true,
+    "quickLinks": true,
+    "bannerSeconds": 3,
+    "compact": true
+  },
   "exploreDefaultSort": "manager",
   "sections": {
     "stats": {
