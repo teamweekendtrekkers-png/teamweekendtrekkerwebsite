@@ -116,6 +116,18 @@
    if(['#087F73','#163F35','#994316','#26577C'].includes(x.accent))document.body.style.setProperty('--ex',x.accent);
    if(x.motion!==false&&cfg.presentation.animationsEnabled)document.body.classList.add('ex-motion');
    banner(cfg,x,promotions.length?promotions:active.filter(t=>t.featured||t.isFeatured).slice(0,3));
+   const menu=q('.nav-menu');
+   if(menu){
+     const li=make('li','ex-calendar-item'),open=make('button','ex-calendar','Calendar');
+     open.setAttribute('aria-haspopup','dialog');
+     open.onclick=()=>{
+       const dialog=q('#departure-calendar');
+       if(!dialog)return;
+       dialog.addEventListener('close',()=>open.focus(),{once:true});
+       q('.floating-calendar')?.click();
+     };
+     li.append(open);menu.children[1]?.after(li);
+   }
    const trust=sections.trust;
    trust.hidden=false;
    if(!cfg.sections.reviews.enabled)for(const el of trust.children)el.hidden=true;
@@ -134,11 +146,19 @@
    const hidden=new Set(Array.isArray(x.hidden)?x.hidden:[]);
    for(const [key,name,list,url] of durations){
      if(hidden.has(key)||!list.length)continue;
-     const shown=key==='long'&&!hidden.has('three')?list.filter(t=>holidayTrips.includes(t)||!durations[2][2].includes(t)):list;
+     const shown=key==='long'&&holidayTrips.length?holidayTrips:list;
      if(!shown.length)continue;
-     if(key==='long'&&sections.three&&shown.length===durations[2][2].length&&shown.every(t=>durations[2][2].includes(t)))continue;
+     if(key==='long'&&sections.three&&shown.length===durations[2][2].length&&shown.every(t=>durations[2][2].includes(t))){
+       const {section,row}=rail(title(key,name),url);
+       row.classList.add('ex-tiles');
+       for(const t of shown){
+         const a=link('',TripLinks.detailUrl(t.id));
+         a.append(poster(t),make('span','',D.displayTitle(t)));row.append(a);
+       }
+       sections.long=section;continue;
+     }
      const {section,row}=rail(title(key,name),url);
-     row.innerHTML=shown.map(t=>D.renderCard(t,today,{enhanced:true,photo:{sizes:'320px'}})).join('');
+     row.innerHTML=shown.map(t=>D.renderCard(t,today,{enhanced:true,compact:x.compact!==false,photo:{sizes:'320px'}})).join('');
      D.attachImageFallbacks(row);enhanceCards(row);
      
      sections[key]=section;

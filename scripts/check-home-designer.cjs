@@ -38,6 +38,11 @@ const live=process.env.LIVE_HOME==='1',origin='https://www.teamweekendtrekkers.c
  if(state.zones.includes('reviews')&&state.zones.includes('categories'))assert.ok(state.zones.indexOf('reviews')>state.zones.indexOf('categories'));
  assert.equal(await page.locator('.explore-destinations h2').first().innerText(),'Next adventures');
  assert.equal(await page.locator('.ex-quick a').count(),3);
+ if(width===1440){
+  await page.locator('.ex-calendar').click({timeout:4000});
+  assert.ok(await page.isVisible('#departure-calendar'));
+  await page.keyboard.press('Escape');
+ }
  if(!live){
  assert.ok(state.zones.includes('special'));
  const save=page.locator('#featured-trips-grid .ex-save').first();
