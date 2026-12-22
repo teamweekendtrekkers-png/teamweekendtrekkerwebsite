@@ -144,8 +144,8 @@ const tripsData = {
     },
     "srisailam-yaganti-belum-caves": {
         publicSlug: "srisailam-yaganti-belum-cavestrip",
-        previousSlugs: ["trip_1792519339566"],
         departureTime: "20:30",
+        previousSlugs: ["trip_1792519339566"],
         title: "Srisailam, Yaganti & Belum Caves Road Trip",
         location: "Andhra Pradesh",
         badge: "Heritage ",
@@ -798,7 +798,7 @@ const tripsData = {
         ],
         galleryImages: ["images/gallery/varkala-kochi-christmas/img_1771676978497.png", "images/gallery/varkala-kochi-christmas/img_1771676983655.png", "images/gallery/varkala-kochi-christmas/img_1771676987323.png", "images/gallery/varkala-kochi-christmas/img_1771676990840.png", "images/gallery/varkala-kochi-christmas/img_1771676994367.png", "images/gallery/varkala-kochi-christmas/img_1771676997560.png", "images/gallery/varkala-kochi-christmas/img_1771677002985.png", "images/gallery/varkala-kochi-christmas/img_1771677006734.png", "images/gallery/varkala-kochi-christmas/img_1771677010842.png", "images/gallery/varkala-kochi-christmas/img_1771677014893.png", "images/gallery/varkala-kochi-christmas/img_1771677018324.png", "images/gallery/varkala-kochi-christmas/img_1771677021452.png", "images/gallery/varkala-kochi-christmas/img_1771677024669.png", "images/gallery/varkala-kochi-christmas/img_1791142816682.png"],
         groupSize: "12 members",
-        maxTravellers: 12,
+        maxTravellers: 1,
         isActive: true,
     },
     "wayanad-3-days": {
@@ -914,8 +914,8 @@ const tripsData = {
         difficulty: "Easy",
         bestTime: "Oct - Jan",
         duration: "2D/1N",
-        availableDates: ["Dec 24-26, 2026", "Dec 25-27, 2026", "Jan 1-3, 2027"],
-        departurePricing: {"2026-12-24/2026-12-26":{"price":6499,"note":"Chrimstmas special Weekend"},"2026-12-25/2026-12-27":{"price":6499,"note":"Chrimstmas special Weekend"},"2027-01-01/2027-01-03":{"price":6499,"note":"New year special"}},
+        availableDates: ["Dec 25-27, 2026", "Jan 1-3, 2027", "Jan 8-10, 2027"],
+        departurePricing: {"2026-12-25/2026-12-27":{"price":6499,"note":"Chrimstmas special Weekend"},"2027-01-01/2027-01-03":{"price":6499,"note":"New year special"}},
         about: "Journey to the sacred island of Rameswaram, where Lord Rama built the legendary bridge to Lanka! Visit the magnificent Ramanathaswamy Temple with its stunning corridor of 1,212 ornate pillars (world's longest!), explore the haunting beauty of Dhanushkodi ghost town, and witness the UNESCO gem Brihadeeswara Temple in Thanjavur.\n\nThis spiritual circuit covers the most sacred sites associated with the Ramayana and the royal Chola heritage.",
         highlights: ["Ramanathaswamy Temple - 12 Jyotirlingas", "Dhanushkodi Ghost Town & Beach", "Pamban Bridge - Iconic sea bridge", "Ram Setu Viewpoint", "Dhanushkodi Lighthouse", "Brihadeeswara Temple (UNESCO)", "Thanjavur Maratha Palace", "Kothanda Ramar Temple"],
         itinerary: [
@@ -940,8 +940,8 @@ const tripsData = {
     },
     "badami-rock-climbing": {
         publicSlug: "badamitrip",
-        previousSlugs: ["trip_1793817467369"],
         departureTime: "22:00",
+        previousSlugs: ["trip_1793817467369"],
         title: "Badami – Rock Climbing & Heritage Adventure",
         location: "Badami, Karnataka",
         badge: "Trek",
@@ -956,7 +956,7 @@ const tripsData = {
         difficulty: "Easy-Moderate",
         bestTime: "",
         duration: "2D/1N",
-        availableDates: ["Nov 13-15, 2026", "Nov 20-22, 2026", "Nov 27-29, 2026", "Dec 4-6, 2026", "Jan 1-3, 2027", "Dec 11-13, 2026", "Dec 25-27, 2026"],
+        availableDates: ["Jan 1-3, 2027"],
         about: "Forget the usual weekend getaway. This time, let's climb something extraordinary!\n\nDiscover Badami, where towering sandstone cliffs become your adventure playground and centuries-old temples tell stories of Karnataka's glorious past.\n\nExperience the thrill of rock climbing and rappelling, explore magnificent cave temples, enjoy a peaceful sunset at Agastya Lake, and discover the architectural wonders of Aihole and Pattadakal.\n\nA perfect mix of adventure, heritage, scenic landscapes and new friendships — all in one unforgettable weekend!",
         highlights: ["\uD83E\uDDD7 Experience the thrill of rock climbing on Badami's sandstone cliffs.", "\uD83E\uDEA2 Challenge yourself with guided rappelling activities.", "\uD83C\uDFDB️ Explore the magnificent Badami Cave Temples.", "\uD83D\uDED5 Visit the historic Bhutanatha Temple beside Agastya Lake.", "\uD83C\uDF05 Enjoy beautiful sunset views at Agastya Lake.", "\uD83C\uDFF0 Discover Pattadakal, a UNESCO World Heritage Site.", "\uD83C\uDFFA Explore the ancient Chalukyan temples of Aihole.", "\uD83D\uDE4F Visit Mahakuta and Banashankari Temples.", "\uD83D\uDE90 Enjoy a fun-filled road trip with fellow travellers."],
         itinerary: [
