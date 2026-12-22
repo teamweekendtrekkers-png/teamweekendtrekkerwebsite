@@ -77,6 +77,8 @@
     function normalize(raw) {
         if (!raw || raw.version !== 1) return clone(defaults);
         const result = clone(defaults);
+        if(raw.homeLayout==='explorer')result.homeLayout='explorer';
+        if(raw.explorer && typeof raw.explorer==='object')result.explorer=raw.explorer;
         if (raw.exploreDefaultSort === 'manager') result.exploreDefaultSort = 'manager';
         for (const key of Object.keys(result.tripDisplayOrder)) {
             const list = raw.tripDisplayOrder?.[key];

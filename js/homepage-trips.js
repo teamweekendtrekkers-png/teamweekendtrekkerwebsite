@@ -166,6 +166,7 @@
                 if (mobile) mobile.addEventListener('change', event => { panel.open = !event.matches; });
             }
             update({ query: '', experience: 'all', departure: '' });
+            window.HomeDesigner?.mount(config,getAllTrips());
             let departureSnapshot=JSON.stringify(getAllTrips().map(t=>TripDateUtils.getUpcomingDateRanges(t,new Date()).map(r=>r.key)));
             setInterval(()=>{const next=JSON.stringify(getAllTrips().map(t=>TripDateUtils.getUpcomingDateRanges(t,new Date()).map(r=>r.key)));if(next!==departureSnapshot){departureSnapshot=next;renderExploreTrips(new Date());renderUpcomingBatches(new Date(),config,{query:'',experience:'all',departure:''});}},30000);
         } else {

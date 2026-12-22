@@ -79,6 +79,7 @@ jobs:
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261217090000_journey_link_recovery.sql
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261218080000_business_report.sql
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261222110000_gallery_journey.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261223110000_homepage_journey.sql
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/journey-db.test.sql
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/journey-report-volume.test.sql
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261126120000_pickup_manifest.sql
@@ -148,6 +149,7 @@ jobs:
           node scripts/check-site-motion-browser.cjs
           node scripts/check-audit-browser.cjs
           node scripts/check-gallery-layout-browser.cjs
+          node scripts/check-home-designer.cjs
           node scripts/check-destination-slider-browser.cjs
         ) &
         layout=$!

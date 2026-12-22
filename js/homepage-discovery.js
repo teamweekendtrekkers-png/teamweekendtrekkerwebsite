@@ -20,6 +20,7 @@
   const doc=win.document,hero=doc.querySelector('.hero'),copy=hero?.querySelector('.hero-content');
   if(!hero||!copy||typeof tripsData!=='object'||!win.TripDiscovery)return;
   const config=await win.HomepageSettings.load(win.fetch.bind(win));
+  if((new URLSearchParams(win.location?.search).get('homePreview')||config.homeLayout)==='explorer')return;
   const all=Object.entries(tripsData).map(([id,trip])=>({...trip,id}));
   const make=(tag,cls,text)=>{const node=doc.createElement(tag);node.className=cls||'';if(text!==undefined)node.textContent=text;return node;};
   const finder=make('div','weekend-finder'),heading=make('h2','','Find your kind of weekend');finder.append(heading);

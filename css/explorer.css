@@ -1,0 +1,67 @@
+body.homepage.explorer .navbar{position:sticky!important;top:0!important;z-index:1000}
+body.homepage.explorer .hero{margin-top:0!important}
+.explorer #story-highlights a{flex:0 0 84px}
+.explorer #story-highlights a span{max-width:84px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.explorer .trip-card .trip-card-types .trip-badge:not(:first-child){display:none!important}
+.explorer .ex-row .trip-card{display:flex;flex-direction:column;min-width:0}
+.explorer .ex-row .trip-image{width:100%;overflow:hidden}
+.explorer .ex-row .trip-image img{width:100%}
+body.homepage.explorer{--forest:#163f35;background:#fafaf7;color:var(--forest)}
+.explorer .ex-hide,.explorer .hero :is(.hero-buttons,.weekend-finder,.hero-overlay,.hero-desc,.hero-photo-layer,.traveller-collage),.explorer .stats,.explorer .ex-pause[hidden]{display:none!important}
+body.homepage.explorer .hero.homepage-discovery-ready{display:grid!important;place-items:center;position:relative;isolation:isolate;overflow:visible!important;min-height:0!important;height:auto!important;background:#163f35!important;padding:clamp(38px,6vw,96px) 16px!important;z-index:4}
+.explorer .hero .ex-bg,.explorer .hero:after{display:block!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+.explorer .hero:after{content:"";background:linear-gradient(100deg,#041e1bd6,#031c1999 55%,#031c1945);z-index:-1}
+.explorer .hero .homepage-hero-layout{display:block!important;width:min(100%,1380px);padding:0!important}
+.explorer .hero .hero-content{display:block!important;text-align:left!important;max-width:740px;margin:0!important;padding:0!important}
+body.homepage.explorer .hero h1{color:white!important;font-size:clamp(28px,4vw,58px)!important;letter-spacing:-.035em;line-height:1.06!important;text-wrap:balance;margin:0!important}
+body.homepage.explorer .hero .hero-tagline{color:white!important;font-size:clamp(14px,1.2vw,19px)!important;margin:10px 0 18px!important}
+.explorer .hero .hero-search{width:100%!important;max-width:590px!important;margin:0!important;background:white;border-radius:16px!important}
+.explorer .ex-quick,.explorer #hero-trust,.explorer .ex-head{display:flex;align-items:center;gap:12px}
+.explorer .ex-quick{margin-top:14px;flex-wrap:wrap;gap:6px}
+.explorer .ex-quick a,.explorer .ex-pause{background:#0f302ace;border:1px solid #ffffff85;border-radius:24px;padding:9px 14px;color:white;font-size:14px;text-decoration:none;font-weight:600}
+.explorer .ex-pause{position:absolute;right:14px;bottom:14px;width:42px;height:42px;cursor:pointer}
+.explorer .ex-quick a:hover,.explorer .ex-pause:hover{background:var(--ex,#087f73)}
+.explorer #story-highlights:not([hidden]){display:flex;overflow-x:auto;gap:14px;max-width:1380px;margin:12px auto;padding:0 16px}
+body.explorer #story-highlights :is(span,a){color:var(--forest)!important;text-shadow:none}
+.explorer #hero-trust{justify-content:center;background:#e3f1e9;padding:10px 16px;flex-wrap:wrap;font-size:14px;color:var(--forest);margin:0}
+.explorer #hero-trust a{color:inherit}
+body.homepage.explorer :is(.explore-destinations,.ex-section,.testimonials,.upcoming-batches,.homepage-info-section){padding:22px 0!important;margin:0!important}
+.explorer .ex-section .container{width:min(96%,1420px);margin:auto}
+.explorer .ex-head{margin-bottom:14px}
+.explorer .ex-head h2{margin:0 auto 0 0;font-size:clamp(20px,2vw,30px);line-height:1.2;letter-spacing:-.02em}
+.explorer .ex-head a{color:var(--ex,#087f73);font-weight:700;white-space:nowrap}
+.explorer .ex-arrow{font:24px/1 sans-serif;width:40px;height:40px;border:1px solid #b6d0c6;background:white;color:var(--forest);border-radius:50%;cursor:pointer}
+.explorer .ex-row,.explorer .testimonials .testimonials-grid{display:flex!important;align-items:stretch;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px 0 10px}
+.explorer .ex-row>.trip-card,.explorer .testimonials-grid>.testimonial-card{flex:0 0 clamp(280px,calc(25% - 12px),375px);scroll-snap-align:start}
+.explorer .trip-card,.explorer .testimonial-card{border:1px solid #dce8df!important;border-radius:18px!important;background:white;box-shadow:0 3px 10px #163f3507!important;overflow:hidden}
+.explorer .trip-card .trip-image{position:relative;aspect-ratio:1.6;height:auto!important}
+.explorer .trip-card .trip-image img{height:100%;object-fit:cover}
+.explorer .ex-duration,.explorer .ex-save{position:absolute;z-index:3;bottom:10px;right:10px;font-size:13px;font-weight:700;color:white;background:#12352ef2;padding:5px 10px;border-radius:10px}
+.explorer .ex-save{top:9px;bottom:auto;background:white;color:#163f35;cursor:pointer;border:none;min-height:40px}
+.explorer .ex-save:before{content:'♡ ';font-size:18px}
+.explorer .ex-save[aria-pressed=true]:before{content:'♥ ';color:#b83342}
+.explorer .trip-card .trip-meta span:first-child,.explorer.ex-compact .trip-card :is(.trip-card-summary,.trip-departure-city,.trip-meta){display:none!important}
+.explorer .trip-card .trip-content{display:flex;flex-direction:column;flex:1;padding:14px!important}
+.explorer .trip-card .trip-footer{margin-top:auto}
+.explorer .trip-card .btn-primary,.explorer .ex-row .btn{background:var(--ex,#087f73);color:white}
+.explorer .ex-tiles a{flex:0 0 clamp(174px,21vw,300px);position:relative;aspect-ratio:1.3;display:flex;align-items:end;overflow:hidden;border-radius:18px;scroll-snap-align:start}
+.explorer .ex-tiles img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.explorer .ex-tiles span{position:relative;width:100%;color:white;font-weight:700;padding:46px 14px 14px;background:linear-gradient(transparent,#06241ff7)}
+.explorer .footer{padding-block:26px 12px}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+.ex-motion :is(.ex-tiles a,.trip-image) img{transition:transform .3s}
+.ex-motion :is(.ex-tiles a,.trip-image):hover img{transform:scale(1.04)}
+}
+@media(max-width:760px){
+body.homepage.explorer .hero.homepage-discovery-ready{padding:24px 14px 16px!important}
+.explorer .ex-quick{padding-right:36px}
+.explorer .ex-quick a{padding:9px 8px;font-size:12px}
+.explorer .ex-pause{right:6px;bottom:16px;padding:5px;width:36px;height:36px}
+.explorer .ex-head{gap:6px}
+.explorer .ex-head a{font-size:13px}
+.explorer .ex-arrow{display:none}
+.explorer #hero-trust{font-size:12px;gap:4px 12px}
+.explorer .ex-section .container{width:100%;padding:0 12px}
+.explorer .ex-row>.trip-card,.explorer .testimonials-grid>.testimonial-card{flex-basis:min(83vw,340px)}
+body.homepage.explorer :is(.explore-destinations,.ex-section,.testimonials,.upcoming-batches,.homepage-info-section){padding:14px 0!important}
+}

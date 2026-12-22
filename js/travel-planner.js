@@ -109,6 +109,7 @@
    drawComparison();
   }
   if(controls)drawShelf();
+  doc.addEventListener('homepage-cards-ready',syncButtons);
   function syncButtons(){
    for(const el of doc.querySelectorAll('.trip-card [data-save-trip]')){
     const active=saved.includes(el.dataset.saveTrip);
@@ -292,7 +293,8 @@
   if(win.TripDiscovery&&doc.body.classList.contains('homepage')){
    const featured=doc.getElementById('featured-trips-grid')?.closest('section'),reviews=doc.querySelector('.testimonials');
    const config=await win.HomepageSettings.load(win.fetch.bind(win));
-   if(config.discovery.enabled&&featured){
+   const explorer=(new URLSearchParams(win.location?.search).get('homePreview')||config.homeLayout)==='explorer';
+   if(!explorer&&config.discovery.enabled&&featured){
     const section=make('section','planner-section trip-collections'),container=make('div','container');section.append(container);container.append(make('h2','','Find your next escape'));
     const rail=make('div','collection-grid');for(const item of collections(all,win.TripDiscovery)){
      const link=make('a','collection-card');const params=new URLSearchParams();if(item.when)params.set('when',item.when);if(item.experience)params.set('experience',item.experience);if(item.long)params.set('collection','long');link.href='trips.html?'+params;
@@ -300,7 +302,7 @@
     }container.append(rail);if(rail.childElementCount)featured.before(section);
    }
    const photoTrips=all.filter(trip=>trip.isActive!==false&&Array.isArray(trip.galleryImages)&&trip.galleryImages.some(path=>win.TripDiscovery.safeImage(path)));
-   if(reviews&&photoTrips.length){
+   if(!explorer&&reviews&&photoTrips.length){
     const section=make('section','planner-section travel-moments'),container=make('div','container');section.append(container);container.append(make('h2','','Moments from our trips'),make('p','planner-muted','Explore photos from the trip galleries. Swipe to browse.'));
     const rail=make('div','moments-rail');rail.tabIndex=0;rail.setAttribute('aria-label','Trip photos; scroll to browse');
     for(const trip of photoTrips.slice(0,6)){
@@ -310,11 +312,11 @@
     }
     container.append(rail);reviews.before(section);
    }
-   if(featured){const help=make('section','planner-section planner-help'),container=make('div','container');help.append(container);container.append(make('h2','','A trip that fits your plans'),make('p','planner-muted','Need help choosing, or planning for friends, family or your team?'),enquiryButton('Help me choose'),enquiryButton('Plan private group trip','','group'));featured.after(help);}
+   if(!explorer&&featured){const help=make('section','planner-section planner-help'),container=make('div','container');help.append(container);container.append(make('h2','','A trip that fits your plans'),make('p','planner-muted','Need help choosing, or planning for friends, family or your team?'),enquiryButton('Help me choose'),enquiryButton('Plan private group trip','','group'));featured.after(help);}
    // Keep bookable trips and their reviews together before secondary browsing.
    if(featured){
     const collections=doc.querySelector('.trip-collections'),moments=doc.querySelector('.travel-moments'),help=doc.querySelector('.planner-help');
-    if(reviews)featured.after(reviews);
+    if(!explorer&&reviews)featured.after(reviews);
     if(collections)(reviews||featured).after(collections);
     if(moments)(collections||reviews||featured).after(moments);
     if(help)(moments||collections||reviews||featured).after(help);
