@@ -47,14 +47,14 @@
     <link rel="stylesheet" href="css/brand-colors.css?v=5">
     <link rel="stylesheet" href="css/site-motion.css?v=2026122012">
 <link rel="stylesheet" href="css/trip-gallery-slideshow.css?v=2">
-<script src="js/trip-travellers.js?v=1"></script>
+<script src="js/trip-travellers.js?v=104"></script>
 <script src="/js/website-pages.js?v=20261116"></script>
 <link rel="stylesheet" href="css/travel-planner.css?v=2026122103">
 <link rel="stylesheet" href="css/layout-refinement.css?v=2026111802">
 <link rel="stylesheet" href="css/site-colour-layout.css?v=2026112103">
 <link rel="stylesheet" href="css/booking-responsive.css?v=2026122102">
 <link rel="stylesheet" href="css/booking-flow.css?v=1">
-    <link rel="stylesheet" href="css/cinematic.css?v=1">
+    <link rel="stylesheet" href="css/cinematic.css?v=104">
 </head>
 <body data-site-page="trip-detail">
     <nav class="navbar">
@@ -502,8 +502,8 @@
     <script src="js/image-manifest.js"></script>
     <script src="js/responsive-images.js?v=2026121805"></script>
     <script src="js/site-presentation.js?v=20261116"></script>
-    <script src="js/trip-gallery-slideshow.js?v=2026122020"></script>
-    <script src="js/mobile-experience.js?v=2026121103"></script>
+    <script src="js/trip-gallery-slideshow.js?v=20261224104"></script>
+    <script src="js/mobile-experience.js?v=20261224104"></script>
     <script src="js/main.js?v=4"></script>
     <script src="js/footer-settings.js?v=2"></script>
     <script src="js/inline-format.js?v=1"></script>
@@ -935,11 +935,14 @@
             note.id = 'departurePriceNote';
             note.setAttribute('role', 'status');
             dateSelect.after(note);
-            TripTravellers.populate(document.getElementById("peopleCount"), trip);
+            const seatLimit = () => TripTravellers.populate(document.getElementById("peopleCount"), trip, dateSelect.value);
+            seatLimit();
+            dateSelect.addEventListener('change',seatLimit);
             // Update total when people count changes
             document.getElementById('peopleCount').addEventListener('change', updateTotal);
             document.getElementById('dateSelect').addEventListener('change', updateTotal);
             TripDecision.apply(trip, document, window);
+            seatLimit();
             updateTotal();
             MobileExperience.trip(trip);
         }
@@ -1109,19 +1112,19 @@
             }, { passive: true });
         })();
     </script>
-    <script src="js/trip-date-utils.js?v=2026121908"></script>
+    <script src="js/trip-date-utils.js?v=20261224104"></script>
     <script src="js/trip-decision.js?v=6"></script>
     <script src="js/security.js"></script>
 <script src="js/trip-customer.js?v=2026122312"></script><script src="js/trip-content-defaults.js?v=3"></script><script src="js/trip-content.js?v=2026111705"></script><script src="js/packing-checklist.js?v=2026111902"></script>
     <script src="js/trip-brochure.js?v=2026121908"></script>
 <script src="js/tour-refinements.js?v=2026122312"></script>
 <script src="js/site-motion.js?v=2026122012"></script>
-<script defer src="/js/journey-analytics.js?v=2026121912"></script>
+<script defer src="/js/journey-analytics.js?v=20261224104"></script>
 <script src="js/trip-links.js"></script>
 <script src="js/homepage-sections.js"></script>
 <script src="js/homepage-settings.js?v=2026122312"></script>
 <script src="js/departure-colors.js?v=1"></script>
 <script src="js/travel-planner.js?v=2026121908"></script>
-<script src="js/cinematic.js?v=1"></script>
+<script src="js/cinematic.js?v=104"></script>
 </body>
 </html>

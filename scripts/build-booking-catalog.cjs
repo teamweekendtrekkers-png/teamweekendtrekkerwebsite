@@ -26,7 +26,8 @@ function buildCatalog(root) {
       departures: (trip.availableDates || []).filter(label => ![...(trip.closedDepartures || []),...(trip.soldOutDepartures || [])].includes(dates.parseTripDateRange(label)?.key)).map(label => {
         const range = dates.parseTripDateRange(label);
         if (!range) throw new Error('Invalid departure for ' + id + ': ' + label);
-        return {label, ...dates.departurePricing(trip, label), date: range.startKey, dateKey: range.key, cutoff: dates.bookingCutoff(trip, range).toISOString()};
+        const left = dates.seatsLeft(trip,range.key);
+        return {label, ...(left===undefined?{}:{seatsLeft:left}), ...dates.departurePricing(trip, label), date: range.startKey, dateKey: range.key, cutoff: dates.bookingCutoff(trip, range).toISOString()};
       })};
   }
   const commerce = JSON.parse(fs.readFileSync(path.join(root, 'js/commerce-config.json'), 'utf8'));

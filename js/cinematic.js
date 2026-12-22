@@ -14,106 +14,144 @@
     button.addEventListener('click',fn);
     return button;
   }
-  function gallery(trip) {
-    const wrap = find('#tripHeroGallery .gallery-wrapper');
-    const photos = window.allGalleryImages || [];
-    const main = wrap.querySelector('.gallery-main');
-    const stage = make('div','film-stage');
-    const video = find('#tripVideo');
-    const link = video?.querySelector('a');
-    const id = video && !video.hidden && link?.hostname === 'www.youtube.com'
-      ? new URL(link.href).searchParams.get('v') : '';
-    wrap.before(stage);
-    const grid = make('div','film-grid');
-    stage.append(grid);
-    grid.append(wrap);
-    const controls = make('div','film-options');
-    stage.append(controls);
-    let player, handshake, timeout;
-    function stopWaiting() {
-      clearInterval(handshake);
-      clearTimeout(timeout);
-    }
-    window.addEventListener('message', event => {
-      if (!player || event.source !== player.contentWindow || event.origin !== 'https://www.youtube-nocookie.com') return;
-      let data;
-      try { data = JSON.parse(event.data); } catch { return; }
-      if (data?.event === 'onError') {
-        showPhotos();
-        link.classList.add('film-retry');
-        return;
-      }
-      if (data?.event === 'onReady' || data?.info?.playerState === 1) {
-        stopWaiting();
-        stage.classList.remove('buffering');
-        main.hidden = true;
-      }
-    });
-    const showPhotos = () => {
-      stopWaiting();
-      stage.classList.remove('buffering');
-      player?.remove();
-      player = null;
-      main.hidden = false;
-      main._slideshow?.reset();
-      stage.classList.remove('playing');
-    };
-    const showVideo = muted => {
-      if (player && muted) return;
-      showPhotos();
-      player = make('iframe','film-player');
-      player.title = 'Trip film on YouTube';
-      player.allowFullscreen = true;
-      player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      player.referrerPolicy = 'strict-origin-when-cross-origin';
-      player.src = 'https://www.youtube-nocookie.com/embed/' + id +
-        '?autoplay=1&playsinline=1&rel=0&mute=' + (muted ? '1&loop=1&playlist=' + id : '0');
-      player.src += '&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
-      stage.classList.add('playing','buffering');
-      wrap.append(player);
-      handshake = setInterval(() => player?.contentWindow?.postMessage(JSON.stringify({
-        event:'listening',id:1,channel:'widget'
-      }), 'https://www.youtube-nocookie.com'),350);
-      timeout = setTimeout(() => {
-        showPhotos();
-        link.classList.add('film-retry');
-      },8000);
-    };
-    if (id && /^[\w-]{11}$/.test(id)) {
-      video.hidden = true;
-      controls.append(action('▶ Watch trip film', () => showVideo(false)));
-      if (trip.galleryPlayback === 'muted' && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-          !navigator.connection?.saveData && !location.hash) showVideo(true);
-    }
-    if (video && link?.hasAttribute('href') && (id || !video.hidden)) {
-      link.className = 'film-external';
-      controls.append(link);
-      video.hidden = true;
-    }
-    const all = action('Photos · ' + photos.length, () => {
-      if (player) showPhotos();
-      else openLightbox(0);
-    });
-    all.classList.add('show-photos');
-    controls.querySelector('button')?.classList.add('show-film');
-    controls.prepend(all);
-    if (!id) all.remove();
-    if (link && !id && link.hasAttribute('href')) link.classList.add('film-retry');
-    if (photos.length > 1) {
-      const aside = make('div','film-tiles');
-      for (let i=1;i<Math.min(3,photos.length);i++) {
-        const tile = action('', () => {showPhotos();openLightbox(i);});
-        const img = make('img','');
-        img.alt = 'View photo ' + (i+1);
-        ResponsiveImages.set(img, photos[i], {sizes:'(max-width: 740px) 1px, 32vw', avif:true});
+  function youtube(value) {
+    try {
+      const url=new URL(value);
+      if(url.protocol!=='https:' || url.port || url.username || url.password)return '';
+      const parts=url.pathname.split('/').filter(Boolean);
+      const id=url.hostname==='youtu.be'?parts[0]:
+        ['youtube.com','www.youtube.com','m.youtube.com'].includes(url.hostname)?
+          (url.pathname==='/watch'?url.searchParams.get('v'):['shorts','embed'].includes(parts[0])?parts[1]:''):'';
+      return /^[\w-]{11}$/.test(id||'')?id:'';
+    } catch {return '';}
+  }
+
+  function gallery(trip,cinema) {
+    const wrap=find('#tripHeroGallery .gallery-wrapper'),main=find('.gallery-main');
+    const photos=window.allGalleryImages||[];
+    const videos=[...new Set([trip.videoUrl,...String(trip.moreVideos||'').split(' ')].map(youtube).filter(Boolean))];
+    const video=find('#tripVideo');
+    if(!videos.length&&!cinema)return;
+    if(video && youtube(trip.videoUrl))video.hidden=true;
+    const stage=make('div','film-stage'),grid=make('div','film-grid');
+    wrap.before(stage);stage.append(grid);grid.append(wrap);
+    if(cinema&&photos.length>1){
+      const aside=make('div','film-tiles');
+      for(let i=1;i<Math.min(3,photos.length);i++){
+        const tile=action('',()=>{go(items.findIndex(item=>item.photo===i));openLightbox(i);});
+        const img=make('img','');img.alt='View photo '+(i+1);
+        ResponsiveImages.set(img,photos[i],{sizes:'(max-width:740px) 1px,32vw',avif:true});
         tile.append(img);
-        if(i === Math.min(2,photos.length-1)) tile.append(make('span','','View all '+photos.length+' photos'));
+        if(i===Math.min(2,photos.length-1))tile.append(make('span','','View all photos'));
         aside.append(tile);
       }
       grid.append(aside);
     }
+    if(!videos.length)return;
+    const items=photos.map((path,photo)=>({path,photo}));
+    const positions=String(trip.videoPositions||'').split(',').map(Number);
+    const posters=String(trip.videoPosters||'').split(',');
+    videos.forEach((id,i)=>{
+      const pos=Number.isInteger(positions[i])&&positions[i]>=0?positions[i]:i;
+      const path=photos.find(p=>p===posters[i]);
+      items.splice(Math.min(pos,items.length),0,{id,path});
+    });
+    const rail=make('div','media-strip'),bar=make('div','media-nav');
+    const previous=action('‹',()=>step(-1)),next=action('›',()=>step(1));
+    previous.setAttribute('aria-label','Previous photo or video');
+    next.setAttribute('aria-label','Next photo or video');
+    const all=action('View all photos',()=>{go(items.findIndex(item=>item.photo===0));openLightbox(0);});
+    const fallback=make('a','media-fallback','Watch on YouTube ↗');
+    fallback.target='_blank';fallback.rel='noopener noreferrer';fallback.hidden=true;
+    rail.setAttribute('aria-label','Choose a photo or video');
+    bar.append(previous,rail,next);
+    const count=make('span','media-count');
+    const links=make('div','media-links');links.append(count,all,fallback);
+    stage.append(bar,links);
+    let current=0,player,watchdog,ping,playing=false;
+    const failed=new Set();
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData;
+    function clear(){clearInterval(ping);clearTimeout(watchdog);}
+    function mark(name){window.TwtJourney?.track(name,getTripFromURL());}
+    function fail(){
+      const item=items[current];
+      if(!item.id)return;
+      failed.add(item.id);
+      fallback.href='https://www.youtube.com/watch?v='+item.id;
+      go(Math.max(0,items.findIndex(x=>x.photo===0)));
+      fallback.hidden=false;
+    }
+    function go(index,automatic=false){
+      if(index<0||!items[index])return;
+      clear();player?.remove();player=null;playing=false;fallback.hidden=true;
+      current=index;
+      const item=items[index];
+      count.textContent=(index+1)+' / '+items.length+' · '+photos.length+' photos · '+videos.length+(videos.length===1?' video':' videos');
+      const thumb=rail.children[index];
+      for(const el of rail.children)el.setAttribute('aria-pressed',String(el===thumb));
+      rail.scrollLeft=thumb.offsetLeft-(rail.clientWidth-thumb.clientWidth)/2;
+      main.hidden=false;
+      stage.classList.toggle('playing',!!item.id);
+      stage.classList.toggle('buffering',!!item.id);
+      if(!item.id){
+        main._showPhoto(item.photo);
+        return;
+      }
+      player=make('iframe','film-player');
+      player.title='Trip film on YouTube';player.allowFullscreen=true;
+      player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+      player.referrerPolicy='strict-origin-when-cross-origin';
+      player.src='https://www.youtube-nocookie.com/embed/'+item.id+
+        '?enablejsapi=1&autoplay=1&playsinline=1&rel=0&mute='+(automatic?'1':'0')+'&origin='+encodeURIComponent(location.origin);
+      wrap.append(player);
+      ping=setInterval(()=>player?.contentWindow?.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube-nocookie.com'),350);
+      watchdog=setTimeout(fail,9000);
+    }
+    function step(delta,auto=false){
+      for(let i=1;i<=items.length;i++){
+        const target=(current+delta*i+items.length)%items.length;
+        const id=items[target].id;
+        if(auto&&id&&(failed.has(id)||reduced||trip.galleryPlayback!=='muted'))continue;
+        go(target,auto);return;
+      }
+    }
+    window.addEventListener('message',event=>{
+      if(!player||event.source!==player.contentWindow||event.origin!=='https://www.youtube-nocookie.com')return;
+      let data;try{data=JSON.parse(event.data);}catch{return;}
+      const info=data?.info;
+      if(data?.event==='onError'||info?.errorCode>0){fail();return;}
+      if(data?.event==='onReady'||info?.playerState===1){
+        clear();stage.classList.remove('buffering');main.hidden=true;
+      }
+      if(info?.playerState===1){playing=true;mark('film_play');}
+      if(playing&&info?.playerState===2)mark('film_pause');
+      if(playing&&info?.duration>0&&info.currentTime>=0){
+        for(const n of [25,50,75])if(info.currentTime/info.duration>=n/100)mark('film_'+n);
+      }
+      if(playing&&info?.playerState===0){
+        mark('film_complete');step(1,true);
+      }
+    });
+    document.addEventListener('fullscreenchange',()=>{if(player&&document.fullscreenElement===player)mark('film_fullscreen');});
+    for(const [i,item] of items.entries()){
+      const button=action('',()=>go(i)),img=make('img','');
+      button.setAttribute('aria-label',item.id?'Play trip video '+(videos.indexOf(item.id)+1):'Show photo '+(item.photo+1));
+      img.alt='';img.loading='lazy';
+      if(item.path)ResponsiveImages.set(img,item.path,{sizes:'76px',avif:true});
+      else img.src='https://i.ytimg.com/vi/'+item.id+'/mqdefault.jpg';
+      button.append(img);
+      if(item.id)button.append(make('span','','▶ Video'));
+      rail.append(button);
+    }
+    main._mediaStep=step;
+    bar.addEventListener('keydown',e=>{
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){
+        e.preventDefault();step(e.key==='ArrowLeft'?-1:1);rail.children[current].focus({preventScroll:true});
+      }
+    });
+    const first=items.findIndex(item=>item.photo===0);
+    go(!reduced&&trip.galleryPlayback==='muted'&&!location.hash?0:first,true);
   }
-
   function arrange(trip, config) {
     const host = find('.trip-main');
     const sections = {
@@ -182,11 +220,25 @@
   }
   document.addEventListener('DOMContentLoaded', async () => {
     const trip = tripsData[getTripFromURL()];
-    if(!trip || trip.pageLayout === 'classic') return;
+    if(!trip)return;
     const settings = HomepageSettings.load(window.fetch.bind(window));
-    if((trip.pageLayout || (await settings).tripPageLayout) !== 'cinematic') return;
+    const cinema=(trip.pageLayout || (await settings).tripPageLayout) === 'cinematic';
+    document.body.dataset.layout=cinema?'cinematic':'classic';
+    gallery(trip,cinema);
+    window.TwtJourney?.track(cinema?'layout_cinematic':'layout_classic',getTripFromURL());
+    if(!cinema)return;
     document.body.classList.add('cinematic');
-    gallery(trip);
+    const about=find('[data-trip-section="about"]');
+    if(about && !location.hash)about.open=false;
+    const summary=about?.querySelector('summary');
+    if(summary)summary.append(make('span','read-toggle'));
+    const compare=find('.fare-compare');
+    if(compare&&!compare.hidden){
+      compare.open=true;
+      compare.querySelector('summary').textContent='Choose a departure';
+      const group=find('#dateSelect').closest('.form-group');
+      if(group&&!group.contains(compare))group.before(compare);
+    }
     const mobile = find('.mobile-booking-section');
     arrange(trip, await settings);
     if (mobile) find('.film-reviews').before(mobile);

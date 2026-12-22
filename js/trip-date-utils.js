@@ -221,6 +221,14 @@
         // Label start is the departure day. IST is UTC+05:30; bookings close 24 hours afterwards.
         return new Date(range.start.getTime() + (departureMinutes(trip) - 330) * 60000 + 86400000);
     }
+    function seatsLeft(trip,key) {
+        if (!trip?.seatCounts || !key) return undefined;
+        const counts=JSON.parse(trip.seatCounts);
+        if(!Object.hasOwn(counts,key))return undefined;
+        const value=counts[key];
+        if(!Number.isInteger(value)||value<0||value>9999)throw Error('Invalid seat count');
+        return value;
+    }
     function getUpcomingDateRanges(trip, referenceDate) {
         const closed=new Set([...(Array.isArray(trip?.closedDepartures)?trip.closedDepartures:[]),...(Array.isArray(trip?.soldOutDepartures)?trip.soldOutDepartures:[])]);
         if (!trip || trip.isActive === false || !Array.isArray(trip.availableDates)) {
@@ -233,7 +241,7 @@
         return trip.availableDates
             .map(parseTripDateRange)
             .filter(dateRange => {
-                if (!dateRange || closed.has(dateRange.key) || bookingCutoff(trip, dateRange).getTime() <= now || seen.has(dateRange.key)) {
+                if (!dateRange || seatsLeft(trip,dateRange.key)===0 || closed.has(dateRange.key) || bookingCutoff(trip, dateRange).getTime() <= now || seen.has(dateRange.key)) {
                     return false;
                 }
                 seen.add(dateRange.key);
@@ -244,14 +252,16 @@
 
     function unavailableDateLabel(trip, referenceDate) {
         if (trip?.isActive === false) return 'Coming soon';
-        const future = getUpcomingDateRanges({ ...trip, closedDepartures: [], soldOutDepartures: [] }, referenceDate);
-        if(future.length && future.every(range=>(trip.soldOutDepartures||[]).includes(range.key)))return 'Sold out for current dates';
+        const future = getUpcomingDateRanges({ ...trip, closedDepartures: [], soldOutDepartures: [],seatCounts:null }, referenceDate);
+        if(future.length && future.every(range=>seatsLeft(trip,range.key)===0||(trip.soldOutDepartures||[]).includes(range.key)))return 'Sold out for current dates';
         return future.length ? 'Booking closed for current dates' : 'New dates coming soon';
     }
 
     function departureStatus(trip,key){
-        if((trip.soldOutDepartures||[]).includes(key))return {key:'sold-out',label:'Sold out'};
+        const left=seatsLeft(trip,key);
+        if(left===0||(trip.soldOutDepartures||[]).includes(key))return {key:'sold-out',label:'Sold out'};
         if((trip.closedDepartures||[]).includes(key))return {key:'closed',label:'Bookings closed'};
+        if(left!==undefined)return {key:'available',label:((trip.confirmedDepartures||[]).includes(key)?'Confirmed · ':'')+left+(left===1?' seat left':' seats left')};
         if((trip.confirmedDepartures||[]).includes(key))return {key:'confirmed',label:'Confirmed departure'};
         return {key:'available',label:'Accepting bookings'};
     }
@@ -309,7 +319,7 @@
             <${tag} class="trip-date-tag"${href ? ` href="${escapeHTML(href)}"` : ''} title="${escapeHTML(date.fullLabel)}">
                 <time datetime="${date.startKey}">${escapeHTML(date.shortLabel)}</time>
                 ${departurePricing(trip, date.originalLabel) ? `<span class="departure-date-price">${escapeHTML(formatPrice(departurePricing(trip, date.originalLabel).price))} / person</span>` : trip.price ? `<span class="departure-date-price">${escapeHTML(String(trip.price))} / person</span>` : ''}
-                ${hideAvailableStatus && status.key === 'available' ? '' : `<span class="departure-status" data-status="${status.key}">${status.label}</span>`}
+                ${hideAvailableStatus && status.key === 'available' && seatsLeft(trip,date.key)===undefined ? '' : `<span class="departure-status" data-status="${status.key}">${status.label}</span>`}
             </${tag}>`;
         }).join('');
         const remaining = showRemaining && tags.remaining > 0
@@ -387,7 +397,7 @@
         displayPrice, departurePricing,
         pickupPoints,
         formatPrice,
-        departureStatus,
+        departureStatus, seatsLeft,
         dateWindow,
         unavailableDateLabel,
         departureMinutes,

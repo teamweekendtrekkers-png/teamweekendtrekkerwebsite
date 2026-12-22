@@ -26,7 +26,7 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
 
 
   const cinematic=mode!=='classic';
-  if(cinematic)await page.waitForSelector('.film-stage');
+  await page.waitForSelector('.film-stage');
   const state=await page.evaluate(()=>{
     const rect=s=>document.querySelector(s).getBoundingClientRect();
     return {
@@ -41,11 +41,13 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
   if(width<1000)assert.ok(state.bookingBelow);
   assert.equal(state.overflow,false);
   assert.equal(await page.locator('#heroDepartureChoices,.trip-dates-shortcut').count(),0);
-  if(cinematic){
+  {
     assert.match(await page.locator('.film-player').getAttribute('src'),/youtube-nocookie.*mute=1/);
+    assert.ok(await page.locator('.media-count').isVisible());
+    if(width!==320)await page.getByRole('button',{name:'Next photo or video'}).click();
     await page.locator('.film-player').waitFor({state:'detached',timeout:12000});
     assert.ok(await page.locator('#galleryMainImg').isVisible());
-    await page.getByRole('button',{name:'▶ Watch trip film'}).click();
+    await page.getByRole('button',{name:'Previous photo or video'}).click();
     assert.match(await page.locator('.film-player').getAttribute('src'),/mute=0/);
   }
   if(width<768){

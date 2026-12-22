@@ -61,6 +61,10 @@ export function bookingFromCatalog(request,catalog,now=new Date()) {
   }
   const price = departure.price ?? trip.price;
   if (!Number.isFinite(price) || price<0) throw new BookingError('service_unavailable',503);
+  const left = departure.seatsLeft;
+  if (left !== undefined && (!Number.isInteger(left) || left < 0)) throw new BookingError('service_unavailable',503);
+  if (left === 0) throw new BookingError('departure_unavailable',409);
+  if (left !== undefined && request.travellers > left) throw new BookingError('traveller_limit',409);
   const maxTravellers = trip.maxTravellers ?? 50;
   if (!Number.isInteger(maxTravellers) || maxTravellers < 1 || maxTravellers > 50) throw new BookingError('service_unavailable',503);
   if (request.travellers > maxTravellers) throw new BookingError('traveller_limit',409);

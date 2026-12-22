@@ -77,3 +77,42 @@
  .tour-refined #tripHeroGallery #tripTitle {margin:2px 0 5px}
  .tour-refined #tripHeroGallery .trip-back-link {margin:0}
 }
+/* Shared media navigation stays outside the player so its controls remain accessible. */
+.film-stage{order:2;min-width:0;width:100%}
+.film-stage .gallery-wrapper{position:relative}
+body:not(.cinematic) .film-stage.playing .gallery-wrapper{aspect-ratio:16/9;width:100%;height:auto;background:#102d28;border-radius:14px;overflow:hidden}
+.film-player{position:absolute;inset:0;width:100%;height:100%;border:0}
+.film-stage.buffering iframe{opacity:0;pointer-events:none}
+.film-stage.playing:not(.buffering) .gallery-main{display:none!important}
+.media-nav,.media-strip,.media-links{display:flex;align-items:center;gap:7px}
+.media-nav{margin:9px 0 2px;width:100%;min-width:0}
+.media-nav button,.media-links button{font:inherit;cursor:pointer;flex-shrink:0;border:0;background:transparent;color:#17473c}
+.media-nav>button{width:40px;height:46px;background:#e1efe8;border-radius:12px;font-size:30px;line-height:1}
+.media-strip{position:relative;overflow-x:auto;flex:1;scrollbar-width:thin;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.media-strip button{width:80px;height:56px;position:relative;overflow:hidden;border:2px solid transparent;padding:2px;border-radius:10px;scroll-snap-align:center}
+.media-strip button[aria-pressed=true]{border-color:#007661;background:#fff}
+.media-strip :is(img,picture){display:block;width:100%;height:100%;object-fit:cover;border-radius:6px}
+.media-strip span{position:absolute;inset:auto 3px 3px;background:#062b25ed;color:white;font-size:12px;font-weight:700;border-radius:5px;padding:1px}
+.media-links{justify-content:space-between;flex-wrap:wrap}
+.media-links :is(button,a){font-size:14px;font-weight:650;text-decoration:underline;padding:6px 0}
+.media-nav button:focus-visible{outline:3px solid #c66811;outline-offset:-3px}
+.cinematic .read-toggle{font-size:13px;color:#16695d;margin-left:auto;padding-inline:10px}
+.cinematic .read-toggle:after{content:'Read more'}
+.cinematic details[open] .read-toggle:after{content:'Show less'}
+.cinematic .glance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:8px}
+.cinematic .glance-item{padding:10px;box-shadow:none;border:1px solid #d9e8e1}
+.cinematic #tripItinerary .itinerary-accordion{border:0;padding-left:18px;position:relative}
+.cinematic #tripItinerary .itinerary-accordion:before{content:'';position:absolute;left:6px;top:22px;bottom:24px;width:2px;background:#aed6c9}
+.cinematic #tripItinerary .accordion-item{position:relative;overflow:visible;border-radius:12px;margin-bottom:8px}
+.cinematic #tripItinerary .accordion-item:before{content:'';position:absolute;left:-18px;top:20px;width:12px;height:12px;border-radius:50%;background:#158172;border:2px solid white;box-shadow:0 0 0 1px #158172}
+.cinematic #tripItinerary .accordion-item.active:before{background:#ffbf37}
+.cinematic #tripIncludes .includes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;padding:12px}
+.cinematic #tripIncludes :is(.includes-box,.excludes-box){border-radius:12px;padding:14px;background:#edf8f1;color:#185038}
+.cinematic #tripIncludes .excludes-box{background:#fff2eb;color:#8b361f}
+.cinematic #tripIncludes li{list-style:none;display:flex;gap:8px;padding:6px 0;line-height:1.45}
+.cinematic #tripIncludes li:before{content:'✓';position:static;font-weight:bold;color:#167149}
+.cinematic #tripIncludes .excludes-box li:before{content:'×';color:#ac341d}
+.cinematic .fare-compare[open]{display:grid;gap:6px;margin:10px 0;max-height:280px;overflow:auto}
+.cinematic .fare-compare button{display:block;width:100%;text-align:left;background:white;padding:12px;border:1px solid #b1cfc5;border-radius:10px;font-size:14px;line-height:1.5;color:#154b40}
+.cinematic .fare-compare button[aria-pressed=true]{background:#e1f4ec;border:2px solid #007661}
+@media(max-width:380px){.cinematic .glance-grid{grid-template-columns:1fr 1fr}.cinematic .glance-item{padding:6px;overflow-wrap:anywhere}}

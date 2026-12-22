@@ -35,7 +35,7 @@
     button.append(icon,label);
     main.append(button);
     const lightbox=doc.getElementById('galleryLightbox');
-    const blocked=()=>!config||!config.autoSlide||userPaused||hover||!inView||doc.hidden||reduced.matches||
+    const blocked=()=>main.closest?.('.film-stage.playing')||!config||!config.autoSlide||userPaused||hover||!inView||doc.hidden||reduced.matches||
       (!!doc.activeElement&&main.contains(doc.activeElement)&&doc.activeElement!==button)||
       !!lightbox?.classList.contains('active');
     const clock=timer({advance,blocked});

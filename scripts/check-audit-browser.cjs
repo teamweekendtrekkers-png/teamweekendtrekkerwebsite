@@ -27,7 +27,7 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
     await page.locator('#mobileBookBtn a').first().click();
     assert.ok(await page.locator('.booking-dialog').isVisible());
   }
-  await page.locator('.fare-compare summary').click();
+  if(!await page.locator('.fare-compare').evaluate(el=>el.open)) await page.locator('.fare-compare summary').click();
   await page.locator('.fare-compare button').filter({hasText:'Dec 25'}).click();
   assert.equal(await page.inputValue('#dateSelect'),'Dec 25-27, 2026');
   await page.getByRole('button',{name:'Add traveller',exact:true}).click();
