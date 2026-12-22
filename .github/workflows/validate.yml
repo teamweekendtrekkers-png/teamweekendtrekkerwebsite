@@ -150,6 +150,7 @@ jobs:
           node scripts/check-audit-browser.cjs
           node scripts/check-gallery-layout-browser.cjs
           node scripts/check-home-designer.cjs
+          node scripts/check-cinematic.cjs
           node scripts/check-destination-slider-browser.cjs
         ) &
         layout=$!

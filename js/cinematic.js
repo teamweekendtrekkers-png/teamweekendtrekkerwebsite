@@ -38,7 +38,7 @@
     if(cinema&&photos.length>1){
       const aside=make('div','film-tiles');
       for(let i=1;i<Math.min(3,photos.length);i++){
-        const tile=action('',()=>{go(items.findIndex(item=>item.photo===i));openLightbox(i);});
+        const tile=action('',()=>{if(videos.length)go(items.findIndex(item=>item.photo===i));openLightbox(i);});
         const img=make('img','');img.alt='View photo '+(i+1);
         ResponsiveImages.set(img,photos[i],{sizes:'(max-width:740px) 1px,32vw',avif:true});
         tile.append(img);

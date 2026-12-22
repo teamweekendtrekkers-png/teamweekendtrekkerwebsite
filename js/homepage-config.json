@@ -408,6 +408,7 @@
     }
   },
   "homeLayout": "explorer",
+  "tripPageLayout": "cinematic",
   "explorer": {
     "order": [
       "stories",
