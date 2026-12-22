@@ -4,6 +4,53 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const running = new Map();
   const motionOff = () => reduced.matches || document.documentElement.getAttribute('data-site-animations') === 'false';
+  // Animate only deliberate actions. Autoplay and content refreshes stay quiet.
+  const feedback = new Map();
+  function pulse(node) {
+   if (!node?.animate || motionOff()) return;
+   feedback.get(node)?.cancel();
+   const effect = node.animate([{opacity:.68,translate:'0 3px'}, {opacity:1,translate:'0 0'}],
+     {duration:170,easing:'ease-out'});
+   feedback.set(node,effect);
+   effect.onfinish = effect.oncancel = () => {
+    if (feedback.get(node)===effect) feedback.delete(node);
+   };
+  }
+  let notice,expiry;
+  document.addEventListener('trip-save-result',event=>{
+   if (!notice) {
+    notice=document.createElement('div');
+    notice.className='trip-save-status';
+    notice.setAttribute('role','status');
+    notice.setAttribute('aria-atomic','true');
+    document.body.append(notice);
+   }
+   const {saved,ok}=event.detail;
+   notice.textContent=!ok?'Storage unavailable. Changes apply to this visit only.':
+     saved?'✓ Trip saved on this device':'Trip removed from saved trips';
+   pulse(notice);
+   clearTimeout(expiry);
+   expiry=setTimeout(()=>{notice.textContent='';},ok?2300:4500);
+  });
+  document.addEventListener('click',event=>{
+   const el=event.target.closest('button,a');
+   if (!el || el.disabled || motionOff()) return;
+   const target = el.matches('.calendar-day,.calendar-arrow') ? '.calendar-results h4' :
+     el.closest('.media-nav') ? '.media-count' :
+     el.matches('[data-trip-duration],[data-filter]') ? '#trip-results-status' : '';
+   if(target)requestAnimationFrame(()=>pulse(document.querySelector(target)));
+  },true);
+  document.addEventListener('change',event=>{
+   if(event.target.matches('.packing-checkbox'))pulse(document.querySelector('.packing-count'));
+   if(event.target.matches('#dateSelect'))pulse(event.target);
+  });
+  const stopFeedback=()=>{for(const effect of feedback.values())effect.cancel();feedback.clear();};
+  reduced.addEventListener('change',stopFeedback);
+  new MutationObserver(()=>{if(motionOff())stopFeedback();}).observe(document.documentElement,
+    {attributes:true,attributeFilter:['data-site-animations']});
+  window.addEventListener('pagehide',()=>{
+   stopFeedback();clearTimeout(expiry);if(notice)notice.textContent='';
+  });
   function animateHeight(node, from, to, finish) {
    running.get(node)?.();
    if (motionOff() || !node.animate) { finish(); return; }

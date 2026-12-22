@@ -53,3 +53,15 @@ html[data-site-animations="false"] .trip-card:hover,html[data-site-animations="f
  @keyframes twt-confirm{from{scale:.965}to{scale:1}}
  @keyframes twt-tick{0%{scale:.85}55%{scale:1.15}100%{scale:1}}
 }
+
+/* Immediate confirmation without covering bottom navigation or shifting cards. */
+.trip-save-status{position:fixed;z-index:10020;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 32px);background:#123d33;color:white;border-radius:14px;font-size:14px;font-weight:600;line-height:1.45;pointer-events:none;box-shadow:0 4px 16px #092e2226}
+.trip-save-status:not(:empty){padding:11px 18px}
+.trip-card button[data-save-trip][aria-pressed=true]{background:#ddf5ea;color:#104b38;box-shadow:inset 0 0 0 1px #4b9178}
+:is(.ex-quick a,.ex-tiles a,.media-nav button,.calendar-day,a.trip-date-tag,.packing-item,.ex-pause,.ex-arrow):focus-visible{outline:3px solid #087f73;outline-offset:2px;box-shadow:0 0 0 2px white}
+.media-strip button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #087f73}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-site-animations=false]) :is(.ex-quick a,.ex-tiles a,.media-nav button,.calendar-day,a.trip-date-tag,.ex-pause,.ex-arrow,.rail-arrow,.mobile-shortcuts a,.save-choice):not(:disabled):active{scale:.965}
+ html:not([data-site-animations=false]) :is(.ex-quick a,.ex-tiles a,.media-nav button,.calendar-day,a.trip-date-tag,.ex-pause,.ex-arrow,.rail-arrow,.mobile-shortcuts a,.save-choice){transition:scale 120ms ease-out,box-shadow 150ms ease-out,background-color 150ms ease-out}
+}
+@media print{.trip-save-status{display:none}}

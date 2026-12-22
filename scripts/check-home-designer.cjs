@@ -58,6 +58,12 @@ const live=process.env.LIVE_HOME==='1',origin='https://www.teamweekendtrekkers.c
  await page.evaluate(()=>window.scrollTo(0,0));
  const save=page.locator('#featured-trips-grid .ex-save').first();
  await save.click({timeout:3000});assert.equal(await save.getAttribute('aria-pressed'),'true');
+ const notice=page.locator('.trip-save-status[role=status]');
+ assert.match(await notice.textContent(),/saved on this device/);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await save.click();assert.equal(await save.getAttribute('aria-pressed'),'false');
+ assert.match(await notice.textContent(),/removed/);
+ assert.equal(await notice.evaluate(el=>el.getAnimations().length),0);
  await page.selectOption('#exploreSort','manager');
  await page.waitForTimeout(100);
  assert.ok(await page.locator('#featured-trips-grid .ex-save').count());

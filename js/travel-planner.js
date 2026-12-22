@@ -129,6 +129,7 @@
    if(controls)drawShelf();
    syncButtons();
    if(!ok)el.textContent='Storage unavailable';
+   doc.dispatchEvent(new win.CustomEvent('trip-save-result',{detail:{saved:saved.includes(id),ok}}));
   },true);
   syncButtons();
   for(const container of doc.querySelectorAll('#tripsDynamicGrid, .trips-slider, .trips-grid')){
