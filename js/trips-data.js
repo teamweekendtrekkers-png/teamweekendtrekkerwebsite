@@ -75,6 +75,9 @@ const tripsData = {
         duration: "2D/1N",
         availableDates: ["Dec 24-26, 2026", "Dec 25-27, 2026", "Jan 1-3, 2027"],
         departurePricing: {"2026-12-24/2026-12-26":{"price":6499,"note":"Christmas Special Price"},"2026-12-25/2026-12-27":{"price":6499,"note":"Christmas Special Price"},"2027-01-01/2027-01-03":{"price":6499,"note":"New year Special"}},
+        closedDepartures: [],
+        confirmedDepartures: [],
+        soldOutDepartures: [],
         about: "Step into the mystical world of Theyyam, where ancient rituals, powerful drumbeats and vibrant traditions come alive! \uD83D\uDD25\n\nJourney through Kannur & Thalassery to witness sacred Theyyam performances, explore historic forts, soak in beautiful coastal sunsets and savour authentic Malabar flavours.\n\nFrom fascinating cultural experiences to unforgettable moments with fellow travellers, this is no ordinary weekend getaway!\n\n✨ One Weekend. Ancient Traditions. Unforgettable Memories!",
         highlights: ["\uD83D\uDD25 Experience the magical Theyyam performance & receive divine blessings", "\uD83D\uDE4F Visit the famous Parassinikadavu Sri Muthappan Temple(famously known for welcoming dogs and pets)", "⛴️ Enjoy a scenic backwater ferry ride", "\uD83C\uDFAD Explore the fascinating folklore behind Theyyam", "\uD83C\uDFF0 Explore historic forts, street art & local markets", "⛪ Discover charming churches & hidden beaches", "\uD83C\uDF05 Enjoy beautiful coastal sunsets", "\uD83C\uDFA8 Walk through the colourful Graffiti Street", "\uD83E\uDD1D Travel with strangers, return with friends!"],
         itinerary: [
@@ -163,6 +166,9 @@ const tripsData = {
         duration: "2D/1N",
         availableDates: ["Dec 25-27, 2026", "Jan 1-3, 2027", "Jan 8-10, 2027"],
         departurePricing: {"2026-12-25/2026-12-27":{"price":6499,"note":""},"2027-01-01/2027-01-03":{"price":6499,"note":""}},
+        closedDepartures: ["2026-12-25/2026-12-27"],
+        confirmedDepartures: [],
+        soldOutDepartures: ["2026-12-25/2026-12-27"],
         about: "One weekend. Three incredible destinations. A journey worth experiencing.\n\nEscape Bengaluru on a memorable road trip through Srisailam, Yaganti and Belum Caves, where spirituality meets nature, history and adventure.\n\nSeek blessings at the sacred Mallikarjuna Jyotirlinga, surrounded by the Nallamala Hills. Discover the ancient Yaganti Temple, famous for its remarkable rock formations and legendary growing Nandi. Venture underground to explore Belum Caves, one of India's longest natural cave systems.\n\nFrom divine temples to fascinating underground wonders, this weekend brings together unforgettable experiences, beautiful landscapes and new friendships.",
         highlights: ["\uD83D\uDED5 Mallikarjuna Jyotirlinga – Seek blessings at one of India's 12 sacred Jyotirlingas.", "\uD83C\uDF04 Srisaila Sikharam – Enjoy panoramic views of the beautiful Nallamala Hills.", "\uD83C\uDF3F Paladhara–Panchadhara – Discover peaceful surroundings steeped in spiritual significance.", "\uD83D\uDE4F Hatakeswaram Temple – Visit an ancient Shiva shrine near Srisailam.", "\uD83D\uDEA1 Patalganga – Enjoy scenic Krishna River views and an optional ropeway experience.", "\uD83D\uDED5 Yaganti Temple – Explore a historic Shiva temple surrounded by remarkable rock formations, sacred caves and the legendary growing Nandi.", "\uD83E\uDEA8 Belum Caves – Explore underground tunnels, limestone formations and naturally sculpted chambers."],
         itinerary: [
