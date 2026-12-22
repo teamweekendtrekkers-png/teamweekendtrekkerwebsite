@@ -48,9 +48,9 @@ const tripsData = {
     },
     "kannur-theyyam": {
         publicSlug: "theyyam-experience",
+        departureTime: "22:00",
         pageLayout: "cinematic",
         galleryPlayback: "muted",
-        departureTime: "22:00",
         videoUrl: "https://youtube.com/shorts/ys58qeRcGwc?si=ErdLvBk4HlVLKpLw",
         previousSlugs: ["kannur-theyyam"],
         title: " Theyyam Experience – Kannur & Thalassery \uD83D\uDD25\uD83E\uDD41",
@@ -197,6 +197,7 @@ const tripsData = {
     "new-year-cruise-party": {
         publicSlug: "new-year-cruise-party",
         departureTime: "22:00",
+        pageLayout: "cinematic",
         videoUrl: "https://youtube.com/shorts/f2nZIH521R0",
         previousSlugs: ["scuba-day-trip"],
         title: "\uD83C\uDF89 New Year 2027 – Gokarna Beach & Cruise Party | 3 Days / 2 Nights ",
