@@ -45,7 +45,8 @@ const trip=trips[id],template=fs.readFileSync(path.join(root,'trip-detail.html')
   const layout=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth,padding:parseFloat(getComputedStyle(document.body).paddingBottom),bar:document.getElementById('mobileBookBtn').getBoundingClientRect().height}));
   assert.equal(layout.overflow,false);if(width<768)assert.ok(layout.padding>=layout.bar);
   await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.goto(origin+'/index.html');
+  // The preferences disclosure belongs to Classic regardless of the published layout.
+  await page.goto(origin+'/index.html?homePreview=classic');
   const preferences=page.locator('.finder-preferences');await preferences.waitFor();
   assert.equal(await preferences.evaluate(node=>node.open),width>=768);
   if(width<768)await preferences.locator('summary').click();
