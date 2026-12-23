@@ -45,6 +45,9 @@
 
   function fillStop() {
     const stop = pickupStops.find(item => item.id === el('stopChoice').value);
+    el('removeStop').hidden = !stop;
+    el('removeStop').disabled = pickupStops.length < 2;
+    el('stopStatus').textContent = stop && pickupStops.length < 2 ? 'Add another pickup point before removing the last one.' : '';
     el('stopName').value = stop?.name || '';
     el('stopTime').value = stop?.pickup_time || '';
     el('landmark').value = stop?.landmark || '';
@@ -92,7 +95,7 @@
       showCaptainAccess(slug, savedAccess);
     }
     pickupStops = stops;
-    el('stopChoice').replaceChildren(new Option('Add a stop', ''), ...stops.map(stop => new Option(stop.name, stop.id)));
+    el('stopChoice').replaceChildren(new Option('Add a stop', ''), ...stops.map(stop => new Option(stop.name + ' · ' + stop.pickup_time, stop.id)));
     fillStop();
     if (!rows.length) return tell('Nobody has checked in for this departure yet.');
     const totals = {man: 0, woman: 0, 'non-binary': 0, unspecified: 0};
@@ -330,6 +333,30 @@
     });
   });
   el('stopChoice').addEventListener('change', fillStop);
+  el('removeStop').addEventListener('click', () => run(async () => {
+    const stop = pickupStops.find(item => item.id === el('stopChoice').value);
+    const slug = el('departure').value;
+    if (!slug || !stop || pickupStops.length < 2) return;
+    if (!window.confirm('Remove ' + stop.name + ' · ' + stop.pickup_time + '\n' +
+      stop.landmark + '\nfrom ' + el('departure').selectedOptions[0].text + ' only?')) return;
+    const status = el('stopStatus');
+    status.textContent = 'Removing pickup point…';
+    try {
+      const result = await pickupApi.request(base + 'rpc/remove_pickup_stop', {
+        p_departure: slug, p_stop: stop.id, p_name: stop.name, p_time: stop.pickup_time
+      });
+      if (slug !== el('departure').value) return;
+      if (result === 'removed') {
+        await refresh();
+        if (slug === el('departure').value) status.textContent = stop.name + ' · ' + stop.pickup_time + ' removed.';
+      } else {
+        status.textContent = result === 'assigned' ? 'Move check-ins to another stop first.' :
+          result === 'last' ? 'Keep at least one pickup point.' : 'Pickup details changed. Refresh the list and try again.';
+      }
+    } catch {
+      status.textContent = 'Could not confirm removal. Refresh the list before trying again.';
+    }
+  }));
   el('saveReuseStops').addEventListener('click', () => run(async () => {
     const slug = el('departure').value;
     if (!slug || !el('reuseTrip').value) return tell('Choose a website trip first.');

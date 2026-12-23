@@ -13,7 +13,7 @@
   <script src="../js/trip-detail-lists.js" defer></script>
   <script src="reuse.js" defer></script>
   <script src="password-toggle.js" defer></script>
-  <script src="captain.js?v=2026121809" defer></script>
+  <script src="captain.js?v=2026122301" defer></script>
 </head>
 <body><main>
   <h1>Departure check-in</h1>
@@ -119,6 +119,8 @@
         <label for="landmark">Landmark</label><input id="landmark" maxlength="160">
         <label for="mapUrl">Map link</label><input id="mapUrl" type="url" maxlength="400">
         <button>Save pickup point</button>
+        <button type="button" id="removeStop" hidden style="background:#a12a22">Remove pickup point</button>
+        <p id="stopStatus" role="status"></p>
       </form>
     </details>
   </div>
