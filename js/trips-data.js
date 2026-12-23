@@ -819,8 +819,9 @@ const tripsData = {
         perfectFor: ["Solo Travelers", "Friends", "First Timers", "Family"],
         boardingLocations: [
             {name: "1️⃣ Majestic", landmark: "\uD83D\uDCCD Shantala Silk & Sarees Near Majestic Metro Station", time: "8:50 PM - 9:00 PM", mapLink: "https://maps.app.goo.gl/UtPPeQvWtyVz44GC7"},
-            {name: "2️⃣ Silk Board", landmark: "\uD83D\uDCCDDHL Blue Dart Service Point", time: "9:30 PM - 9:45 PM", mapLink: "https://maps.app.goo.gl/7a6aeimgE4A55uX69?g_st=ac"},
-            {name: "3️⃣ Electronic City", landmark: "After Electronic City Toll Plaza– Bus Boarding", time: "10:15 PM - 10:20 PM", mapLink: "https://maps.app.goo.gl/kuWaGU5Ag7QCtBLM9"},
+            {name: "2️⃣ Koramangala", landmark: "\uD83D\uDCCDForum Mall Bus Stop", time: "9:25 PM -9:30 PM", mapLink: "https://maps.app.goo.gl/gFyRSrbDEwKtDTEm6"},
+            {name: "3️⃣ Silk Board- Skywalk Bridge\r", landmark: "\uD83D\uDCCDRoopena AgraharaBus stop", time: "9:50 PM - 9:55 PM", mapLink: "https://maps.app.goo.gl/Ws9WKeK52w7Nmb49A"},
+            {name: "4️⃣ Electronic City", landmark: "After Electronic City Toll Plaza– Bus Boarding", time: "10:15 PM - 10:20 PM", mapLink: "https://maps.app.goo.gl/kuWaGU5Ag7QCtBLM9"},
         ],
         galleryImages: ["images/gallery/varkala-kochi-christmas/img_1771676978497.png", "images/gallery/varkala-kochi-christmas/img_1771676983655.png", "images/gallery/varkala-kochi-christmas/img_1771676987323.png", "images/gallery/varkala-kochi-christmas/img_1771676990840.png", "images/gallery/varkala-kochi-christmas/img_1771676994367.png", "images/gallery/varkala-kochi-christmas/img_1771676997560.png", "images/gallery/varkala-kochi-christmas/img_1771677002985.png", "images/gallery/varkala-kochi-christmas/img_1771677006734.png", "images/gallery/varkala-kochi-christmas/img_1771677010842.png", "images/gallery/varkala-kochi-christmas/img_1771677014893.png", "images/gallery/varkala-kochi-christmas/img_1771677018324.png", "images/gallery/varkala-kochi-christmas/img_1771677021452.png", "images/gallery/varkala-kochi-christmas/img_1771677024669.png", "images/gallery/varkala-kochi-christmas/img_1791142816682.png"],
         groupSize: "12 members",
