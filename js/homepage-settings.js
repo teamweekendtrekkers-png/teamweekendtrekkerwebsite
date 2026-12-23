@@ -7,6 +7,7 @@
     'use strict';
     const defaults = {
         version: 1,
+        festival: {"mobileImage":"","imagePosition":"center","mobileImagePosition":"center","conditions":"See the trip page for departure dates, inclusions and booking terms.","priceLabel":"","frequency":"session","enabled":false,"id":"new-year-2027","title":"New year. New shores.","festival":"NEW YEAR 2027","description":"Welcome 2027 with beach nights, new friends and a sunset cruise in Gokarna.","offer":"Explore our New Year departures","image":"images/trips/scuba-day-trip_r2-b6a6e5f77f9e64b87468ef29a42c0492d471175c5b4dd701e537b7b422f17b8e.jpg","imageAlt":"Gokarna New Year trip from our photo library","startsAt":"2026-10-23T00:00:00+05:30","endsAt":"2026-12-30T22:00:00+05:30","countdownAt":"2027-01-01T00:00:00+05:30","countdownLabel":"New Year begins in","showCountdown":true,"animation":"sparkles","buttonLabel":"Explore the New Year trip","buttonUrl":"trips/new-year-cruise-party/","delaySeconds":4},
         storyHighlights: { enabled: false, items: [] },
         tripGallery: { autoSlide: true, intervalSeconds: 3 },
         destinationSlider: { autoSlide: true, intervalSeconds: 3 },
@@ -77,6 +78,7 @@
     function normalize(raw) {
         if (!raw || raw.version !== 1) return clone(defaults);
         const result = clone(defaults);
+        if (raw.festival && typeof raw.festival === "object") result.festival = {...defaults.festival, ...raw.festival};
         if(raw.homeLayout==='explorer')result.homeLayout='explorer';
         if(raw.explorer && typeof raw.explorer==='object')result.explorer=raw.explorer;
         if (raw.exploreDefaultSort === 'manager') result.exploreDefaultSort = 'manager';
