@@ -163,6 +163,10 @@ function buildMetadata({ tripId, trip, imagePath, siteOrigin }) {
 function renderTripPage({ template, tripId, trip, projectRoot, siteOrigin }) {
     const safeTripId = validateTripId(tripId);
     validateTripId(trip.publicSlug || safeTripId);
+    // Inactive Manager drafts can be saved before their cover is uploaded.
+    if (trip.isActive === false && trip.image === '') {
+        trip = { ...trip, image: 'images/logo.jpg' };
+    }
     const imagePath = validateTripImage(projectRoot, safeTripId, trip.image);
     const metadata = buildMetadata({
         tripId: safeTripId,

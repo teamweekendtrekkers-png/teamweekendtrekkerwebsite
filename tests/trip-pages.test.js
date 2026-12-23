@@ -27,6 +27,15 @@ let template;
 let tripDataBeforeGeneration;
 let featuredBeforeGeneration;
 
+test('empty covers use the logo only for inactive drafts', () => {
+    const trip = { ...Object.values(trips)[0], image: '', isActive: false };
+    const render = () => renderTripPage({ template, tripId: 'draft', trip, projectRoot, siteOrigin });
+    assert.match(render(), /images\/logo\.jpg/);
+    assert.equal(trip.image, '');
+    trip.isActive = true;
+    assert.throws(render, /local image path/);
+});
+
 function read(relativePath) {
     return fs.readFileSync(path.join(projectRoot, relativePath), 'utf8');
 }
@@ -81,7 +90,8 @@ test('generates one crawler-readable page for every managed trip', () => {
         const head = headFrom(page);
         const metadata = metadataFrom(page);
         const pageUrl = `${siteOrigin}/trips/${encodeURIComponent(trips[tripId].publicSlug || tripId)}/`;
-        const imageUrl = new URL(`/${trip.image}`, siteOrigin).href;
+        const expectedCover = trip.isActive === false && trip.image === '' ? 'images/logo.jpg' : trip.image;
+        const imageUrl = new URL(`/${expectedCover}`, siteOrigin).href;
         const expectedTitle = escapeHtml(`${trip.title.trim()} - Team Weekend Trekkers`);
 
         assert.match(page, new RegExp(`data-trip-id="${tripId}"`));
