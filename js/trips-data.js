@@ -801,7 +801,7 @@ const tripsData = {
         ],
         includes: ["Tempo Traveler/Mini-bus (push-back seats)", "2 Nights accommodation", "3 Breakfasts", "Kerala & TN State Tax", "Toll, parking & entry charges", "Local guide & outdoor leader", "First aid kit", "Shikara Boat Ride"],
         excludes: ["Water/adventure activities", "Meals other than breakfast", "Insurance (medical/accidental/life)", "Personal expenses", "Anything not mentioned"],
-        thingsToCarry: ["• \uD83D\uDCA7 Water Bottle", "• \uD83D\uDC55 Extra Clothes", "• \uD83D\uDCB5 Cash", "• \uD83D\uDCF1 Power Bank", "\uD83C\uDF6B Energy Snacks — Dry fruits, chocolates, energy bars, etc.", "\uD83C\uDF92 Backpack — Comfortable daypack for the trek", "\uD83D\uDCF8 Camera (Optional) – Capture those beautiful moments", "\uD83E\uDDE2 Cap, sunglasses and sunscreen.", "\uD83E\uDEAA Valid Government ID"],
+        thingsToCarry: ["\uD83D\uDCA7 Water Bottle", "\uD83D\uDC55 Extra Clothes", "\uD83D\uDCB5 Cash", "\uD83D\uDCF1 Power Bank", "\uD83C\uDF6B Energy Snacks — Dry fruits, chocolates, energy bars, etc.", "\uD83C\uDF92 Backpack — Comfortable daypack for the trek", "\uD83D\uDCF8 Camera (Optional) – Capture those beautiful moments", "\uD83E\uDDE2 Cap, sunglasses and sunscreen.", "\uD83E\uDEAA Valid Government ID"],
         perfectFor: ["Solo Travelers", "Friends", "First Timers", "Family"],
         boardingLocations: [
             {name: "1️⃣ Majestic", landmark: "\uD83D\uDCCD Shantala Silk & Sarees Near Majestic Metro Station", time: "8:50 PM - 9:00 PM", mapLink: "https://maps.app.goo.gl/UtPPeQvWtyVz44GC7"},
