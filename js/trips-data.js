@@ -941,9 +941,9 @@ const tripsData = {
         perfectFor: ["Solo Travelers", "Friends", "First Timers", "Family"],
         boardingLocations: [
             {name: "1️⃣ Majestic", landmark: "\uD83D\uDCCD Shantala Silk & Sarees Near Majestic Metro Station", time: "8:50 PM - 9:00 PM", mapLink: "https://maps.app.goo.gl/UtPPeQvWtyVz44GC7"},
-            {name: "Koramangala", landmark: "\uD83D\uDCCDForum Mall Bus Stop", time: "9:40 PM -9:45 PM", mapLink: "https://maps.app.goo.gl/gFyRSrbDEwKtDTEm6"},
-            {name: "2️⃣ Silk Board- Silk Board Skywalk Bridge\r", landmark: "\uD83D\uDCCDRoopena AgraharaBus stop", time: "9: PM - 9:45 PM", mapLink: "https://maps.app.goo.gl/Ws9WKeK52w7Nmb49A"},
-            {name: "3️⃣ Electronic City", landmark: "\uD83D\uDCCDAfter Electronic City Toll Plaza– Bus Boarding", time: "10:15 PM - 10:20 PM", mapLink: "https://maps.app.goo.gl/kuWaGU5Ag7QCtBLM9"},
+            {name: "2️⃣ Koramangala", landmark: "\uD83D\uDCCDForum Mall Bus Stop", time: "9:40 PM -9:45 PM", mapLink: "https://maps.app.goo.gl/gFyRSrbDEwKtDTEm6"},
+            {name: "3️⃣ Silk Board- Silk Board Skywalk Bridge\r", landmark: "\uD83D\uDCCDRoopena AgraharaBus stop", time: "9: PM - 9:45 PM", mapLink: "https://maps.app.goo.gl/Ws9WKeK52w7Nmb49A"},
+            {name: "4️⃣ Electronic City", landmark: "\uD83D\uDCCDAfter Electronic City Toll Plaza– Bus Boarding", time: "10:15 PM - 10:20 PM", mapLink: "https://maps.app.goo.gl/kuWaGU5Ag7QCtBLM9"},
         ],
         galleryImages: ["images/gallery/rameshwaram-dhanushkodi/img_1767723242011.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723245384.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723247913.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723252112.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723256822.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723259245.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723262866.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723266548.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723268499.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723271878.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723274641.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723278121.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723280681.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723283648.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723286673.jpg", "images/gallery/rameshwaram-dhanushkodi/img_1767723289999.jpg"],
         groupSize: "12-25 members",
