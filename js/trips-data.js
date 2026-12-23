@@ -77,9 +77,9 @@ const tripsData = {
         duration: "2D/1N",
         availableDates: ["Dec 24-26, 2026", "Dec 25-27, 2026", "Jan 1-3, 2027", "Jan 8-10, 2027", "Jan 15-17, 2027"],
         departurePricing: {"2026-12-24/2026-12-26":{"price":6499,"note":"Christmas Special Price"},"2026-12-25/2026-12-27":{"price":6499,"note":"Christmas Special Price"},"2027-01-01/2027-01-03":{"price":6499,"note":"New year Special"}},
-        closedDepartures: ["2026-12-25/2026-12-27"],
+        closedDepartures: [],
         confirmedDepartures: [],
-        soldOutDepartures: ["2026-12-25/2026-12-27"],
+        soldOutDepartures: [],
         about: "Step into the mystical world of Theyyam, where ancient rituals, powerful drumbeats and vibrant traditions come alive! \uD83D\uDD25\n\nJourney through Kannur & Thalassery to witness sacred Theyyam performances, explore historic forts, soak in beautiful coastal sunsets and savour authentic Malabar flavours.\n\nFrom fascinating cultural experiences to unforgettable moments with fellow travellers, this is no ordinary weekend getaway!\n\n✨ One Weekend. Ancient Traditions. Unforgettable Memories!",
         highlights: ["\uD83D\uDD25 Experience the magical Theyyam performance & receive divine blessings", "\uD83D\uDE4F Visit the famous Parassinikadavu Sri Muthappan Temple(famously known for welcoming dogs and pets)", "⛴️ Enjoy a scenic backwater ferry ride", "\uD83C\uDFAD Explore the fascinating folklore behind Theyyam", "\uD83C\uDFF0 Explore historic forts, street art & local markets", "⛪ Discover charming churches & hidden beaches", "\uD83C\uDF05 Enjoy beautiful coastal sunsets", "\uD83C\uDFA8 Walk through the colourful Graffiti Street", "\uD83E\uDD1D Travel with strangers, return with friends!"],
         itinerary: [
@@ -805,6 +805,9 @@ const tripsData = {
         bestTime: "Oct - Jan",
         duration: "3D/2N",
         availableDates: ["Dec 24-27, 2026", "Jan 13-16, 2027"],
+        closedDepartures: ["2026-12-24/2026-12-27"],
+        confirmedDepartures: [],
+        soldOutDepartures: ["2026-12-24/2026-12-27"],
         about: "12 strangers. 1 epic escape. Find freedom on Kerala's coast! From the historic charm of Fort Kochi to the peaceful Alleppey backwaters and boho soul of Varkala, this journey is all about new bonds, coastal chill, and unforgettable memories.\n\nExplore Chinese Fishing Nets, cruise through serene backwaters on a shikara, café-hop on Varkala Cliff, and witness the mighty Jatayu Earth Center - the world's largest bird sculpture!",
         highlights: ["Fort Kochi & Chinese Fishing Nets", "Jew Town & Dutch Palace", "Kashi Art Café", "Alleppey Shikara Boat Ride", "Varkala Cliff & Cafés", "Black Sand Beach sunset", "Kayaking through backwaters", "Jatayu Earth Center"],
         itinerary: [
