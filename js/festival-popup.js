@@ -5,7 +5,9 @@ const safePath=v=>typeof v==='string'&&/^(?:images\/)[a-zA-Z0-9_./-]+$/.test(v)&
 const safeLink=v=>typeof v==='string'&&/^(?:trips\/|trips\.html(?:\?|$))[^\s<>"'\\]*$/.test(v)&&!v.split('/').includes('..');
 function normalize(raw){if(!raw||typeof raw!=='object')return null;const c={...raw};if(!safePath(c.image)||!safeLink(c.buttonUrl)||!/^[-\w]{1,80}$/.test(c.id||''))return null;for(const k of ['startsAt','endsAt','countdownAt'])if(!Number.isFinite(Date.parse(c[k])))return null;if(Date.parse(c.endsAt)<=Date.parse(c.startsAt))return null;c.delaySeconds=Math.max(0,Math.min(60,Number(c.delaySeconds)||0));c.animation=['none','sparkles','confetti','fireworks'].includes(c.animation)?c.animation:'none';return c;}
 if(typeof module==='object'&&module.exports){module.exports={normalize,safePath,safeLink};return;}
-const preview=['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('festival-preview');
+const query=new URLSearchParams(location.search);
+const preview=['localhost','127.0.0.1'].includes(location.hostname)&&query.has('festival-preview');
+if(query.has('homePreview')&&!preview)return;
 if(!preview&&!['/','/index.html'].includes(location.pathname))return;
 async function boot(){let raw;try{raw=await fetch('js/homepage-config.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()});}catch{return;}const c=normalize(raw.festival);if(!c||(!preview&&(c.enabled!==true||Date.now()<Date.parse(c.startsAt)||Date.now()>=Date.parse(c.endsAt))))return;
 const emit=(action)=>{if(!preview)document.dispatchEvent(new CustomEvent('twt:festival',{detail:{campaign:c.id,action}}));};
