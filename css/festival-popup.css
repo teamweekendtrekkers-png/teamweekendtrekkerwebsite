@@ -2,14 +2,12 @@
   position: fixed;
   inset: 0;
   width: min(900px, calc(100vw - 48px));
-  height: min(560px, calc(100vh - 48px));
-  height: min(560px, calc(100dvh - 48px));
   max-height: calc(100vh - 48px);
   max-height: calc(100dvh - 48px);
   margin: auto;
   padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   overflow: hidden;
   border: 1px solid #a8c6b34d;
   border-radius: 24px;
@@ -26,6 +24,7 @@
 
 .festival-photo {
   position: relative;
+  background:#061412;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -35,7 +34,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .festival-photo-shade {
@@ -82,7 +81,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: clamp(22px, 3.4vw, 38px);
-  scrollbar-gutter: stable;
+  overflow-wrap:anywhere;
 }
 
 .festival-eyebrow {
@@ -94,17 +93,18 @@
 }
 
 .festival-copy h2 {
-  margin: 0 0 16px;
+  margin: 0 0 10px;
   color: #fff;
   font-family: Georgia, serif;
-  font-size: clamp(34px, 4vw, 50px);
+  font-size: clamp(28px, 3.3vw, 40px);
   font-weight: 400;
   letter-spacing: -1.5px;
   line-height: 1.05;
 }
 
 .festival-copy #festival-description {
-  max-width: 38ch;
+  max-width: 100%;
+  text-wrap: balance;
   margin: 0 0 12px;
   color: #d0dfd9;
   font-size: 15px;
@@ -205,97 +205,52 @@
 
 .festival-dialog button:focus-visible,
 .festival-dialog a:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
+  outline: 2px solid #fff;
+  outline-offset: 1px;
 }
 
 .festival-clock[hidden] {
   display: none;
 }
 
-@media (max-width: 760px) {
-  .festival-dialog {
-    width: min(540px, calc(100vw - 24px));
-    height: calc(100vh - 24px);
-    height: calc(100dvh - 24px);
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(132px, 23dvh, 190px) minmax(0, 1fr);
-    border-radius: 20px;
-  }
 
-  .festival-copy {
-    padding: 20px 22px 16px;
-  }
-
-  .festival-eyebrow {
-    margin-bottom: 12px;
-  }
-
-  .festival-copy h2 {
-    margin-bottom: 12px;
-    font-size: clamp(32px, 8vw, 42px);
-    letter-spacing: -1px;
-  }
-
-  .festival-clock {
-    margin: 14px 0;
-  }
+.festival-dialog:not([open]) {display:none}
+.festival-dialog[open] {display:grid}
+.festival-photo img {position:absolute;inset:0}
+.festival-photo-shade,.festival-offer:empty {display:none}
+.festival-dialog .festival-label {position:static;display:block;color:#f7d58a;margin:0 48px 8px 0}
+.festival-dialog .festival-close {padding:0;top:7px;right:7px;background:#071815}
+.festival-dialog .festival-copy {padding:26px 28px 12px;position:static}
+.festival-dialog .festival-dismiss {margin-top:4px}
+.festival-dialog .festival-clock {margin:12px 0 16px}
+.festival-dialog .festival-cta {box-sizing:border-box}
+.festival-dialog .festival-copy h2 {color:white; text-wrap:balance}
+.festival-dialog .festival-digits small {font-size:10px}
+@media(max-width:790px) and (min-height:501px), (max-width:560px){
+ .festival-dialog {
+   width:min(416px,calc(100vw - 24px));
+   max-width:none;
+   max-height:calc(100vh - 28px);
+   max-height:calc(100dvh - 28px);
+   grid-template-columns:minmax(0,1fr);
+   grid-template-rows:min(66vw - 18px, 276px, 34vh) minmax(0,auto);
+   border-radius:18px;
+ }
+ .festival-dialog .festival-copy {padding:15px 18px 6px}
+ .festival-dialog .festival-label {margin:0 0 5px;font-size:10px}
+ .festival-dialog .festival-copy h2 {font-size:clamp(24px,7.6vw,31px);margin-bottom:6px}
+ .festival-copy #festival-description {font-size:13px;margin-bottom:6px}
+ .festival-dialog .festival-clock {margin:6px 0 12px}
+ .festival-digits {gap:5px;margin-top:4px}
+ .festival-digits span {padding:6px 1px}
+ .festival-dialog .festival-dismiss {gap:0 5px}
+ .festival-dialog .festival-close {background:#061412cc;top:5px;right:5px;width:44px;height:44px;min-height:44px;min-width:44px;font-size:23px}
 }
-
-@media (max-width: 360px) {
-  .festival-copy {
-    padding-right: 17px;
-    padding-left: 17px;
-  }
-
-  .festival-dismiss {
-    gap: 0 8px;
-  }
-
-  .festival-dismiss button {
-    font-size: 10px;
-  }
-}
-
-@media (max-height: 650px) {
-  .festival-dialog {
-    height: calc(100vh - 28px);
-    height: calc(100dvh - 28px);
-    max-height: calc(100vh - 28px);
-    max-height: calc(100dvh - 28px);
-  }
-
-  .festival-copy {
-    padding-top: 18px;
-    padding-bottom: 12px;
-  }
-
-  .festival-eyebrow {
-    margin-bottom: 10px;
-  }
-
-  .festival-copy h2 {
-    margin-bottom: 10px;
-    font-size: clamp(30px, 4vw, 38px);
-  }
-
-  .festival-copy #festival-description {
-    font-size: 14px;
-  }
-
-  .festival-clock {
-    margin: 12px 0;
-  }
-}
-
-@media (max-height: 650px) and (max-width: 760px) {
-  .festival-dialog {
-    grid-template-rows: clamp(108px, 19dvh, 138px) minmax(0, 1fr);
-  }
-
-  .festival-copy {
-    padding: 15px 18px 12px;
-  }
+@media(max-height:500px) and (min-width:561px){
+ .festival-dialog {width:min(760px,100vw - 24px);max-height:calc(100dvh - 20px);grid-template-columns:40% 60%}
+ .festival-dialog .festival-copy {padding:14px 18px 6px}
+ .festival-dialog .festival-copy h2 {font-size:26px;margin-bottom:4px}
+ .festival-dialog .festival-clock {margin:4px 0 8px}
+ .festival-digits span {padding:4px}
+ .festival-copy #festival-description {font-size:13px;margin-bottom:4px}
 }
