@@ -957,6 +957,9 @@ const tripsData = {
         duration: "2D/1N",
         availableDates: ["Dec 25-27, 2026", "Jan 1-3, 2027", "Jan 8-10, 2027", "Jan 15-17, 2027"],
         departurePricing: {"2026-12-25/2026-12-27":{"price":6499,"note":"Chrimstmas special Weekend"},"2027-01-01/2027-01-03":{"price":6499,"note":"New year special"}},
+        closedDepartures: ["2026-12-25/2026-12-27"],
+        confirmedDepartures: [],
+        soldOutDepartures: ["2026-12-25/2026-12-27"],
         about: "Journey to the sacred island of Rameswaram, where Lord Rama built the legendary bridge to Lanka! Visit the magnificent Ramanathaswamy Temple with its stunning corridor of 1,212 ornate pillars (world's longest!), explore the haunting beauty of Dhanushkodi ghost town, and witness the UNESCO gem Brihadeeswara Temple in Thanjavur.\n\nThis spiritual circuit covers the most sacred sites associated with the Ramayana and the royal Chola heritage.",
         highlights: ["Ramanathaswamy Temple - 12 Jyotirlingas", "Dhanushkodi Ghost Town & Beach", "Pamban Bridge - Iconic sea bridge", "Ram Setu Viewpoint", "Dhanushkodi Lighthouse", "Brihadeeswara Temple (UNESCO)", "Thanjavur Maratha Palace", "Kothanda Ramar Temple"],
         itinerary: [
