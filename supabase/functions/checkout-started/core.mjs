@@ -1,4 +1,4 @@
-import {normalizeRequest, bookingFromCatalog, BookingError} from '../booking-request/core.mjs';
+import {normalizeRequest, bookingFromCatalog, BookingError, travellerLines} from '../booking-request/core.mjs';
 
 export function leadFromCatalog(body, catalog, now) {
   const request = normalizeRequest(body);
@@ -23,6 +23,7 @@ export function leadTelegramText(lead) {
     'Phone: ' + lead.phone, 'Email: ' + lead.email,
     ...(lead.alternate_phone ? ['Alternate phone: ' + lead.alternate_phone] : []),
     'Coupon: ' + (lead.coupon_code || 'None'),
+    ...travellerLines(lead),
     'Payment has not been submitted. This is not a confirmed booking.'].join('\n');
 }
 

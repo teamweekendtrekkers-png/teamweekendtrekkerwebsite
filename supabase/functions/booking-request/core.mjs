@@ -47,6 +47,11 @@ export function normalizeRequest(body) {
     });
     request.participant_names = request.traveller_details.map(person => person.name);
   }
+  // The envelope delimiter must survive trim() even when optional notes are empty.
+  if (request.special_requests.startsWith('[TWT_PAYMENT:') &&
+      request.special_requests.endsWith(']') && !request.special_requests.includes(']\n')) {
+    request.special_requests += '\n';
+  }
   return request;
 }
 export function bookingFromCatalog(request,catalog,now=new Date()) {
@@ -116,11 +121,31 @@ export function emailPayload(booking,key) {
     ...(report?{'Amount Reported':'INR '+report.amount,'Payment Type':report.type==='half'?'50% advance':'Full payment','Transaction ID':report.transactionId}:{}),
     'Booking Time':booking.created_at};
 }
+export function travellerLines(booking) {
+  const clean = value => String(value ?? '').replace(/[\r\n\t]+/g,' ').trim() || '—';
+  const notes = (booking.special_requests || '').replace(/^\[TWT_PAYMENT:.*?\]\n/, '');
+  return [...(booking.traveller_details || []).map((p,i) =>
+    ['Traveller '+(i+1)+': '+clean(p.name)+' · Age '+clean(p.age),
+     'Pickup: '+clean(p.pickup), 'Phone: '+clean(p.phone), 'Email: '+clean(p.email)].join('\n')),
+    ...(notes ? ['Customer notes: '+clean(notes)] : [])];
+}
+
+export function telegramParts(text) {
+  const parts = [];
+  for (const line of text.split('\n')) {
+    if (!parts.length || parts.at(-1).length + line.length >= 3900) parts.push(line);
+    else parts[parts.length-1] += '\n'+line;
+  }
+  return parts.length===1 ? parts : parts.map((p,i)=>'Part '+(i+1)+'/'+parts.length+'\n'+p);
+}
+
 export function telegramText(booking) {
   const report=paymentReport(booking.special_requests);
   return [report?'PAYMENT VERIFICATION REQUEST':'NEW BOOKING REQUEST',booking.booking_reference,booking.trip_name,booking.departure_label,
     'Travellers: '+booking.travellers,'Quoted amount: INR '+booking.total_amount,
     'Contact: '+booking.full_name,'Phone: '+booking.phone,'Email: '+booking.email,
+    ...(booking.alternate_phone?['Alternate phone: '+booking.alternate_phone]:[]),
+    ...travellerLines(booking),
     'Coupon: '+(booking.coupon_code || 'None'),
     ...(report?['Customer-reported payment: INR '+report.amount,report.type==='half'?'50% advance':'Full payment','Transaction ID: '+report.transactionId,'Payment and availability verification pending — not confirmed']:['Availability and payment confirmation pending'])].join('\n');
 }

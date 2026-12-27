@@ -1,4 +1,4 @@
-import {acceptRequest, BookingError, deliverNotifications, emailPayload, telegramText} from './core.mjs';
+import {acceptRequest, BookingError, deliverNotifications, emailPayload, telegramText, telegramParts} from './core.mjs';
 
 const env = (name: string) => Deno.env.get(name) || '';
 const legacyServiceKey = env('SUPABASE_SERVICE_ROLE_KEY');
@@ -29,13 +29,19 @@ async function database(path: string, init: RequestInit = {}) {
 const rpc=(name: string,body: unknown)=>database('rpc/'+name,{method:'POST',body:JSON.stringify(body)});
 async function send(kind: string,booking: any) {
   const telegram=kind==='telegram';
+  const parts=telegram?telegramParts(telegramText(booking)):[''];
+  let messageId=null;
+  for(const text of parts){
   const response=await fetch(telegram?'https://api.telegram.org/bot'+telegramToken+'/sendMessage':'https://api.web3forms.com/submit',{
     method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
-    body:JSON.stringify(telegram?{chat_id:chatId,text:telegramText(booking)}:emailPayload(booking,emailKey))});
+    body:JSON.stringify(telegram?{chat_id:chatId,text,link_preview_options:{is_disabled:true}}:emailPayload(booking,emailKey))});
   const data=await response.json().catch(()=>({}));
   const sent=response.ok && (telegram?data.ok===true:data.success===true);
-  return {sent,messageId:telegram && sent?data.result.message_id:null,temporary:response.status>=500,
+  if(sent){if(telegram)messageId=data.result.message_id;continue;}
+  return {sent,messageId:null,temporary:response.status>=500 && !messageId,
     error:response.status===429?'provider_rate_limited':'provider_rejected'};
+  }
+  return {sent:true,messageId,temporary:false,error:null};
 }
 function dependencies(ip: string) {
   return {hash,now:()=>new Date(),

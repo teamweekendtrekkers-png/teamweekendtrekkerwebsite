@@ -28,6 +28,26 @@ function environment() {
   },pause:async()=>{}};
  return {deps,records,sent,count:()=>stored};
 }
+test('blank optional notes keep the payment envelope and retries save only once',async()=>{
+ const {acceptRequest,paymentReport,telegramText,telegramParts}=await core;
+ const {leadTelegramText}=await import('../supabase/functions/checkout-started/core.mjs');
+ const {deps,records,count}=environment();
+ deps.catalog=async()=>({...catalog(),payment:{checkoutVersion:2}});
+ const report={mode:'direct',type:'half',amount:4499,transactionId:'DEMO12345'};
+ const person={name:'Demo',age:21,phone:'9999999999',email:'demo@example.com',pickup:'Central'};
+ const body={...input(),traveller_details:[person,{...person,name:'Second'}],special_requests:require('../js/payment-options').reportText(report,'')};
+ await acceptRequest(body,deps); await acceptRequest(body,deps);
+ assert.equal(count(),1);
+ const row=records.get(body.idempotency_key);
+ assert.deepEqual(paymentReport(row.special_requests),report);
+ for(const message of [telegramText(row),leadTelegramText({...row,special_requests:'Window seat'})]){
+   assert.match(message,/Traveller 2: Second · Age 21/);assert.match(message,/Pickup: Central/);
+   assert.doesNotMatch(message,/TWT_PAYMENT/);
+ }
+ const parts=telegramParts(telegramText({...row,traveller_details:Array(50).fill(person)}));
+ assert.ok(parts.length>1&&parts.every(p=>p.length<=4096));
+ assert.match(parts.at(-1),/Traveller 50/);
+});
 test('catalogue generator reflects the actual website settings',()=>{
  const result=buildCatalog(path.resolve(__dirname,'..'));
  assert.equal(result.version,1);assert.ok(Object.keys(result.trips).length>10);

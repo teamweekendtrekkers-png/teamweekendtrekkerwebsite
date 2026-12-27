@@ -1,5 +1,5 @@
 import {acceptLead, leadTelegramText} from './core.mjs';
-import {BookingError} from '../booking-request/core.mjs';
+import {BookingError,telegramParts} from '../booking-request/core.mjs';
 const env = (key: string) => Deno.env.get(key) || '';
 const key = JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}').default || env('SUPABASE_SERVICE_ROLE_KEY');
 const base = env('SUPABASE_URL');
@@ -50,11 +50,14 @@ Deno.serve(async(request: Request)=>{
         p_lead:lead,p_request_hash:requestHash,p_ip_hash:await hash(key+'|'+ip),
         p_identity_hash:await hash(key+'|'+lead.email+'|'+lead.phone.replace(/\D/g,''))}),
       send:async(lead: any)=>{
+        for(const text of telegramParts(leadTelegramText(lead))){
         const response=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{
           method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(8000),
-          body:JSON.stringify({chat_id:chat,text:leadTelegramText(lead)})});
+          body:JSON.stringify({chat_id:chat,text,link_preview_options:{is_disabled:true}})});
         const data=await response.json();
-        return response.ok&&data.ok===true;
+        if(!response.ok||data.ok!==true)return false;
+        }
+        return true;
       },
       finish:async(id: string,attempts: number,status: string)=>database(
         'checkout_leads?idempotency_key=eq.'+id+'&attempts=eq.'+attempts+'&telegram_status=eq.sending',
