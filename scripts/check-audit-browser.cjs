@@ -5,6 +5,13 @@ const {chromium}=require('playwright');
 const {readTripsData,renderTripPage,readSiteOrigin}=require('./generate-trip-pages');
 const root=path.resolve(__dirname,'..'),origin='https://audit.test';
 const trips=readTripsData(root),trip=trips['kannur-theyyam'];
+// Keep the holiday fare comparison reproducible after production dates close.
+const fixture={
+ availableDates:['Dec 24-26, 2026','Dec 25-27, 2026','Jan 8-10, 2027'],
+ departurePricing:{'2026-12-24/2026-12-26':{price:6499},'2026-12-25/2026-12-27':{price:6499}},
+ price:'₹5,999',originalPrice:6499,closedDepartures:[],soldOutDepartures:[],isActive:true
+};
+Object.assign(trip,fixture);
 const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review');
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined});
@@ -16,6 +23,8 @@ const output=process.env.AUDIT_REVIEW_DIR||path.join(root,'build','audit-review'
   await page.route('**/*',route=>{
    const req=route.request(),url=new URL(req.url());
    if(req.method()!=='GET'||url.origin!==origin)return route.abort();
+   if(url.pathname==='/js/trips-data.js')return route.fulfill({contentType:'text/javascript',
+    body:fs.readFileSync(path.join(root,'js/trips-data.js'),'utf8')+"\nObject.assign(tripsData['kannur-theyyam'],"+JSON.stringify(fixture)+");"});
    if(url.pathname==='/tour.html')return route.fulfill({contentType:'text/html',body:renderTripPage({template:fs.readFileSync(path.join(root,'trip-detail.html'),'utf8'),tripId:'kannur-theyyam',trip,projectRoot:root,siteOrigin:readSiteOrigin(root)})});
    let file=path.resolve(root,'.'+url.pathname);if(!file.startsWith(root+path.sep))return route.abort();
    try{return route.fulfill({contentType:({'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.jpg':'image/jpeg','.png':'image/png','.avif':'image/avif','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream',body:fs.readFileSync(file)});}catch{return route.fulfill({status:404,body:''});}
