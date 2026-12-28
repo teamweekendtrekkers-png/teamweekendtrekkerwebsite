@@ -30,7 +30,10 @@
 .finder-choice[aria-pressed="true"]{background:#087f73;color:#fff;border-color:#087f73}.finder-results{display:flex;justify-content:center;margin-top:16px;min-height:48px}.finder-status{font-size:13px;line-height:1.5;margin:10px 0 0;color:#54645d}
 .traveller-collage{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}.traveller-collage img{width:100%;height:220px;object-fit:cover;border-radius:18px}.traveller-collage img:first-child{grid-column:1/-1;height:280px}.traveller-collage figcaption{grid-column:1/-1;color:#385247;font-size:14px;text-align:center}
 .departure-status{display:block;font-size:10px;line-height:1.4;font-weight:600;color:#385247}.departure-status[data-status="confirmed"]{color:#165b31}.departure-status[data-status="sold-out"]{color:#922d14}
-.sold-out-notice{font-size:13px;color:#922d14;line-height:1.5}.booking-card .departure-status{font-size:14px}
+.sold-out-notice:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:9px 10px;border:1px solid #efb9b2;border-radius:10px;background:#fff3f1;color:#80261d;font-size:15px;font-weight:700;line-height:1.4}
+.sold-out-notice strong{background:#ab2b22;color:white;border-radius:6px;padding:4px 8px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.sold-out-notice span{flex:1 1 54px;overflow-wrap:anywhere}
+.booking-card .departure-status{font-size:14px}
 #featured-trips-grid .trip-card-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:1.5;color:#54645d;min-height:3em}
 @media(prefers-reduced-motion:no-preference){.home-revealed{animation:home-section-reveal 220ms ease-out}@keyframes home-section-reveal{from{opacity:.75;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}}
 @media(max-width:767px){.homepage-hero-layout{grid-template-columns:1fr;padding:28px 16px;gap:24px}.traveller-collage{gap:8px;grid-template-columns:1.2fr 1fr}.traveller-collage img{height:110px;border-radius:12px}.traveller-collage img:first-child{grid-column:auto;grid-row:1/3;height:228px}.traveller-collage figcaption{font-size:12px}.weekend-finder{padding:16px}.finder-choice{font-size:13px;padding:8px 10px}.homepage-discovery-ready .hero-search{margin-top:18px}}

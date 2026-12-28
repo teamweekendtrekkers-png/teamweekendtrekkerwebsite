@@ -88,9 +88,13 @@
   ask.textContent='Ask on WhatsApp';
   alternatives.append(alternativesLabel,browse,' · ',ask);
   nextStep.after(alternatives);
-  const soldOutNotice=document.createElement('p');soldOutNotice.className='sold-out-notice';soldOutNotice.hidden=true;departureState.after(soldOutNotice);
+  const soldOutNotice=document.createElement('p');
+  soldOutNotice.id='soldOutDates';
+  soldOutNotice.className='sold-out-notice';
+  soldOutNotice.hidden=true;
+  departureState.after(soldOutNotice);
   const dateFeedback=document.createElement('p');dateFeedback.id='departureFeedback';dateFeedback.className='booking-date-feedback';dateFeedback.setAttribute('role','status');dateFeedback.hidden=true;select.after(dateFeedback);
-  select.setAttribute('aria-describedby',[select.getAttribute('aria-describedby'),'departureFeedback'].filter(Boolean).join(' '));
+  select.setAttribute('aria-describedby',[select.getAttribute('aria-describedby'),'departureFeedback','soldOutDates'].filter(Boolean).join(' '));
   const updateBookingAction=()=>{
    const valid=!!TripDecision.matchingDeparture(trip,select.value);
    continueButton.textContent=select.disabled?'Dates unavailable':valid?'Continue to traveller details':'Choose a departure date';
@@ -115,7 +119,15 @@
    select.disabled=!ranges.length;
    alternatives.hidden=ranges.length>0;
    const soldOut=TripDateUtils.getUpcomingDateRanges({...trip,closedDepartures:[],soldOutDepartures:[]},new Date()).filter(range=>(trip.soldOutDepartures||[]).includes(range.key));
-   soldOutNotice.hidden=!soldOut.length;soldOutNotice.textContent=soldOut.length?'Sold out: '+soldOut.map(range=>range.shortLabel).join(', '):'';
+   soldOutNotice.hidden=!soldOut.length;
+   soldOutNotice.replaceChildren();
+   if(soldOut.length){
+    const badge=document.createElement('strong');
+    badge.textContent='Sold out';
+    const dates=document.createElement('span');
+    dates.textContent=soldOut.map(range=>range.shortLabel).join(', ');
+    soldOutNotice.append(badge,' ',dates);
+   }
    if(ranges.some(range=>range.originalLabel===chosen))select.value=chosen;
    else if(chosen){const notice=document.createElement('p');notice.className='booking-expired';notice.setAttribute('role','status');notice.textContent='The selected departure has closed. Please choose another date.';card.querySelector('.booking-expired')?.remove();select.after(notice);}
    dateChip.textContent=ranges.length?'Next: '+ranges[0].shortLabel:TripDateUtils.unavailableDateLabel(trip,new Date());
