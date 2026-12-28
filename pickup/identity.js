@@ -26,15 +26,24 @@ const pickupIdentity = (() => {
     } finally { bitmap.close(); }
   }
 
-  async function upload(slug,code,names) {
+  async function upload(slug,code,names,files=[]) {
     const holder = document.getElementById('identity');
     if (!holder) return;
     const panel = element('div');
     holder.replaceChildren(panel);
     const request = args => pickupApi.request('/rest/v1/rpc/pickup_identity',{p_departure:slug,p_code:code,...args});
     let saved;
-    try { saved = await request({}); } catch { return; }
-    if (!Array.isArray(saved)) return;
+    if(files.some(Boolean)) panel.textContent='Uploading ID photos… Keep this page open.';
+    try { saved = await request({}); } catch {
+      panel.textContent='Could not load ID options. Your check-in is saved. Refresh to retry.';
+      return;
+    }
+    if (!Array.isArray(saved)) {
+      panel.textContent=files.some(Boolean)?'Photos were not uploaded. Contact the organizer.':'';
+      return;
+    }
+    panel.replaceChildren();
+    const pending=[];
     panel.append(element('h3','Government ID · Optional'),
       element('p','For trip identity checks only. Organizers and your assigned captain can view the photo. Deleted 30 days after departure. Upload only with permission. Use a masked copy where possible.'),
       element('p','One photo per person · JPG, PNG or WebP up to 10 MB. Changing group names or phone clears these photos.'));
@@ -56,12 +65,12 @@ const pickupIdentity = (() => {
         input.value='';
       }
       update(saved.includes(index));
-      async function save(clear) {
+      async function save(clear,file=input.files[0]) {
         if (clear && !confirm('Remove this ID photo?')) return;
         send.disabled=remove.disabled=input.disabled=true;
         state.textContent='Saving…';
         try {
-          const image=clear?null:await encode(input.files[0]);
+          const image=clear?null:await encode(file);
           const result=await request({p_pos:index,p_person:name,p_image:image});
           if (!Array.isArray(result)) throw Error('Uploads unavailable. Refresh this page.');
           update(result.includes(index));
@@ -71,7 +80,13 @@ const pickupIdentity = (() => {
       send.onclick=()=>save(false);
       remove.onclick=()=>save(true);
       panel.append(label,send,remove,state);
+      if(files[index]){
+        send.disabled=remove.disabled=input.disabled=true;
+        state.textContent='Waiting to upload…';
+        pending.push(()=>save(false,files[index]));
+      }
     });
+    for(const run of pending) await run();
   }
 
   function viewer(row,party,names,access) {

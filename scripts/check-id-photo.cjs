@@ -26,6 +26,11 @@ const assert=require('node:assert/strict');
  await p.getByText('Close').click();
  p.on('dialog',d=>d.accept());await p.locator('button:visible').filter({hasText:'Remove photo'}).click();
  await p.getByText('No photo uploaded',{exact:true}).nth(1).waitFor();
+ await p.evaluate(async()=>{
+   const photo=await new Promise(resolve=>document.createElement('canvas').toBlob(resolve));
+   await pickupIdentity.upload('demo','demo',['First','Second'],[undefined,photo]);
+ });
+ assert.equal(await p.getByText('Photo uploaded',{exact:true}).count(),1);
  console.log('Photo upload, viewing and removal passed');
  }finally{await browser.close();}
 })()

@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="pickup.css?v=2026112612">
   <script src="api.js" defer></script>
   <script src="../js/packing-checklist.js?v=2026112603" defer></script>
-  <script src="identity.js?v=1" defer></script>
-  <script src="pickup.js?v=2026122902" defer></script>
+  <script src="identity.js?v=2" defer></script>
+  <script src="pickup.js?v=2026122903" defer></script>
 </head>
 <body><main class="traveller-departure">
   <a href="../trips.html">← All trips</a>
@@ -41,6 +41,13 @@
           <div id="passengerFields"></div>
         </fieldset>
         <label for="stop">Pickup point</label><select id="stop" required></select>
+        <fieldset id="idPhotos" hidden style="min-width:0;margin:1rem 0;border:1px solid #bdd5ca;border-radius:12px">
+          <legend><strong>Government ID proof</strong> · Optional</legend>
+          <p>Choose one photo per traveller. Photos upload when you save check-in.</p>
+          <p>For identity checks by organizers and your assigned captain. Deleted 30 days after departure. Use a masked copy where possible and upload only with permission.</p>
+          <div id="idFields"></div>
+          <small>JPG, PNG or WebP · Up to 10 MB each</small>
+        </fieldset>
         <fieldset style="min-width:0;margin:1rem 0;border:1px solid #bdd5ca;border-radius:12px">
           <legend>Group payment</legend>
           <p>Enter the correct amounts for everyone in this booking. No payment is taken here.</p>

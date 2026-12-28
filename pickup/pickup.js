@@ -46,6 +46,20 @@
     const count = Number(byId('people').value);
     const fields = byId('passengerFields');
     const extra = Number.isInteger(count) && count >= 2 && count <= 50 ? count - 1 : 0;
+    const photos = byId('idFields');
+    if (photos && !byId('idPhotos').hidden) {
+      while (photos.children.length > extra+1) photos.lastElementChild.remove();
+      while (photos.children.length < extra+1) {
+        const label = document.createElement('label');
+        label.textContent = photos.children.length ? 'Traveller '+(photos.children.length+1)+' · ID photo' : 'Lead traveller · ID photo';
+        const input = document.createElement('input');
+        input.type='file';
+        input.accept='image/jpeg,image/png,image/webp';
+        input.style.cssText='box-sizing:border-box;min-width:0;width:100%;max-width:100%;padding:8px;margin:4px 0 10px';
+        label.append(input);
+        photos.append(label);
+      }
+    }
     byId('leadGender').replaceChildren(genderField(0));
     byId('passengers').hidden = extra === 0;
     fields.replaceChildren(...Array.from({length: extra}, (_, index) => {
@@ -113,13 +127,17 @@
     byId('method').value = data.balanceMethod || '';
     updateTotal();
   }
-  function complete(data) {
+  function complete(data, files=[]) {
     payment(data);
     const point = stops.find(stop => stop.id === data.stop);
     if (!point) return false;
     byId('checkin').hidden = true;
     byId('checkinComplete').hidden = false;
-    if(typeof pickupIdentity!=='undefined') pickupIdentity.upload(slug,code,[data.name,...(data.passengers||[])].slice(0,data.people));
+    if(typeof pickupIdentity!=='undefined'){
+      byId('editCheckin').disabled=true;
+      pickupIdentity.upload(slug,code,[data.name,...(data.passengers||[])].slice(0,data.people),files)
+        .finally(()=>{byId('editCheckin').disabled=false;});
+    }
     linkTripDetails();
     const details = byId('checkinDetails');
     details.textContent = `${data.people} traveller${data.people === 1 ? '' : 's'} · ${point.name} · ${point.pickup_time}`;
@@ -148,6 +166,8 @@
   }
 
   submit(byId('checkin'), async () => {
+    const inputs = Array.from(document.querySelectorAll('#idFields input'));
+    const files = inputs.map(input=>input.files[0]);
     if (!legacy) {
       try { localStorage.setItem(storageKey, code); } catch {}
     }
@@ -160,7 +180,8 @@
     if (!data) return announce('Check-in has closed. Please contact your captain.');
     if (data.rateLimited) return announce('Too many check-ins at once. Please try again in a minute.');
     if (data.contactOrganizer) return announce('Please reopen this link in the browser where you checked in, or contact your captain for help.');
-    if (!complete(data)) announce('Your check-in was saved. Refresh to see the latest pickup details.');
+    if (!complete(data,files)) announce('Your check-in was saved. Refresh to see the latest pickup details.');
+    else inputs.forEach(input=>{input.value='';});
   });
 
   byId('editCheckin').addEventListener('click', () => {
@@ -184,11 +205,15 @@
     if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) throw new Error('Open the departure link shared by your captain.');
     await pickupApi.configure();
     const [departures, locations] = await Promise.all([
-      pickupApi.request(`/rest/v1/pickup_departures?slug=eq.${slug}&select=title,departure_date,packing`),
+      pickupApi.request(`/rest/v1/pickup_departures?slug=eq.${slug}&select=title,departure_date,packing,allow_id_upload`),
       pickupApi.request(`/rest/v1/pickup_stops?departure=eq.${slug}&select=id,name,pickup_time,landmark,map_url&order=position`),
     ]);
     if (!departures.length) throw new Error('This departure is unavailable.');
     const trip = departures[0];
+    if (trip.allow_id_upload && typeof pickupIdentity!=='undefined') {
+      byId('idPhotos').hidden=false;
+      renderPassengers();
+    }
     departureTitle = trip.title;
     stops = locations;
     byId('trip').textContent = trip.title;
