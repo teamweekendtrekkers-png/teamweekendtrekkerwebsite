@@ -46,6 +46,7 @@
           traveller(party, i + 1, party.passengers?.[i])).filter(Boolean);
         if (names.length) row.append(document.createElement('br'), `Travelling with ${names.join(', ')}`);
         if (party.boardingId) {
+          if(typeof pickupIdentity!=='undefined') pickupIdentity.viewer(row,party.boardingId,[party.name,...(party.passengers||[])].slice(0,party.people),()=>credentials);
           const printCount = document.createElement('span');
           printCount.className = 'print-count';
           printCount.textContent = ' | Boarded ' + (party.boarded || 0) + ' / ' + party.people;

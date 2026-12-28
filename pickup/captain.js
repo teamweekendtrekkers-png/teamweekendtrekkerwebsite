@@ -88,7 +88,7 @@
       pickupApi.request(`${base}rpc/pickup_get_saved_list_access`, {p_departure: slug})
         .catch(() => undefined),
       pickupApi.request(`${base}pickup_stops?departure=eq.${slug}&select=id,name,pickup_time,landmark,map_url,position&order=position`),
-      pickupApi.request(`${base}pickup_checkins?departure=eq.${slug}&updated_at=not.is.null&select=lead_name,phone,party_size,stop,passenger_names,traveller_genders&order=lead_name`),
+      pickupApi.request(`${base}pickup_checkins?departure=eq.${slug}&updated_at=not.is.null&select=lead_name,phone,party_size,stop,passenger_names,traveller_genders,boarding_id&order=lead_name`),
     ]);
     if (id !== loadId) return;
     if (savedAccess && (savedAccess.saved || accessDeparture !== slug || savedAccess.username !== captainAccess?.username)) {
@@ -144,6 +144,7 @@
             return [name + ' · ' + label];
           });
         if (genderDetails.length) row.append(document.createElement('br'), genderDetails.join(' / '));
+        if(typeof pickupIdentity!=='undefined') pickupIdentity.viewer(row,party.boarding_id,[party.lead_name,...(party.passenger_names||[])].slice(0,party.party_size));
         list.append(row);
       }
       section.append(heading, location, list);

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const server=require('node:http').createServer((req,res)=>{
   const file=req.url.split('?')[0].slice(1);
-  if(!/^(list.html|list.js|offline.js|api.js|password-toggle.js|pickup.css|sw.js)$/.test(file)){
+  if(!/^(list.html|list.js|identity.js|offline.js|api.js|password-toggle.js|pickup.css|sw.js)$/.test(file)){
     res.writeHead(404);return res.end();
   }
   res.setHeader('Content-Type',file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':'text/html');

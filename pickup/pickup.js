@@ -119,6 +119,7 @@
     if (!point) return false;
     byId('checkin').hidden = true;
     byId('checkinComplete').hidden = false;
+    if(typeof pickupIdentity!=='undefined') pickupIdentity.upload(slug,code,[data.name,...(data.passengers||[])].slice(0,data.people));
     linkTripDetails();
     const details = byId('checkinDetails');
     details.textContent = `${data.people} traveller${data.people === 1 ? '' : 's'} · ${point.name} · ${point.pickup_time}`;
