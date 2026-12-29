@@ -63,6 +63,7 @@ const tripsData = {
         originalPrice: 6499,
         image: "images/trips/kannur-theyyam_1792608047757.png",
         batchColor: "violet",
+        cardCoverSmallPhone: "images/device-covers/small-phone/kannur-theyyam/img_1798579275180.png",
         coverSmallPhone: "images/device-covers/small-phone/kannur-theyyam/img_1797000236592.png",
         coverLargePhone: "images/device-covers/large-phone/kannur-theyyam/img_1797000202963.png",
         coverTablet: "images/device-covers/tablet/kannur-theyyam/img_1797000164816.png",
