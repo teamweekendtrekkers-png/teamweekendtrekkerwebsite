@@ -9,6 +9,16 @@ test('festival requires valid schedule and bounds delay',()=>{assert.equal(api.n
 test('festival survives shared homepage normalization',()=>{const settings=require('../js/homepage-settings');const all=JSON.parse(fs.readFileSync(require('path').join(__dirname,'../js/homepage-config.json')));assert.deepEqual(settings.normalize(all).festival,config);});
 
 test('festival fireworks animation is accepted',()=>{assert.equal(api.normalize({...config,animation:'fireworks'}).animation,'fireworks');});
+test('scheduled banner switches exactly at the end and respects master switch',()=>{
+ const nextBanner={...config,id:'auto-trip-coast',enabled:true,endsAt:'2027-01-13T22:00:00+05:30'};
+ const first={...config,id:'first',enabled:true,startsAt:'2026-12-01T00:00:00Z',endsAt:'2026-12-30T22:00:00+05:30',nextBanner};
+ const end=Date.parse(first.endsAt);
+ assert.equal(api.scheduledCampaign(first,end-1).id,'first');
+ assert.equal(api.scheduledCampaign(first,end).id,nextBanner.id);
+ assert.equal(api.scheduledCampaign(first,Date.parse(nextBanner.endsAt)),null);
+ assert.equal(api.scheduledCampaign({...first,enabled:false},end),null);
+ assert.equal(api.scheduledCampaign({...first,nextBanner:null},end),null);
+});
 
 test('automatic campaign follows published details and future open departures only',()=>{
   const dates=require('../js/trip-date-utils');

@@ -34,14 +34,21 @@ function linkedCampaign(c,records,dates,now=new Date()){
   }
   return {...c,title:name.trim(),buttonUrl};
 }
-if(typeof module==='object'&&module.exports){module.exports={normalize,safePath,safeLink,linkedCampaign};return;}
+function scheduledCampaign(raw,now){
+  const current=normalize(raw);
+  if(!current || current.enabled!==true || now<Date.parse(current.startsAt))return null;
+  if(now<Date.parse(current.endsAt))return current;
+  const next=normalize({...current.nextBanner,startsAt:current.endsAt});
+  return next?.enabled===true && next.id.startsWith('auto-trip-') && now<Date.parse(next.endsAt)?next:null;
+}
+if(typeof module==='object'&&module.exports){module.exports={normalize,safePath,safeLink,linkedCampaign,scheduledCampaign};return;}
 const query=new URLSearchParams(location.search);
 const preview=['localhost','127.0.0.1'].includes(location.hostname)&&query.has('festival-preview');
 if(query.has('homePreview')&&!preview)return;
 if(!preview&&!['/','/index.html'].includes(location.pathname))return;
 async function boot(){let raw;try{const embedded=document.getElementById('homepage-initial-config');raw=embedded?JSON.parse(embedded.textContent):await fetch('js/homepage-config.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()});}catch{return;}
-const campaign=normalize(raw.festival);
-if(!campaign || (!preview && (campaign.enabled!==true || Date.now()<Date.parse(campaign.startsAt) || Date.now()>=Date.parse(campaign.endsAt))))return;
+const campaign=preview?normalize(raw.festival):scheduledCampaign(raw.festival,Date.now());
+if(!campaign)return;
 const c=linkedCampaign(campaign,typeof tripsData==='object'?tripsData:null,window.TripDateUtils);
 if(!c)return;
 const emit=(action)=>{if(!preview)document.dispatchEvent(new CustomEvent('twt:festival',{detail:{campaign:c.id,action}}));};
