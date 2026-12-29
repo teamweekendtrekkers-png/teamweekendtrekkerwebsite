@@ -5,15 +5,16 @@ const safePath=v=>typeof v==='string'&&/^(?:images\/)[a-zA-Z0-9_./-]+$/.test(v)&
 const safeLink=v=>typeof v==='string'&&/^(?:trips\/|trips\.html(?:\?|$))[^\s<>"'\\]*$/.test(v)&&!v.split('/').includes('..');
 function normalize(raw){if(!raw||typeof raw!=='object')return null;const c={...raw};if(!safePath(c.image)||!safeLink(c.buttonUrl)||!/^[-\w]{1,80}$/.test(c.id||''))return null;for(const k of ['startsAt','endsAt','countdownAt'])if(!Number.isFinite(Date.parse(c[k])))return null;if(Date.parse(c.endsAt)<=Date.parse(c.startsAt))return null;c.delaySeconds=Math.max(0,Math.min(60,Number(c.delaySeconds)||0));c.animation=['none','sparkles','confetti','fireworks'].includes(c.animation)?c.animation:'none';return c;}
 const coastCampaign='varkala-january-2027';
-function linkedCampaign(c,records){
+function linkedCampaign(c,records,dates,now=new Date()){
+  const auto=c.id.startsWith('auto-trip-');
   const custom=typeof c.title==='string'?c.title.trim():'';
   // Also support Manager 1.117 drafts which shipped with a fixed Varkala headline.
-  if(c.id!==coastCampaign && custom)return c;
+  if(!auto && c.id!==coastCampaign && custom)return c;
   const match=/^trips\/([^/?#]+)\/?([?#].*)?$/.exec(c.buttonUrl);
   if(!match || !records)return null;
   let slug;
   try{slug=decodeURIComponent(match[1]);}catch{return null;}
-  const entry=Object.entries(records).find(([id,t])=>
+  const entry=auto ? [slug,records[slug]] : Object.entries(records).find(([id,t])=>
     id===slug || t?.publicSlug===slug ||
     (Array.isArray(t?.previousSlugs) && t.previousSlugs.includes(slug)));
   const trip=entry?.[1];
@@ -21,6 +22,16 @@ function linkedCampaign(c,records){
   if(typeof name!=='string' || !name.trim())return null;
   const buttonUrl=typeof trip.publicSlug==='string' && /^[a-z0-9_-]+$/i.test(trip.publicSlug)
     ? 'trips/'+trip.publicSlug+'/'+(match[2]||'') : c.buttonUrl;
+  if(auto){
+    if(!safePath(trip.image)||!dates)return null;
+    const departure=range=>range.start.getTime()+(dates.departureMinutes(trip)-330)*60000;
+    const next=dates.getUpcomingDateRanges(trip,now).find(range=>departure(range)>now.getTime());
+    if(!next)return null;
+    const countdownAt=new Date(departure(next)).toISOString();
+    return {...c,title:name.trim(),buttonUrl,image:trip.image,imageAlt:name.trim(),mobileImage:'',
+      festival:next.originalLabel,description:trip.location||'',countdownAt,
+      endsAt:Date.parse(c.endsAt)<departure(next)?c.endsAt:countdownAt};
+  }
   return {...c,title:name.trim(),buttonUrl};
 }
 if(typeof module==='object'&&module.exports){module.exports={normalize,safePath,safeLink,linkedCampaign};return;}
@@ -31,7 +42,7 @@ if(!preview&&!['/','/index.html'].includes(location.pathname))return;
 async function boot(){let raw;try{const embedded=document.getElementById('homepage-initial-config');raw=embedded?JSON.parse(embedded.textContent):await fetch('js/homepage-config.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()});}catch{return;}
 const campaign=normalize(raw.festival);
 if(!campaign || (!preview && (campaign.enabled!==true || Date.now()<Date.parse(campaign.startsAt) || Date.now()>=Date.parse(campaign.endsAt))))return;
-const c=linkedCampaign(campaign,typeof tripsData==='object'?tripsData:null);
+const c=linkedCampaign(campaign,typeof tripsData==='object'?tripsData:null,window.TripDateUtils);
 if(!c)return;
 const emit=(action)=>{if(!preview)document.dispatchEvent(new CustomEvent('twt:festival',{detail:{campaign:c.id,action}}));};
 const key='twt-festival:'+c.id; const daily=':day:'+new Date().toISOString().slice(0,10);function stored(store,suffix){try{return store.getItem(key+suffix)==='1';}catch{return false;}}function remember(store,suffix){try{store.setItem(key+suffix,'1');}catch{}}
@@ -40,7 +51,7 @@ const style=document.createElement('link');style.rel='stylesheet';style.href='cs
 const d=document.createElement('dialog');d.className='festival-dialog';d.setAttribute('aria-labelledby','festival-title');d.setAttribute('aria-describedby','festival-description');
 d.innerHTML='<div class="festival-photo"><img><div class="festival-photo-shade"></div></div><button class="festival-close" aria-label="Close festival announcement">×</button><div class="festival-copy"><span class="festival-label"></span><h2 id="festival-title"></h2><p id="festival-description"></p><p class="festival-offer"></p><div class="festival-clock" aria-label="Festival countdown"><span class="festival-countdown-label"></span><div class="festival-digits"></div></div><a class="festival-cta"></a><div class="festival-dismiss"><button class="festival-later">Maybe later</button><button class="festival-never">Don’t show again</button></div></div>';
 const text=(sel,v)=>d.querySelector(sel).textContent=String(v||'');text('.festival-label',c.festival);text('h2',c.title);text('#festival-description',c.description);text('.festival-offer',[c.priceLabel,c.offer,c.conditions].filter(Boolean).join(' · '));text('.festival-cta',c.buttonLabel);text('.festival-countdown-label',c.countdownLabel);const target=new URL(c.buttonUrl,location.href);target.searchParams.set('utm_source','festival_popup');target.searchParams.set('utm_campaign',c.id);d.querySelector('a').href=target.href;const img=d.querySelector('img');const mobile=matchMedia('(max-width:790px) and (min-height:501px), (max-width:560px)');
-const coastal=c.id===coastCampaign;
+const coastal=c.id===coastCampaign || c.id.startsWith('auto-trip-');
 function updatePhoto(){
   const photo=mobile.matches&&safePath(c.mobileImage)?c.mobileImage:c.image;
   const position=mobile.matches?c.mobileImagePosition:c.imagePosition;
@@ -52,7 +63,7 @@ function updatePhoto(){
     img.style.objectPosition=focus;
   }
   // Keep the shoreline above the waves when the portrait photo fills a wide panel.
-  if(coastal && photo===c.image && focus==='center')img.style.objectPosition='50% 74%';
+  if(c.id===coastCampaign && photo===c.image && focus==='center')img.style.objectPosition='50% 74%';
   img.fetchPriority='low';
 }
 updatePhoto();mobile.addEventListener?.('change',updatePhoto);img.alt=c.imageAlt||'';img.decoding='async';document.body.append(d);

@@ -10,6 +10,23 @@ test('festival survives shared homepage normalization',()=>{const settings=requi
 
 test('festival fireworks animation is accepted',()=>{assert.equal(api.normalize({...config,animation:'fireworks'}).animation,'fireworks');});
 
+test('automatic campaign follows published details and future open departures only',()=>{
+  const dates=require('../js/trip-date-utils');
+  const c={...config,id:'auto-trip-coast',buttonUrl:'trips/coast/',endsAt:'2027-12-31T00:00:00Z'};
+  const coast={title:'New name',publicSlug:'new-link',image:'images/new.jpg',departureTime:'20:00',
+    availableDates:['Jan 15-17, 2027','Jan 1-3, 2027','Jan 8-10, 2027'],
+    soldOutDepartures:['2027-01-01/2027-01-03'],seatCounts:'{"2027-01-08/2027-01-10":0}'};
+  const run=()=>api.linkedCampaign(c,{coast},dates,new Date('2027-01-01T00:00:00Z'));
+  const banner=run();
+  assert.equal(banner.title,coast.title);
+  assert.equal(banner.image,coast.image);
+  assert.equal(banner.buttonUrl,'trips/new-link/');
+  assert.equal(banner.festival,'Jan 15-17, 2027');
+  assert.equal(banner.countdownAt,'2027-01-15T14:30:00.000Z');
+  coast.closedDepartures=['2027-01-15/2027-01-17'];
+  assert.equal(run(),null);
+});
+
 test('linked headlines follow published name changes, including older Varkala drafts',()=>{
   const c={id:'varkala-january-2027',title:'Old headline',buttonUrl:'trips/beach/'};
   const trips={kerala:{publicSlug:'beach',title:'First name'}};
