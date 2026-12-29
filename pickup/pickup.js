@@ -19,7 +19,7 @@
   const call = data => pickupApi.request('/rest/v1/rpc/pickup_group_checkin',
     {p_departure: slug, p_code: code, p_legacy: legacy, ...data});
   let stops = [];
-  let departureTitle;
+  let departureTitle, itineraryUrl;
   let tripDetailsRequested = false;
   let passengerNames = [];
   let genders = [];
@@ -84,21 +84,35 @@
   function linkTripDetails() {
     if (tripDetailsRequested) return;
     tripDetailsRequested = true;
+    const link = byId('checkinTripDetails');
+    if (itineraryUrl) {
+      try {
+        const url = new URL(itineraryUrl);
+        if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password) {
+          link.href = url.href;
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'View itinerary & trip details';
+          return;
+        }
+      } catch { /* Use automatic matching for an invalid override. */ }
+    }
     const catalogue = document.createElement('script');
     catalogue.src = '/js/trips-data.js';
     catalogue.addEventListener('load', () => {
       const normalize = value => value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
       const title = '-' + normalize(departureTitle) + '-';
-      const matches = Object.entries(tripsData).filter(([key, trip]) => {
-        const tripTitle = normalize(trip.title || '');
+      const base = value => normalize(value).replace(/-\d+-days?-\d+-nights?$/, '');
+      const candidates = Object.entries(tripsData).filter(([key, trip]) => {
+        const tripTitle = base(trip.title || '');
         const route = trip.publicSlug || key;
         return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(route) &&
           (('-' + slug + '-').includes('-' + route + '-') ||
             (tripTitle && title.includes('-' + tripTitle + '-')));
       });
+      const named = candidates.filter(([, trip]) => base(trip.title || '') && title.includes('-' + base(trip.title) + '-'));
+      const matches = named.length ? named : candidates;
       if (matches.length !== 1) return;
       const [key, trip] = matches[0];
-      const link = byId('checkinTripDetails');
       link.href = '/trips/' + (trip.publicSlug || key) + '/';
       link.textContent = 'View itinerary & trip details';
     });
@@ -205,7 +219,7 @@
     if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) throw new Error('Open the departure link shared by your captain.');
     await pickupApi.configure();
     const [departures, locations] = await Promise.all([
-      pickupApi.request(`/rest/v1/pickup_departures?slug=eq.${slug}&select=title,departure_date,packing,allow_id_upload`),
+      pickupApi.request(`/rest/v1/pickup_departures?slug=eq.${slug}&select=title,departure_date,packing,allow_id_upload,itinerary_url`),
       pickupApi.request(`/rest/v1/pickup_stops?departure=eq.${slug}&select=id,name,pickup_time,landmark,map_url&order=position`),
     ]);
     if (!departures.length) throw new Error('This departure is unavailable.');
@@ -215,6 +229,7 @@
       renderPassengers();
     }
     departureTitle = trip.title;
+    itineraryUrl = trip.itinerary_url;
     stops = locations;
     byId('trip').textContent = trip.title;
     const travelDate = byId('travelDate');
