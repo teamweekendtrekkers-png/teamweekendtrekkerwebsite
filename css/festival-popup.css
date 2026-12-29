@@ -287,6 +287,7 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='24' fill='none' stroke='%23ffcf8c' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 16h24M6 20h16M14 2v3M4 6l2 2M24 6l-2 2'/%3E%3Cpath d='M7 16a7 7 0 0114 0' fill='%23ffb266'/%3E%3C/svg%3E") no-repeat center;
 }
 .festival-coast .festival-copy h2 { color: #fff8e9; letter-spacing: -.045em; }
+.festival-coast.coast-long-title .festival-copy h2 { font-size: clamp(22px, 3.1vw, 32px); line-height: 1.1; }
 .festival-coast .festival-copy #festival-description { color: #e0f6f0; }
 .festival-coast .festival-offer { color: #8fe6d1; margin-bottom: 10px; }
 .festival-coast .festival-countdown-label { color: #c0ddd9; font-weight: 700; }
@@ -307,6 +308,7 @@
 .festival-coast .festival-close { background: #062e35cb; }
 @media (prefers-reduced-motion: no-preference) {
   .festival-coast.coast-motion[open] { animation: coast-enter .42s cubic-bezier(.2,.75,.3,1) both; }
+  .festival-coast.coast-motion[open] h2 { animation: coast-enter .48s .08s ease-out both; }
   .festival-coast.coast-motion[open] .festival-photo::after { animation: coast-wave 4s ease-in-out both; }
   .festival-coast.coast-motion[open] .festival-digits span { animation: coast-enter .36s .16s ease-out both; }
   .festival-coast.coast-motion[open] .festival-digits span:nth-child(2) { animation-delay: .22s; }
