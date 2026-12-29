@@ -13,14 +13,54 @@ async function boot(){let raw;try{const embedded=document.getElementById('homepa
 const emit=(action)=>{if(!preview)document.dispatchEvent(new CustomEvent('twt:festival',{detail:{campaign:c.id,action}}));};
 const key='twt-festival:'+c.id; const daily=':day:'+new Date().toISOString().slice(0,10);function stored(store,suffix){try{return store.getItem(key+suffix)==='1';}catch{return false;}}function remember(store,suffix){try{store.setItem(key+suffix,'1');}catch{}}
 if(!preview&&(stored(localStorage,':never')||(c.frequency==='daily'?stored(localStorage,daily):stored(sessionStorage,':seen'))))return;
-const style=document.createElement('link');style.rel='stylesheet';style.href='css/festival-popup.css?v=3';const ready=new Promise(resolve=>{style.onload=()=>resolve(true);style.onerror=()=>resolve(false)});document.head.append(style);
+const style=document.createElement('link');style.rel='stylesheet';style.href='css/festival-popup.css?v=4';const ready=new Promise(resolve=>{style.onload=()=>resolve(true);style.onerror=()=>resolve(false)});document.head.append(style);
 const d=document.createElement('dialog');d.className='festival-dialog';d.setAttribute('aria-labelledby','festival-title');d.setAttribute('aria-describedby','festival-description');
 d.innerHTML='<div class="festival-photo"><img><div class="festival-photo-shade"></div></div><button class="festival-close" aria-label="Close festival announcement">×</button><div class="festival-copy"><span class="festival-label"></span><h2 id="festival-title"></h2><p id="festival-description"></p><p class="festival-offer"></p><div class="festival-clock" aria-label="Festival countdown"><span class="festival-countdown-label"></span><div class="festival-digits"></div></div><a class="festival-cta"></a><div class="festival-dismiss"><button class="festival-later">Maybe later</button><button class="festival-never">Don’t show again</button></div></div>';
-const text=(sel,v)=>d.querySelector(sel).textContent=String(v||'');text('.festival-label',c.festival);text('h2',c.title);text('#festival-description',c.description);text('.festival-offer',[c.priceLabel,c.offer,c.conditions].filter(Boolean).join(' · '));text('.festival-cta',c.buttonLabel);text('.festival-countdown-label',c.countdownLabel);const target=new URL(c.buttonUrl,location.href);target.searchParams.set('utm_source','festival_popup');target.searchParams.set('utm_campaign',c.id);d.querySelector('a').href=target.href;const img=d.querySelector('img');const mobile=matchMedia('(max-width:790px) and (min-height:501px), (max-width:560px)');function updatePhoto(){const photo=mobile.matches&&safePath(c.mobileImage)?c.mobileImage:c.image;img.fetchPriority="low";if(!window.ResponsiveImages)img.src=photo;img.style.objectPosition=['top','center','bottom'].includes(c.imagePosition)?c.imagePosition:'center';if(mobile.matches)img.style.objectPosition=['top','center','bottom'].includes(c.mobileImagePosition)?c.mobileImagePosition:'center';if(window.ResponsiveImages)window.ResponsiveImages.set(img,photo,{sizes:'(max-width:520px) calc(100vw - 24px), 450px'});}updatePhoto();mobile.addEventListener?.('change',updatePhoto);img.alt=c.imageAlt||'';img.decoding='async';document.body.append(d);
+const text=(sel,v)=>d.querySelector(sel).textContent=String(v||'');text('.festival-label',c.festival);text('h2',c.title);text('#festival-description',c.description);text('.festival-offer',[c.priceLabel,c.offer,c.conditions].filter(Boolean).join(' · '));text('.festival-cta',c.buttonLabel);text('.festival-countdown-label',c.countdownLabel);const target=new URL(c.buttonUrl,location.href);target.searchParams.set('utm_source','festival_popup');target.searchParams.set('utm_campaign',c.id);d.querySelector('a').href=target.href;const img=d.querySelector('img');const mobile=matchMedia('(max-width:790px) and (min-height:501px), (max-width:560px)');
+const coastal=c.id==='varkala-january-2027';
+function updatePhoto(){
+  const photo=mobile.matches&&safePath(c.mobileImage)?c.mobileImage:c.image;
+  const position=mobile.matches?c.mobileImagePosition:c.imagePosition;
+  const focus=['top','center','bottom'].includes(position)?position:'center';
+  if(window.ResponsiveImages){
+    window.ResponsiveImages.set(img,photo,{sizes:'(max-width:520px) calc(100vw - 24px), 450px',focal:focus});
+  }else{
+    img.src=photo;
+    img.style.objectPosition=focus;
+  }
+  // Keep the shoreline above the waves when the portrait photo fills a wide panel.
+  if(coastal && photo===c.image && focus==='center')img.style.objectPosition='50% 74%';
+  img.fetchPriority='low';
+}
+updatePhoto();mobile.addEventListener?.('change',updatePhoto);img.alt=c.imageAlt||'';img.decoding='async';document.body.append(d);
 let timer,animation,previousOverflow,returnFocus;const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+if(coastal){
+  d.classList.add('festival-coast');
+  if(raw.presentation?.animationsEnabled!==false && !navigator.connection?.saveData && c.animation!=='none'){
+    d.classList.add('coast-motion');
+  }
+}
 function stopEffects(){clearInterval(timer);cancelAnimationFrame(animation);d.querySelector('.festival-particles')?.remove();}
 let clicked=false;function close(){if(d.open)d.close();}d.querySelector('.festival-close').onclick=close;d.querySelector('.festival-later').onclick=close;d.querySelector('.festival-never').onclick=()=>{emit('opt_out');remember(localStorage,':never');close();};d.addEventListener('click',e=>{if(e.target===d)close();});d.addEventListener('close',()=>{if(!clicked)emit('dismiss');stopEffects();mobile.removeEventListener?.('change',updatePhoto);d.remove();document.documentElement.style.overflow=previousOverflow;returnFocus?.focus();});d.querySelector('a').addEventListener('click',()=>{clicked=true;emit('trip_click');close();});
-function tick(){if(Date.now()>=Date.parse(c.endsAt)&&!preview){close();return;}const left=Math.max(0,Math.floor((Date.parse(c.countdownAt)-Date.now())/1000));d.querySelector('.festival-clock').hidden=c.showCountdown!==true||left===0;if(!left)return;const values=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60];const box=d.querySelector('.festival-digits');box.replaceChildren(...values.map((n,i)=>{const cell=document.createElement('span'),strong=document.createElement('strong'),label=document.createElement('small');strong.textContent=String(n).padStart(2,'0');label.textContent=['Days','Hours','Minutes','Seconds'][i];cell.append(strong,label);return cell;}));}
+// Keep the four cells in place so entering the dialog only animates them once.
+const digits=['Days','Hours','Minutes','Seconds'].map(unit=>{
+  const cell=document.createElement('span'),strong=document.createElement('strong'),label=document.createElement('small');
+  label.textContent=unit;
+  cell.append(strong,label);
+  d.querySelector('.festival-digits').append(cell);
+  return strong;
+});
+function tick(){
+  if(Date.now()>=Date.parse(c.endsAt)&&!preview){close();return;}
+  const left=Math.max(0,Math.floor((Date.parse(c.countdownAt)-Date.now())/1000));
+  d.querySelector('.festival-clock').hidden=c.showCountdown!==true||left===0;
+  if(!left)return;
+  const values=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60];
+  digits.forEach((digit,i)=>{
+    const value=String(values[i]).padStart(2,'0');
+    if(digit.textContent!==value)digit.textContent=value;
+  });
+}
 function particles(){if(raw.presentation?.animationsEnabled===false||navigator.connection?.saveData||c.animation==='none'||reduced.matches)return;const canvas=document.createElement('canvas');canvas.className='festival-particles';canvas.setAttribute('aria-hidden','true');const stage=d.querySelector(".festival-photo");stage.append(canvas);const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width=stage.clientWidth,h=canvas.height=stage.clientHeight,start=performance.now(),fireworks=c.animation==='fireworks';const dots=Array.from({length:fireworks?5:30},(_,i)=>({x:w*[.18,.76,.47,.83,.23][i]||Math.random()*w,y:fireworks?h*[.35,.61,.22,.24,.66][i]:Math.random()*h,v:20+Math.random()*35,r:1+Math.random()*2,delay:i*430}));
 let last=-100;
 function frame(now){

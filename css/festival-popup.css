@@ -254,3 +254,72 @@
  .festival-digits span {padding:4px}
  .festival-copy #festival-description {font-size:13px;margin-bottom:4px}
 }
+
+/* Kerala sunset campaign. Keep the standard festival layout for all other IDs. */
+.festival-dialog.festival-coast {
+  background: radial-gradient(ellipse at 90% 0%, #155353, transparent 65%), #062e35;
+  border-color: #d1f4e753;
+}
+.festival-coast::backdrop { background: #021b23bc; }
+.festival-coast .festival-photo { background: #174f51; }
+.festival-coast .festival-photo img { object-fit: cover; }
+.festival-coast .festival-photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 14%;
+  width: 150%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 100' preserveAspectRatio='none'%3E%3Cpath d='M0 50 Q112 -6 225 50 T450 50 T675 50 T900 50 V100 H0Z' fill='%2351d4c3' fill-opacity='.47'/%3E%3Cpath d='M0 65 Q112 10 225 65 T450 65 T675 65 T900 65 V100 H0Z' fill='%23062e35' fill-opacity='.85'/%3E%3C/svg%3E") center/100% 100%;
+  pointer-events: none;
+}
+.festival-coast .festival-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffcf8c;
+  letter-spacing: 1.6px;
+}
+.festival-coast .festival-label::before {
+  content: "";
+  width: 28px;
+  height: 24px;
+  flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='24' fill='none' stroke='%23ffcf8c' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 16h24M6 20h16M14 2v3M4 6l2 2M24 6l-2 2'/%3E%3Cpath d='M7 16a7 7 0 0114 0' fill='%23ffb266'/%3E%3C/svg%3E") no-repeat center;
+}
+.festival-coast .festival-copy h2 { color: #fff8e9; letter-spacing: -.045em; }
+.festival-coast .festival-copy #festival-description { color: #e0f6f0; }
+.festival-coast .festival-offer { color: #8fe6d1; margin-bottom: 10px; }
+.festival-coast .festival-countdown-label { color: #c0ddd9; font-weight: 700; }
+.festival-coast .festival-digits span {
+  background: linear-gradient(#ffffff12, #ffffff06);
+  border-color: #a4e7d53b;
+}
+.festival-coast .festival-digits strong { color: #fff5df; }
+.festival-coast .festival-digits small { color: #c3e7e2; font-size: 11px; }
+.festival-coast .festival-cta {
+  background: linear-gradient(110deg, #ffdc95, #ffa76a);
+  font-size: 16px;
+  box-shadow: 0 5px 16px #001a2433;
+}
+.festival-coast .festival-cta:hover { filter: brightness(1.07); }
+.festival-coast .festival-dismiss button { color: #c4e2dc; font-size: 12px; }
+.festival-coast .festival-dismiss button:hover { text-decoration: underline; }
+.festival-coast .festival-close { background: #062e35cb; }
+@media (prefers-reduced-motion: no-preference) {
+  .festival-coast.coast-motion[open] { animation: coast-enter .42s cubic-bezier(.2,.75,.3,1) both; }
+  .festival-coast.coast-motion[open] .festival-photo::after { animation: coast-wave 4s ease-in-out both; }
+  .festival-coast.coast-motion[open] .festival-digits span { animation: coast-enter .36s .16s ease-out both; }
+  .festival-coast.coast-motion[open] .festival-digits span:nth-child(2) { animation-delay: .22s; }
+  .festival-coast.coast-motion[open] .festival-digits span:nth-child(3) { animation-delay: .28s; }
+  .festival-coast.coast-motion[open] .festival-digits span:nth-child(4) { animation-delay: .34s; }
+  .festival-coast.coast-motion .festival-cta { transition: transform .16s ease, filter .16s ease; }
+  .festival-coast.coast-motion .festival-cta:active { transform: scale(.98); }
+}
+@keyframes coast-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes coast-wave {
+  from { transform: translateX(-32%); }
+  to { transform: translateX(0); }
+}
