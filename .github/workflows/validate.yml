@@ -36,8 +36,6 @@ jobs:
             /js/trip-content-defaults.js
           fetch-depth: 2
           sparse-checkout-cone-mode: false
-      - if: github.event_name == 'push'
-        run: npm install --no-save --ignore-scripts --no-audit --no-fund acorn@8.15.0
       - id: classify
         run: node scripts/publication-mode.cjs
       - if: steps.classify.outputs.mode == 'stage'
@@ -271,9 +269,6 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '22'
-
-    - name: Setup Pages
-      uses: actions/configure-pages@v4
 
     - name: Identify photo inputs
       id: photos

@@ -52,6 +52,11 @@ async function route() {
   const changes=[];
   for (let i=0;i<parts.length-1;i+=2) changes.push([parts[i],parts[i+1]]);
   console.log('Changes since',live,changes.length);
+  // JSON settings and photo-only publishes need no JavaScript parser.
+  if(changes.some(([,name])=>scripts.test(name)) &&
+     changes.every(([,name])=>scripts.test(name)||configs.test(name)||photo.test(name))){
+    execFileSync('npm',['install','--no-save','--ignore-scripts','--no-audit','--no-fund','acorn@8.15.0'],{timeout:20000});
+  }
   return classify(changes,(name,current)=>git('show',(current?'HEAD':live)+':'+name),git('log','-1','--format=%s'));
 }
 module.exports={classify};

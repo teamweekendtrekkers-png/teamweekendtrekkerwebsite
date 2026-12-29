@@ -104,9 +104,33 @@ function prepare(root){
  html=html.replace(/<picture>[^<]*<source[^>]+><img[^>]+class="logo-img"[^>]*><\/picture>/g,
    picture=>picture.replace(/sizes="[^"]*"/g,'sizes="48px"'));
  const data=JSON.stringify(config).replace(/</g,'\\u003c');
+ let early='';
+ if(config.homeLayout==='explorer' && fs.existsSync(path.join(root,'css/explorer.css'))){
+  const covers=['SmallPhone','LargePhone','Tablet','Desktop'].map((slot,i)=>{
+   const src=config.hero.deviceImages?.['cover'+slot]||(i<2&&config.presentation.heroMobileImage)||config.hero.backgroundImage;
+   const size=[640,640,960,1600][i];
+   const fallback=choose(src,size);
+   const avif=manifest[src]?.avif?.find(v=>v.width>=size)?.path;
+   return [avif||fallback,fallback];
+  });
+  // Discover only the active device's photo before catalogue scripts run.
+  const css=fs.readFileSync(path.join(root,'css/explorer.css'),'utf8');
+  early='<style id="explorer-first-style">'+css+'</style>';
+  html=html.replace('</head>',()=>early+'</head>');
+  const hero='<section class="hero homepage-discovery-ready">';
+  html=html.replace(hero,()=>hero+`<script>
+  if(new URLSearchParams(location.search).get('homePreview')!=='classic'){
+    document.body.classList.add('explorer');
+    const [src,fallback]=${JSON.stringify(covers).replace(/</g,'\\u003c')}[innerWidth<390?0:innerWidth<768?1:innerWidth<1100?2:3];
+    const img=new Image();img.className='ex-bg';img.alt='';img.fetchPriority='high';
+    img.dataset.selected=src;img.onerror=()=>{img.onerror=null;if(src!==fallback)img.src=fallback;};
+    document.currentScript.parentElement.prepend(img);img.src=src;
+  }
+  </script>`);
+ }
  const initial=`<!-- INITIAL_HOMEPAGE_START -->
 <link rel="preconnect" href="https://images.teamweekendtrekkers.com">
-${preview?'':firstCardHints(first,manifest)}
+${early||preview?'':firstCardHints(first,manifest)}
 <!-- Discovery hides the fallback hero. Device overrides load through site-presentation. -->
 <style>.homepage :is(.testimonials,.faq-section,.how-it-works,.why-choose-us){content-visibility:auto;contain-intrinsic-size:auto 420px}.hero{background-image:url("${desktop}");background-position:${config.presentation.heroFocalPoint}}@media(max-width:767px){.hero{background-image:url("${mobile}");background-position:${config.presentation.heroMobileFocalPoint}}}</style>
 <script id="homepage-initial-config" type="application/json">${data}</script>

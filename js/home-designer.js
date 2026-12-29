@@ -26,7 +26,8 @@
  const layoutFor=cfg=>['classic','explorer'].includes(preview)?preview:(cfg.homeLayout||'classic');
  let assets;
  function requestAssets(){
-   if(!assets)assets=Promise.all(['css/explorer.css?v=106','js/explorer.js?v=106'].map(path=>new Promise(resolve=>{
+   if(!assets)assets=Promise.all(['css/explorer.css?v=106','js/explorer.js?v=107'].map(path=>new Promise(resolve=>{
+     if(path.startsWith('css/')&&q('#explorer-first-style'))return resolve(true);
      const css=path.startsWith('css/');
      const el=document.createElement(css?'link':'script');
      el.onload=()=>resolve(true);el.onerror=()=>resolve(false);

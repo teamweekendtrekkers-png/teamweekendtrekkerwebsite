@@ -34,7 +34,7 @@
    for(const [label,query] of [['This weekend','when=weekend'],['Long weekends','collection=long'],['All trips','']])
      quick.append(link(label,'trips.html'+(query?'?weekend-trips=1&'+query:'')));
    if(x.quickLinks!==false)content.append(quick);
-   const image=make('img','ex-bg');image.alt='';image.fetchPriority='high';
+   const image=hero.querySelector('img.ex-bg')||make('img','ex-bg');image.alt='';image.fetchPriority='high';
    const mobile=matchMedia('(max-width:767px)');
    const motion=matchMedia('(prefers-reduced-motion: reduce)');
    const toggle=make('button','ex-pause');
@@ -65,7 +65,7 @@
      if(!toggle.hidden&&!paused&&inView&&!document.hidden)timer=setTimeout(()=>{i++;render();},1000*Math.min(15,Math.max(2,Number(x.bannerSeconds)||3)));
    }
    toggle.onclick=()=>{paused=!paused;render();};
-   hero.prepend(image);hero.append(toggle);
+   if(!image.isConnected)hero.prepend(image);hero.append(toggle);
    if(window.IntersectionObserver)new IntersectionObserver(([entry])=>{
      if(inView!==entry.isIntersecting){inView=entry.isIntersecting;render();}
    }).observe(hero);
