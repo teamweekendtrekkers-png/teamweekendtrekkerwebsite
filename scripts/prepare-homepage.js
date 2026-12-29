@@ -104,7 +104,7 @@ function prepare(root){
  html=html.replace(/<picture>[^<]*<source[^>]+><img[^>]+class="logo-img"[^>]*><\/picture>/g,
    picture=>picture.replace(/sizes="[^"]*"/g,'sizes="48px"'));
  const data=JSON.stringify(config).replace(/</g,'\\u003c');
- let early='';
+ let early='',heroHints='';
  if(config.homeLayout==='explorer' && fs.existsSync(path.join(root,'css/explorer.css'))){
   const covers=['SmallPhone','LargePhone','Tablet','Desktop'].map((slot,i)=>{
    const src=config.hero.deviceImages?.['cover'+slot]||(i<2&&config.presentation.heroMobileImage)||config.hero.backgroundImage;
@@ -114,6 +114,10 @@ function prepare(root){
    return [avif||fallback,fallback];
   });
   // Discover only the active device's photo before catalogue scripts run.
+  const media=['(width < 390px)','(390px <= width < 768px)','(768px <= width < 1100px)','(width >= 1100px)'];
+  const {escapeHtml}=require('./generate-trip-pages');
+  heroHints=covers.map(([src],i)=>src.endsWith('.avif')?
+    '<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="'+media[i]+'" href="'+escapeHtml(src)+'">':'').join('\n');
   const css=fs.readFileSync(path.join(root,'css/explorer.css'),'utf8');
   early='<style id="explorer-first-style">'+css+'</style>';
   html=html.replace('</head>',()=>early+'</head>');
@@ -130,7 +134,7 @@ function prepare(root){
  }
  const initial=`<!-- INITIAL_HOMEPAGE_START -->
 <link rel="preconnect" href="https://images.teamweekendtrekkers.com">
-${early||preview?'':firstCardHints(first,manifest)}
+${early?heroHints:preview?'':firstCardHints(first,manifest)}
 <!-- Discovery hides the fallback hero. Device overrides load through site-presentation. -->
 <style>.homepage :is(.testimonials,.faq-section,.how-it-works,.why-choose-us){content-visibility:auto;contain-intrinsic-size:auto 420px}.hero{background-image:url("${desktop}");background-position:${config.presentation.heroFocalPoint}}@media(max-width:767px){.hero{background-image:url("${mobile}");background-position:${config.presentation.heroMobileFocalPoint}}}</style>
 <script id="homepage-initial-config" type="application/json">${data}</script>
