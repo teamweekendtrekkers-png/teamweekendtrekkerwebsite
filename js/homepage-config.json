@@ -716,6 +716,31 @@
     "mobileImagePosition": "center",
     "conditions": "",
     "priceLabel": "",
-    "frequency": "session"
+    "frequency": "session",
+    "nextBanner": {
+      "enabled": true,
+      "id": "auto-trip-varkala-kochi-christmas",
+      "festival": "Jan 13-16, 2027",
+      "title": "",
+      "description": "Kerala",
+      "offer": "",
+      "image": "images/trips/varkala-kochi-christmas_1771675162168.png",
+      "imageAlt": "Varkala, Kochi & Alleppey - Long Weekend Special",
+      "startsAt": "2026-12-30T22:00:00+05:30",
+      "endsAt": "2027-01-13T22:00:00+05:30",
+      "countdownAt": "2027-01-13T22:00:00+05:30",
+      "countdownLabel": "Departure in",
+      "showCountdown": true,
+      "animation": "sparkles",
+      "buttonLabel": "Explore the trip →",
+      "buttonUrl": "trips/varkala-kochi-christmas/",
+      "delaySeconds": 4,
+      "mobileImage": "",
+      "imagePosition": "center",
+      "mobileImagePosition": "center",
+      "conditions": "",
+      "priceLabel": "",
+      "frequency": "session"
+    }
   }
 }
