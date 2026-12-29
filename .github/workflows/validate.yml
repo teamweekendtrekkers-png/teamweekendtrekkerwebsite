@@ -394,9 +394,12 @@ jobs:
             } catch { return false; }
           }
           for (let attempt = 1; attempt <= 2; attempt++) {
-            const head = await github.rest.repos.getCommit({...repo, ref: context.ref.replace('refs/heads/', '')});
+            const [head, alreadyLive] = await Promise.all([
+              github.rest.repos.getCommit({...repo, ref: context.ref.replace('refs/heads/', '')}),
+              isLive()
+            ]);
             if (head.data.sha !== context.sha) throw Error('Newer commit exists. Skipping stale publication.');
-            if (await isLive()) {
+            if (alreadyLive) {
               core.info('Verified exact published revision on the website.');
               await finish();
               return;
@@ -408,8 +411,13 @@ jobs:
             });
             const deployment_id = deployment.id || deployment.status_url?.split('/').pop() || context.sha;
             const deadline = Date.now() + 20 * 60_000;
-            let lastStatus, nextCheck = 0;
+            let lastStatus, nextCheck = 0, confirmedLive = false;
             while (Date.now() < deadline) {
+              // A slow CDN must not block polling the authoritative Pages status.
+              if (Date.now() >= nextCheck) {
+                nextCheck = Date.now() + 30000;
+                isLive().then(ok => { if (ok) confirmedLive = true; });
+              }
               await pause();
               let status;
               try {
@@ -421,11 +429,10 @@ jobs:
               }
               if (status !== lastStatus) core.info('GitHub Pages status: ' + status);
               lastStatus = status;
-              if (status === 'succeed' || (Date.now() >= nextCheck && await isLive())) {
+              if (status === 'succeed' || confirmedLive) {
                 await finish();
                 return;
               }
-              if (Date.now() >= nextCheck) nextCheck = Date.now() + 30000;
               if (['deployment_cancelled','artifact_failed','artifact_not_found','artifact_too_large'].includes(status)) {
                 throw Error('GitHub Pages reported ' + status);
               }

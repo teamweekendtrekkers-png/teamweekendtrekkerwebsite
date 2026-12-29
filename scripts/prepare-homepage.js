@@ -70,7 +70,8 @@ function primeHomepage(html,config,manifest,first,preview=''){
    return '<source type="image/avif" media="'+(i?'(390px &lt;= width &lt; 768px)':'(width &lt; 390px)')+'" sizes="'+sizes+'" srcset="'+candidates+'">';
   }).join('');
   const sources=avif+photos.deviceSources(first,{placement:'card',sizes});
-  const image='<img '+photos.attributes(imagePath(first),first.cardFocalPoint,{sizes})+' fetchpriority="high" decoding="async" alt="">';
+  const priority=config.homeLayout==='explorer'?'low':'high';
+  const image='<img '+photos.attributes(imagePath(first),first.cardFocalPoint,{sizes})+' fetchpriority="'+priority+'" decoding="async" alt="">';
   const card='<article class="trip-card discovery-card" aria-busy="true" data-initial-trip="'+esc(first.id)+'" style="min-height:510px"><div class="trip-image">'+(sources?'<picture>'+sources+image+'</picture>':image)+'</div><div class="trip-content"><h3>'+esc(first.cardTitle||first.title)+'</h3></div></article>';
   html=html.replace('<div class="loading-placeholder">Loading adventures...</div>',()=>card);
  }
