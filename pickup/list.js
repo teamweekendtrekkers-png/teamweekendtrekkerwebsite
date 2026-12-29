@@ -23,6 +23,20 @@
     const boarding = parties.some(party => party.boardingId);
     const boarded = parties.reduce((sum, party) => sum + (party.boarded || 0), 0);
     el('total').textContent = boarding ? `${boarded} of ${total} boarded` : `${total} travellers checked in`;
+    // Count the whole departure, even when only waiting parties are visible.
+    const counts = {man: 0, woman: 0, 'non-binary': 0, missing: 0};
+    for (const party of parties) {
+      for (let index = 0; index < party.people; index++) {
+        const value = party.genders?.[index];
+        counts[genderLabels.has(value) ? value : 'missing']++;
+      }
+    }
+    if (total) {
+      const summary = [`Men ${counts.man}`, `Women ${counts.woman}`];
+      if (counts['non-binary']) summary.push(`Non-binary ${counts['non-binary']}`);
+      if (counts.missing) summary.push(`Not provided ${counts.missing}`);
+      el('total').textContent += ' · ' + summary.join(' · ');
+    }
     el('boardingFilter').hidden = !boarding;
     const waitingOnly = boarding && el('waitingOnly').checked;
     const items = data.stops.flatMap(stop => {

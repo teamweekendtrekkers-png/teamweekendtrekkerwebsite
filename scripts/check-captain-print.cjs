@@ -4,11 +4,12 @@ const assert=require('node:assert/strict');
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||undefined});
  try {
  const page=await browser.newPage({viewport:{width:360,height:760}});
- await page.route('**/api.js',route=>route.fulfill({contentType:'application/javascript',body:`window.pickupApi={configure:async()=>{},request:async()=>({title:'Sample',date:'2030-01-01',stops:[{name:'Stop',parties:[{name:'Sample traveller',people:1,phone:'0000000000',balancePaise:50000,boardingId:'sample',boarded:0}]}]})}`}));
+ await page.route('**/api.js',route=>route.fulfill({contentType:'application/javascript',body:`window.pickupApi={configure:async()=>{},request:async()=>({title:'Sample',date:'2030-01-01',stops:[{name:'Stop',parties:[{name:'Sample traveller',people:4,genders:['woman','man','non-binary'],phone:'0000000000',balancePaise:50000,boardingId:'sample',boarded:0}]}]})}`}));
  await page.goto(require('node:url').pathToFileURL(require('node:path').resolve('pickup/list.html')).href);
  await page.fill('#username','sampleuser');await page.fill('#listPassword','example');
  await page.click('#access button[type=submit],#access button:not([type])');
  await page.waitForSelector('#captainDetails',{timeout:3000});
+ assert.match(await page.innerText('#total'),/Men 1 · Women 1 · Non-binary 1 · Not provided 1/);
  await page.evaluate(()=>window.dispatchEvent(new Event('offline')));
  await page.context().setOffline(true);
  await page.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Offline'),null,{timeout:3000});
