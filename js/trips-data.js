@@ -787,9 +787,10 @@ const tripsData = {
         isActive: false,
     },
     "varkala-kochi-christmas": {
-        publicSlug: "varkala-kochi-christmas",
+        publicSlug: "varkala-kochi-allepey",
         departureTime: "22:00",
-        title: "Varkala, Kochi & Alleppey - Christmas Weekend Special ",
+        previousSlugs: ["varkala-kochi-christmas"],
+        title: "Varkala, Kochi & Alleppey - Long Weekend Special ",
         location: "Kerala",
         badge: "Long Weekend Special ",
         featured: true,
