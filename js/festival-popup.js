@@ -36,7 +36,7 @@ if(!c)return;
 const emit=(action)=>{if(!preview)document.dispatchEvent(new CustomEvent('twt:festival',{detail:{campaign:c.id,action}}));};
 const key='twt-festival:'+c.id; const daily=':day:'+new Date().toISOString().slice(0,10);function stored(store,suffix){try{return store.getItem(key+suffix)==='1';}catch{return false;}}function remember(store,suffix){try{store.setItem(key+suffix,'1');}catch{}}
 if(!preview&&(stored(localStorage,':never')||(c.frequency==='daily'?stored(localStorage,daily):stored(sessionStorage,':seen'))))return;
-const style=document.createElement('link');style.rel='stylesheet';style.href='css/festival-popup.css?v=5';const ready=new Promise(resolve=>{style.onload=()=>resolve(true);style.onerror=()=>resolve(false)});document.head.append(style);
+const style=document.createElement('link');style.rel='stylesheet';style.href='css/festival-popup.css?v=6';const ready=new Promise(resolve=>{style.onload=()=>resolve(true);style.onerror=()=>resolve(false)});document.head.append(style);
 const d=document.createElement('dialog');d.className='festival-dialog';d.setAttribute('aria-labelledby','festival-title');d.setAttribute('aria-describedby','festival-description');
 d.innerHTML='<div class="festival-photo"><img><div class="festival-photo-shade"></div></div><button class="festival-close" aria-label="Close festival announcement">×</button><div class="festival-copy"><span class="festival-label"></span><h2 id="festival-title"></h2><p id="festival-description"></p><p class="festival-offer"></p><div class="festival-clock" aria-label="Festival countdown"><span class="festival-countdown-label"></span><div class="festival-digits"></div></div><a class="festival-cta"></a><div class="festival-dismiss"><button class="festival-later">Maybe later</button><button class="festival-never">Don’t show again</button></div></div>';
 const text=(sel,v)=>d.querySelector(sel).textContent=String(v||'');text('.festival-label',c.festival);text('h2',c.title);text('#festival-description',c.description);text('.festival-offer',[c.priceLabel,c.offer,c.conditions].filter(Boolean).join(' · '));text('.festival-cta',c.buttonLabel);text('.festival-countdown-label',c.countdownLabel);const target=new URL(c.buttonUrl,location.href);target.searchParams.set('utm_source','festival_popup');target.searchParams.set('utm_campaign',c.id);d.querySelector('a').href=target.href;const img=d.querySelector('img');const mobile=matchMedia('(max-width:790px) and (min-height:501px), (max-width:560px)');
@@ -87,12 +87,41 @@ function tick(){
 }
 function particles(){if(raw.presentation?.animationsEnabled===false||navigator.connection?.saveData||c.animation==='none'||reduced.matches)return;const canvas=document.createElement('canvas');canvas.className='festival-particles';canvas.setAttribute('aria-hidden','true');const stage=d.querySelector(".festival-photo");stage.append(canvas);const ctx=canvas.getContext('2d');if(!ctx)return;const w=canvas.width=stage.clientWidth,h=canvas.height=stage.clientHeight,start=performance.now(),fireworks=c.animation==='fireworks';const dots=Array.from({length:fireworks?5:30},(_,i)=>({x:w*[.18,.76,.47,.83,.23][i]||Math.random()*w,y:fireworks?h*[.35,.61,.22,.24,.66][i]:Math.random()*h,v:20+Math.random()*35,r:1+Math.random()*2,delay:i*430}));
 let last=-100;
+// Brief glints of sunset and reflected light. Keep the horizon unobstructed.
+const sky=['#ffe6a1','#ffab87','#fff9d9'];
+const water=['#83fff0','#7ad8ff','#fff1ac'];
+function glint(p,i,elapsed){
+ const reflection=i%3===0;
+ const x=p.x+Math.sin(elapsed/760+i)*6;
+ const y=reflection ? .83*h+p.y*.16-elapsed*.001 : p.y*.53-elapsed*.007;
+ const intensity=(1+Math.cos(elapsed/305+i*1.8))/2;
+ const size=p.r*(.6+intensity);
+ ctx.globalAlpha=Math.max(0,Math.min(1,elapsed/350,(3000-elapsed)/630))*intensity*.94;
+ const palette=reflection ? water : sky;
+ ctx.fillStyle=palette[Math.floor(i/3)%palette.length];
+ ctx.beginPath();
+ if(reflection){
+   ctx.ellipse(x,y,size*1.6,size*.32,0,0,Math.PI*2);
+ }else{
+   ctx.moveTo(x,y-size*1.6);
+   for(const [dx,dy] of [[1,0],[0,1.6],[-1,0],[0,-1.6]]){
+     ctx.quadraticCurveTo(x,y,x+dx*size,y+dy*size);
+   }
+ }
+ ctx.fill();
+}
 function frame(now){
  const elapsed=now-start;
  if(elapsed>3000||document.hidden){canvas.remove();return;}
  if(now-last<32){animation=requestAnimationFrame(frame);return;}
  last=now;
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#f7d58a';for(const p of dots){if(fireworks){
+ ctx.clearRect(0,0,w,h);
+ if(coastal && c.animation==='sparkles'){
+   dots.forEach((p,i)=>glint(p,i,elapsed));
+   animation=requestAnimationFrame(frame);
+   return;
+ }
+ ctx.fillStyle='#f7d58a';for(const p of dots){if(fireworks){
  const t=(elapsed-p.delay)/1050;
  if(t<0||t>=1)continue;
  const radius=Math.min(w,h)*.24*(1-(1-t)**3);

@@ -269,7 +269,7 @@
   inset: auto 0 -1px;
   height: 14%;
   width: 150%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 100' preserveAspectRatio='none'%3E%3Cpath d='M0 50 Q112 -6 225 50 T450 50 T675 50 T900 50 V100 H0Z' fill='%2351d4c3' fill-opacity='.47'/%3E%3Cpath d='M0 65 Q112 10 225 65 T450 65 T675 65 T900 65 V100 H0Z' fill='%23062e35' fill-opacity='.85'/%3E%3C/svg%3E") center/100% 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 100' preserveAspectRatio='none'%3E%3ClinearGradient id='surf'%3E%3Cstop stop-color='%2334dfd4'/%3E%3Cstop offset='.47' stop-color='%23ffdf91'/%3E%3Cstop offset='1' stop-color='%2334dfd4'/%3E%3C/linearGradient%3E%3Cpath d='M0 50 Q112 -6 225 50 T450 50 T675 50 T900 50 V100 H0Z' fill='url(%23surf)' fill-opacity='.7'/%3E%3Cpath d='M0 65 Q112 10 225 65 T450 65 T675 65 T900 65 V100 H0Z' fill='%23062e35' fill-opacity='.85'/%3E%3C/svg%3E") center/100% 100%;
   pointer-events: none;
 }
 .festival-coast .festival-label {
@@ -298,7 +298,7 @@
 .festival-coast .festival-digits strong { color: #fff5df; }
 .festival-coast .festival-digits small { color: #c3e7e2; font-size: 11px; }
 .festival-coast .festival-cta {
-  background: linear-gradient(110deg, #ffdc95, #ffa76a);
+  background: linear-gradient(110deg, #ffe29c, #ffbb75 60%, #ff9780);
   font-size: 16px;
   box-shadow: 0 5px 16px #001a2433;
 }
@@ -309,6 +309,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .festival-coast.coast-motion[open] { animation: coast-enter .42s cubic-bezier(.2,.75,.3,1) both; }
   .festival-coast.coast-motion[open] h2 { animation: coast-enter .48s .08s ease-out both; }
+  .festival-coast.coast-motion[open] .festival-cta { animation: coast-glow 1.9s .6s ease-out; }
   .festival-coast.coast-motion[open] .festival-photo::after { animation: coast-wave 4s ease-in-out both; }
   .festival-coast.coast-motion[open] .festival-digits span { animation: coast-enter .36s .16s ease-out both; }
   .festival-coast.coast-motion[open] .festival-digits span:nth-child(2) { animation-delay: .22s; }
@@ -324,4 +325,7 @@
 @keyframes coast-wave {
   from { transform: translateX(-32%); }
   to { transform: translateX(0); }
+}
+@keyframes coast-glow {
+  45% { box-shadow: 0 3px 22px #ffb87460; }
 }
