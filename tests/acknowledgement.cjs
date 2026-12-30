@@ -24,6 +24,8 @@ const path=require('node:path');
  await p.getByText(/not open/).waitFor();
  enabled=true;await p.reload();
  await p.emulateMedia({reducedMotion:'reduce'});
+ // The departure request can finish after reload. Wait for the rendered form.
+ await p.locator('#points input').nth(4).waitFor({state:'visible',timeout:5000});
  assert.equal(await p.locator('#points input:visible').count(),5);
  assert.doesNotMatch(await p.innerText('#date'),/version/i);
  const height=await p.locator('#points').evaluate(e=>e.offsetHeight);
