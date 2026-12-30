@@ -30,7 +30,7 @@ function buildCatalog(root, mail) {
     if (mail) mail[id] = {
       photo: encodeURI(emailPhoto(trip)), slug: trip.publicSlug || id,
       stops: dates.pickupPoints(trip, context.pickupDefaults).map(p => ({
-        name:p.name.trim(), map:p.mapLink || ''
+        name:p.name.trim(), map:(p.mapLink || '').trim()
       }))
     };
     trips[id] = {maxTravellers, pickupPoints, title: trip.title.trim(), location: trip.location || '', price, active: trip.isActive !== false,
