@@ -21,12 +21,13 @@ header h1{max-width:28rem;letter-spacing:-.025em}
 progress{appearance:none;width:100%;height:7px;border:none;border-radius:8px;overflow:hidden;background:#d7e7df;accent-color:#087267}
 progress::-webkit-progress-bar{background:#d7e7df}
 progress::-webkit-progress-value{background:#087267}
-#points .point{display:block;scroll-margin-top:7rem;box-shadow:0 4px 12px #10353008;padding:0;margin:.5rem 0;cursor:default}
+#points .point{display:grid;grid-template-columns:46px minmax(0,1fr);gap:0;scroll-margin-top:7rem;box-shadow:0 4px 12px #10353008;padding:0;margin:.5rem 0;cursor:default}
+#points .point button{padding-left:0}
 #points button{display:flex;align-items:center;gap:.65rem;line-height:1.25;text-align:left;background:none;color:inherit;margin:0;padding:.7rem;min-height:3.4rem}
 #points button:after{content:'+';font-size:1.35rem;margin-left:auto;color:#12665b}
 #points button[aria-expanded=true]:after{content:'−'}
 #points .point:has(:checked) .number{background:#12665b;color:white}
-#points article>div{padding:0 1rem 1rem}
+#points article>div{grid-column:1/-1;padding:0 1rem 1rem}
 .number{flex:none;white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){#points article>div{animation:rise .18s ease-out}}
 @media(max-width:540px){main{padding:.75rem}header{padding:1rem 1rem 4rem}h1{font-size:1.32rem}#terms>p{margin-bottom:0}#progress{padding:0 0 .4rem}}
@@ -34,7 +35,8 @@ progress::-webkit-progress-value{background:#087267}
 .point:nth-child(4n+2) .number{background:#ffedc1;color:#74430b}
 .point:nth-child(4n+3) .number{background:#ffded2;color:#8d3217}
 .point:nth-child(4n) .number{background:#e8e3ff;color:#50378e}
-.read{display:flex;gap:.65rem;align-items:center;font-size:.93rem;font-weight:650;border-top:1px solid #d9e4df;margin:.9rem 0 -.4rem;padding-top:.6rem;min-height:2rem;color:#075952;cursor:pointer}
+.read{display:grid;place-items:center;margin:0;cursor:pointer}
+.read input[type=checkbox]{margin:0;cursor:pointer}
 #details{scroll-margin-top:7rem}
 #details h2{margin:0;font-size:1.25rem}
 #send{min-height:3.25rem;border-radius:14px}
@@ -60,7 +62,7 @@ button:disabled{opacity:.65}
 [hidden]{display:none!important}
 @media print{button,#status{display:none}.point{break-inside:avoid}}
 </style>
-<script defer src="api.js"></script><script defer src="acknowledge.js?v=20261230d"></script>
+<script defer src="api.js"></script><script defer src="acknowledge.js?v=20261230e"></script>
 </head><body><main>
 <header><small>TRIP ACKNOWLEDGEMENT</small><h1 id="title">Trip guidelines</h1><p id="date"></p>
 <svg viewBox="0 0 360 76" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
@@ -71,7 +73,7 @@ button:disabled{opacity:.65}
 <path d="M-400 59Q-175 97 0 64Q60 47 147 67T360 65V76H-400" fill="#ffe4b1"/>
 </svg></header>
 <form hidden id="terms">
-<p>Tap a heading to read and confirm. Each adult completes this form separately.</p>
+<p>Tap + to read the details. Tick each point you understand. Each adult completes this form separately.</p>
 <div id="progress"><strong id="count" role="status"></strong><button id="jump" type="button"></button><progress id="meter" aria-label="Points confirmed"></progress></div>
 <div id="points"></div>
 <section id="details"><h2>Your details</h2>

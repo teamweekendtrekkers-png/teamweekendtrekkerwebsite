@@ -39,12 +39,13 @@
       copy.textContent = titled?point.slice(split+3):point;
       const read = document.createElement('label');
       read.className = 'read';
-      read.append(input,'I understand this point');
+      read.append(input);
       heading.id = 'topic-'+i;
       copy.id = 'body-'+i;
-      input.setAttribute('aria-describedby',heading.id+' '+copy.id);
-      panel.append(copy,read);
-      label.append(heading,panel);
+      input.setAttribute('aria-label','I understand: '+heading.textContent);
+      input.setAttribute('aria-describedby',copy.id);
+      panel.append(copy);
+      label.append(read,heading,panel);
       el('points').append(label);
       return input;
     });
@@ -62,17 +63,12 @@
         el('topic-'+i).setAttribute('aria-expanded',String(c===next));
       });
     }
-    checks.forEach((c,i)=>c.addEventListener('change',()=>{
-      update();
-      el('topic-'+i).firstElementChild.textContent=c.checked?'✓':String(i+1).padStart(2,'0');
-      if(c.checked) advance();
-    }));
+    checks.forEach(c=>c.addEventListener('change',update));
     update();
     function advance() {
       const next = checks.find(c=>!c.checked);
-      expand(next);
       const target = next?.closest('article') || el('details');
-      (next ? target.querySelector('button') : el('name')).focus({preventScroll:true});
+      (next || el('name')).focus({preventScroll:true});
       target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     };
     el('jump').onclick = advance;
