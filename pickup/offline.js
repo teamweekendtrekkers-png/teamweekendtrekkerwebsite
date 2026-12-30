@@ -49,16 +49,34 @@
     };
     line('h2',data.title + ' · ' + data.date);
     line('p','Read-only · Saved ' + new Date(data.savedAt).toLocaleString() + '. Sign in online for changes.');
+    const search = line('input','');
+    search.type = 'search';
+    search.autocomplete = 'off';
+    search.placeholder = 'Search name or phone';
+    search.setAttribute('aria-label', search.placeholder);
+    const count = line('p','');
+    count.setAttribute('role','status');
+    const entries = [];
     for (const stop of data.stops) {
-      line('h3',[stop.name,stop.time,stop.landmark].filter(Boolean).join(' · '));
+      const heading = line('h3',[stop.name,stop.time,stop.landmark].filter(Boolean).join(' · '));
       for (const p of stop.parties) {
         const row = line('p',[p.name,...(p.passengers || [])].join(', ') + ' · ' + (p.boarded || 0) + '/' + p.people + ' boarded · ');
         const call = document.createElement('a');
         call.href = 'tel:' + p.phone.replace(/[^0-9+]/g,'');
         call.textContent = p.phone;
         row.append(call);
+        entries.push({row,heading,p});
       }
     }
+    search.addEventListener('input', () => {
+      let shown = 0;
+      for (const entry of entries) entry.heading.hidden = true;
+      for (const {row,heading,p} of entries) {
+        row.hidden = !window.matchesTraveller(p,search.value.trim());
+        if (!row.hidden) { heading.hidden = false; shown++; }
+      }
+      count.textContent = shown ? shown + ' groups shown' : 'No matching travellers.';
+    });
     el('snapshotForm').hidden = true;
     el('hideRows').hidden = false;
   }

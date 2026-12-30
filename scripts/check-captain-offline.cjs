@@ -38,6 +38,10 @@ const server=require('node:http').createServer((req,res)=>{
   assert.match(await page.textContent('#savedRows'),/Dummy traveller/);
   assert.doesNotMatch(await page.textContent('#savedRows'),/confidential/);
   assert.equal(await page.locator('#savedRows button').count(),0);
+  await page.fill('#savedRows input','absent');
+  assert(await page.locator('#savedRows a').isHidden());
+  await page.fill('#savedRows input','dummy');
+  assert(await page.locator('#savedRows a').isVisible());
   await page.click('#hideRows');
   assert.equal(await page.textContent('#savedRows'),'');
   page.on('dialog',d=>d.accept());

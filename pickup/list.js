@@ -15,6 +15,41 @@
     return (name || 'Traveller ' + (index + 1)) + ' (' + gender + ')';
   }
 
+  const normalize = value => String(value || '').normalize('NFKD').toLowerCase()
+    .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]/gu, '');
+  window.matchesTraveller = (party, query) => !query ||
+    [party.name, ...(party.passengers || []), party.phone].some(value => normalize(value).includes(normalize(query)));
+
+  let rows = new Map();
+  function filterList(printing = false) {
+    if (!manifest) return;
+    const query = printing ? '' : el('findTraveller').value.trim();
+    const stop = printing ? '' : el('pickupStop').value;
+    const waiting = !printing && !el('boardingFilter').hidden && el('waitingOnly').checked;
+    let shown = 0;
+    for (const [party, ref] of rows) {
+      const hide = (stop !== '' && ref.stop !== stop) ||
+        (waiting && party.boarded >= party.people) || !window.matchesTraveller(party, query);
+      ref.row.hidden = hide;
+      if (ref.detail) ref.detail.hidden = hide;
+      if (!hide) shown++;
+    }
+    for (const section of el('groups').children) section.hidden = !section.querySelector('li:not([hidden])');
+    el('captainDetails').hidden = !el('captainDetailRows').querySelector('li:not([hidden])');
+    el('matches').textContent = shown ? shown + ' of ' + rows.size + ' groups shown' :
+      !rows.size ? 'No check-ins yet.' : waiting && !query && !stop ? 'Everyone on the list has boarded.' :
+      'No matching travellers. Reset to see everyone.';
+  }
+  function clearFilters() {
+    el('findTraveller').value = '';
+    el('pickupStop').value = '';
+    el('waitingOnly').checked = false;
+    filterList();
+  }
+  el('findTraveller').addEventListener('input', () => filterList());
+  el('pickupStop').addEventListener('change', () => filterList());
+  el('clearRoster').addEventListener('click', clearFilters);
+
   function render(data) {
     manifest = data;
     el('tripLabel').textContent = `${data.date} · ${data.title}`;
@@ -37,11 +72,17 @@
       if (counts.missing) summary.push(`Not provided ${counts.missing}`);
       el('total').textContent += ' · ' + summary.join(' · ');
     }
+    if (boarding) el('total').textContent += ' · ' + (total - boarded) + ' waiting';
     el('boardingFilter').hidden = !boarding;
-    const waitingOnly = boarding && el('waitingOnly').checked;
-    const items = data.stops.flatMap(stop => {
-      const visible = waitingOnly ? stop.parties.filter(party => party.boarded < party.people) : stop.parties;
+    rows.clear();
+    const picker = el('pickupStop');
+    const previous = picker.value;
+    picker.replaceChildren(new Option('All pickups',''));
+    const items = data.stops.flatMap((stop, index) => {
+      const visible = stop.parties;
       if (!visible.length) return [];
+      const key = JSON.stringify([stop.name,stop.time,stop.landmark,index]);
+      picker.add(new Option(stop.name + (stop.time ? ' · ' + stop.time : ''), key, false, previous === key));
       const section = document.createElement('section');
       const title = document.createElement('h3');
       const detail = document.createElement('p');
@@ -52,10 +93,13 @@
       detail.textContent = [stop.time, stop.landmark].filter(Boolean).join(' · ');
       for (const party of visible) {
         const row = document.createElement('li');
+        rows.set(party,{row,stop:key});
         const call = document.createElement('a');
         call.href = `tel:${party.phone.replace(/[^0-9+]/g, '')}`;
         call.textContent = `Call ${party.phone}`;
-        row.append(`${traveller(party, 0, party.name)} · ${party.people} travelling · `, call);
+        const lead = document.createElement("strong");
+        lead.textContent = traveller(party, 0, party.name);
+        row.append(lead, ` · ${party.people} travelling · `, call);
         const names = Array.from({length: party.people - 1}, (_, i) =>
           traveller(party, i + 1, party.passengers?.[i])).filter(Boolean);
         if (names.length) row.append(document.createElement('br'), `Travelling with ${names.join(', ')}`);
@@ -67,6 +111,11 @@
           row.append(line);
         }
         if (party.boardingId) {
+          const badge = document.createElement('span');
+          const remaining = party.people - (party.boarded || 0);
+          badge.className = remaining ? 'boardingBadge waiting' : 'boardingBadge';
+          badge.textContent = remaining ? remaining + ' waiting' : 'Boarded';
+          row.prepend(badge);
           if(typeof pickupIdentity!=='undefined') pickupIdentity.viewer(row,party.boardingId,[party.name,...(party.passengers||[])].slice(0,party.people),()=>credentials);
           const printCount = document.createElement('span');
           printCount.className = 'print-count';
@@ -98,11 +147,6 @@
       section.append(title, detail, list);
       return section;
     });
-    if (waitingOnly && !items.length) {
-      const message = document.createElement('p');
-      message.textContent = 'Everyone on the list has boarded.';
-      items.push(message);
-    }
     el('groups').replaceChildren(...items);
     const formatter = new Intl.NumberFormat('en-IN', {style: 'currency', currency: 'INR'});
     const details = [];
@@ -123,11 +167,12 @@
         name.textContent = party.name;
         row.append(name);
         for (const line of lines) row.append(document.createElement('br'), line);
+        rows.get(party).detail = row;
         details.push(row);
       }
     }
     el('captainDetailRows').replaceChildren(...details);
-    el('captainDetails').hidden = !details.length;
+    filterList();
     el('access').hidden = true;
     el('manifest').hidden = false;
     globalThis.rosterVault?.online(data);
@@ -138,6 +183,10 @@
     revision++;
     credentials = null;
     manifest = null;
+    rows.clear();
+    clearFilters();
+    el('pickupStop').replaceChildren();
+    el('matches').textContent = '';
     globalThis.rosterVault?.reset();
     el('waitingOnly').checked = false;
     el('access').reset();
@@ -196,7 +245,7 @@
     }
   }
 
-  el('waitingOnly').addEventListener('change', () => { if (manifest) render(manifest); });
+  el('waitingOnly').addEventListener('change', () => filterList());
 
   el('access').addEventListener('submit', event => {
     event.preventDefault();
@@ -206,12 +255,11 @@
   });
   el('printRoster')?.addEventListener('click', () => {
     if (!manifest) return;
-    const filter = el('waitingOnly');
-    const prior = filter.checked;
-    filter.checked = false;
-    render(manifest);
-    try { window.print(); } finally { filter.checked = prior; render(manifest); }
+    filterList(true);
+    try { window.print(); } finally { filterList(); }
   });
+  window.addEventListener('beforeprint', () => filterList(true));
+  window.addEventListener('afterprint', () => filterList());
   function connectivity() {
     if (!manifest) return;
     const offline = navigator.onLine === false;
