@@ -10,7 +10,37 @@
 body{font:1rem/1.55 system-ui,sans-serif;color:#163b31;background:#f5f8f5;margin:0}
 main{max-width:40rem;margin:auto;padding:1rem;overflow-wrap:anywhere}
 h1{font-size:1.6rem;line-height:1.2;margin:.5rem 0}
-header{border-top:4px solid #12665b;padding-top:.8rem}
+header{position:relative;isolation:isolate;overflow:hidden;padding:1.4rem 1.25rem 4.5rem;background:linear-gradient(125deg,#063d40,#096967);color:white;border-radius:22px}
+header small{color:#ffe29a;font-size:.72rem;letter-spacing:.14em}
+header p{margin:0;font-size:.88rem}
+header svg{position:absolute;bottom:0;right:0;width:100%;height:76px;z-index:-1}
+header h1{max-width:28rem;letter-spacing:-.025em}
+#terms{max-width:none;display:block}
+#progress{position:sticky;top:0;z-index:2;background:#f5f8f5;padding:.4rem 0 .8rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.88rem}
+#jump{background:transparent;color:#075952;width:auto;margin:0;text-decoration:underline;text-underline-offset:4px}
+progress{appearance:none;width:100%;height:7px;border:none;border-radius:8px;overflow:hidden;background:#d7e7df;accent-color:#087267}
+progress::-webkit-progress-bar{background:#d7e7df}
+progress::-webkit-progress-value{background:#087267}
+#points .point{display:block;scroll-margin-top:7rem;box-shadow:0 4px 12px #10353008}
+.point h3{font-size:1.06rem;display:flex;align-items:center;gap:.65rem;margin:0 0 .65rem;line-height:1.25}
+.number{font-size:.85rem;background:#c9f2e8;color:#005348;border-radius:12px;padding:.55rem .7rem}
+.point:nth-child(4n+2) .number{background:#ffedc1;color:#74430b}
+.point:nth-child(4n+3) .number{background:#ffded2;color:#8d3217}
+.point:nth-child(4n) .number{background:#e8e3ff;color:#50378e}
+.read{display:flex;gap:.65rem;align-items:center;font-size:.93rem;font-weight:650;border-top:1px solid #d9e4df;margin:.9rem 0 -.4rem;padding-top:.6rem;min-height:2rem;color:#075952;cursor:pointer}
+#details{scroll-margin-top:7rem}
+#details h2{margin:0;font-size:1.25rem}
+#send{min-height:3.25rem;border-radius:14px}
+#status:empty{display:none}
+@keyframes rise{from{transform:translateY(18px)}}
+@keyframes tick{50%{transform:scale(1.16)}}
+@media(prefers-reduced-motion:no-preference){
+header circle{animation:rise 1s ease-out}
+.point{transition:background .2s,border-color .2s}
+.point input:checked{animation:tick .25s ease-out}
+progress::-webkit-progress-value{transition:width .28s}
+#receipt{animation:rise .3s ease-out}
+}
 small{color:#36594e;font-weight:650}
 label{display:block;margin:.8rem 0}
 .point,section{background:white;border:1px solid #ccddd5;border-radius:16px;padding:1rem}
@@ -23,13 +53,21 @@ button:disabled{opacity:.65}
 [hidden]{display:none!important}
 @media print{button,#status{display:none}.point{break-inside:avoid}}
 </style>
-<script defer src="api.js"></script><script defer src="acknowledge.js"></script>
+<script defer src="api.js"></script><script defer src="acknowledge.js?v=20261230b"></script>
 </head><body><main>
-<header><small>TRIP ACKNOWLEDGEMENT</small><h1 id="title">Trip guidelines</h1><p id="date"></p></header>
+<header><small>TRIP ACKNOWLEDGEMENT</small><h1 id="title">Trip guidelines</h1><p id="date"></p>
+<svg viewBox="0 0 360 76" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<circle cx="300" cy="48" r="30" fill="#ffcd76"/>
+<path d="M209 24q6 -2 10 4q4 -7 10 -6M241 14q4 -1 7 3q4 -5 8 -4" stroke="#fff5ce" fill="none" stroke-width="1.6"/>
+<path d="M-400 38Q-130 108 0 45Q70 11 165 44T360 41V76H-400" fill="#179a94"/>
+<path d="M-400 55Q-190 24 0 58Q80 76 168 54T360 60V76H-400" fill="#63d6c5"/>
+<path d="M-400 59Q-175 97 0 64Q60 47 147 67T360 65V76H-400" fill="#ffe4b1"/>
+</svg></header>
 <form hidden id="terms">
-<p>Read each point and tick it to confirm you understand. Each adult traveller should complete this form separately, even for a group booking.</p>
+<p>Each adult completes this form separately. Read and tick each point, then enter your details.</p>
+<div id="progress"><strong id="count" role="status"></strong><button id="jump" type="button"></button><progress id="meter" aria-label="Points confirmed"></progress></div>
 <div id="points"></div>
-<section>
+<section id="details"><h2>Your details</h2>
 <label>Your full name as used for check-in<input required maxlength="100" autocomplete="name" id="name"></label>
 <label>Booking phone number<input required type="tel" autocomplete="tel" maxlength="24" id="phone"></label>
 <small>The Organizer stores your name, booking phone, acceptance time and accepted wording to match your check-in. The assigned captain can see your status.</small>

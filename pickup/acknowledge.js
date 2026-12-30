@@ -12,21 +12,50 @@
       el('status').textContent = 'This acknowledgement is not open. Please contact the Organizer.';
       return;
     }
-    el('title').textContent = trip.title;
-    el('date').textContent = trip.departure_date + ' · Version ' + trip.ack_version;
+    el('title').textContent = trip.title.replace(/^\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\s+\d{4}\s*[-–·]\s*/i,'') || trip.title;
+    el('date').textContent = new Date(trip.departure_date+'T12:00:00').toLocaleDateString('en-IN',
+      {day:'numeric',month:'long',year:'numeric'}) + ' · Version ' + trip.ack_version;
     const checks = trip.ack_points.map((point, i) => {
-      const label = document.createElement('label');
+      const label = document.createElement('article');
       label.className = 'point';
       const input = document.createElement('input');
       input.type = 'checkbox';
       input.required = true;
       const copy = document.createElement('span');
-      copy.textContent = (i+1) + '. ' + point;
-      label.append(input,copy);
+      const heading = document.createElement('h3');
+      const number = document.createElement('span');
+      number.className = 'number';
+      number.textContent = String(i+1).padStart(2,'0');
+      const split = point.indexOf(' — ');
+      const titled = split>0 && split<=75 && split+3<point.length;
+      heading.append(number,titled?point.slice(0,split):'Point '+(i+1));
+      copy.textContent = titled?point.slice(split+3):point;
+      const read = document.createElement('label');
+      read.className = 'read';
+      read.append(input,'I understand this point');
+      heading.id = 'topic-'+i;
+      copy.id = 'body-'+i;
+      input.setAttribute('aria-describedby',heading.id+' '+copy.id);
+      label.append(heading,copy,read);
       el('points').append(label);
       return input;
     });
     form.reset();
+    el('meter').max = checks.length;
+    function update() {
+      const count = checks.filter(c=>c.checked).length;
+      el('meter').value = count;
+      el('count').textContent = count+' of '+checks.length+' confirmed';
+      el('jump').textContent = count===checks.length?'Your details ↓':'Next unchecked ↓';
+    }
+    checks.forEach(c=>c.addEventListener('change',update));
+    update();
+    el('jump').onclick = () => {
+      const next = checks.find(c=>!c.checked);
+      const target = next?.closest('article') || el('details');
+      (next || el('name')).focus({preventScroll:true});
+      target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    };
     form.hidden = false;
     el('status').textContent = '';
     form.onsubmit = async event => {

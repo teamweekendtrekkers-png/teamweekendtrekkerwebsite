@@ -4,7 +4,7 @@ const path=require('node:path');
 (async()=>{
  const b=await chromium.launch(process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{});
  try{
- for(const width of [360,768,1280]){
+ for(const width of [320,360,768,1280]){
  const p=await b.newPage({viewport:{width,height:800}});
  let enabled=false,posts=0;
  await p.route('**/*',async r=>{
@@ -23,6 +23,11 @@ const path=require('node:path');
  await p.goto('https://local.test/pickup/acknowledge.html?trip=demo');
  await p.getByText(/not open/).waitFor();
  enabled=true;await p.reload();
+ await p.emulateMedia({reducedMotion:'reduce'});
+ await p.locator('#points input').first().check();
+ await p.click('#jump');
+ assert.equal(await p.locator('#points input').nth(1).evaluate(e=>document.activeElement===e),true);
+ assert.equal(await p.innerText('#count'),'1 of 5 confirmed');
  await p.fill('#name','Example');await p.fill('#phone','9000000001');
  await p.click('#send');assert.equal(posts,0);
  for(const input of await p.locator('input[type=checkbox]').all())await input.check();
