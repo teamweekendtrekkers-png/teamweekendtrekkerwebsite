@@ -18,7 +18,10 @@ async function compact(file, cache) {
     if ((await image.metadata()).pages > 1) return;
     result = await image.jpeg({quality:80,force:false}).png({palette:true,quality:90,force:false}).toBuffer();
     if (result.length >= input.length) return;
-    await fs.writeFile(saved,result);
+    // Identical photos can share this key across concurrent workers.
+    const temp = saved + '.' + require('node:crypto').randomUUID();
+    await fs.writeFile(temp,result);
+    await fs.rename(temp,saved);
   }
   await fs.writeFile(file,result);
 }
@@ -78,13 +81,21 @@ async function publish(manifest) {
 async function main() {
   if (process.env.GITHUB_ACTIONS !== 'true') throw Error('Requires disposable CI checkout');
   const manifest = JSON.parse((await fs.readFile('js/image-manifest.js','utf8')).match(/window\.IMAGE_MANIFEST = (\{.*\});/)[1]);
-  await publish(manifest).catch(e=>console.warn('::warning::Using local photos. '+e.message));
+  // Cloud uploads read only optimized derivatives. Compact originals concurrently.
+  const uploads = publish(manifest).catch(e=>console.warn('::warning::Using local photos. '+e.message));
+  const files = [];
   for (const dir of ['gallery','trips','device-covers']) {
     for (const name of await fs.readdir('images/'+dir,{recursive:true})) {
       const file = 'images/'+dir+'/'+name;
-      if (photo(file)) await compact(file,process.env.OPTIMIZED_IMAGE_CACHE).catch(()=>console.warn('Keeping original',file));
+      if (photo(file)) files.push(file);
     }
   }
+  await Promise.all([uploads, ...Array.from({length:3},async()=>{
+    while (files.length) {
+      const file = files.pop();
+      await compact(file,process.env.OPTIMIZED_IMAGE_CACHE).catch(()=>console.warn('Keeping original',file));
+    }
+  })]);
 }
 module.exports = {photo, compact, send};
 if (require.main === module) main().catch(e=>{console.error(e);process.exitCode=1;});

@@ -51,3 +51,23 @@ test('inline only one shared, small phone photo and respect individual device cr
  fs.writeFileSync(path.join(root,file),Buffer.alloc(40961));
  assert.equal(phonePreview(root,trip,manifest),'');
 });
+
+test('laptop and wide preloads use the desktop crop at separate resolutions',t=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'twt-screen-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ for(const dir of ['css','js'])fs.mkdirSync(path.join(root,dir));
+ const config=structuredClone(require('../js/homepage-config.json'));
+ config.homeLayout='explorer';
+ config.hero.deviceImages={coverDesktop:'images/trips/desktop.jpg'};
+ fs.writeFileSync(path.join(root,'js/homepage-config.json'),JSON.stringify(config));
+ fs.writeFileSync(path.join(root,'css/explorer.css'),'');
+ const data={'images/trips/desktop.jpg':{avif:[960,1600].map(width=>({width,path:'images/optimized/desktop-'+width+'.avif'}))}};
+ fs.writeFileSync(path.join(root,'js/image-manifest.js'),'window.IMAGE_MANIFEST = '+JSON.stringify(data)+';');
+ const file=path.join(root,'index.html');
+ fs.writeFileSync(file,'<head></head><section class="hero homepage-discovery-ready"></section>');
+ require('../scripts/prepare-homepage').prepare(root);
+ const output=fs.readFileSync(file,'utf8');
+ assert.match(output,/1100px <= width <= 1440px\)" href="images\/optimized\/desktop-960.avif/);
+ assert.match(output,/width > 1440px\)" href="images\/optimized\/desktop-1600.avif/);
+});

@@ -42,7 +42,7 @@
    // Reuse the same responsive URLs as the cards, including cached AVIFs.
    function show(path){
      const manifest=window.IMAGE_MANIFEST?.[path];
-     const size=mobile.matches?640:innerWidth<1100?960:1600;
+     const size=mobile.matches?640:innerWidth<=1440?960:1600;
      const avif=manifest?.avif?.find(item=>item.width>=size);
      const fallback=ResponsiveImages.source(path,size);
      const src=avif?.path||fallback;

@@ -107,15 +107,15 @@ function prepare(root){
  const data=JSON.stringify(config).replace(/</g,'\\u003c');
  let early='',heroHints='';
  if(config.homeLayout==='explorer' && fs.existsSync(path.join(root,'css/explorer.css'))){
-  const covers=['SmallPhone','LargePhone','Tablet','Desktop'].map((slot,i)=>{
+  const covers=['SmallPhone','LargePhone','Tablet','Desktop','Desktop'].map((slot,i)=>{
    const src=config.hero.deviceImages?.['cover'+slot]||(i<2&&config.presentation.heroMobileImage)||config.hero.backgroundImage;
-   const size=[640,640,960,1600][i];
+   const size=[640,640,960,960,1600][i];
    const fallback=choose(src,size);
    const avif=manifest[src]?.avif?.find(v=>v.width>=size)?.path;
    return [avif||fallback,fallback];
   });
   // Discover only the active device's photo before catalogue scripts run.
-  const media=['(width < 390px)','(390px <= width < 768px)','(768px <= width < 1100px)','(width >= 1100px)'];
+  const media=['(width < 390px)','(390px <= width < 768px)','(768px <= width < 1100px)','(1100px <= width <= 1440px)','(width > 1440px)'];
   const {escapeHtml}=require('./generate-trip-pages');
   heroHints=covers.map(([src],i)=>src.endsWith('.avif')?
     '<link rel="preload" as="image" type="image/avif" fetchpriority="high" media="'+media[i]+'" href="'+escapeHtml(src)+'">':'').join('\n');
@@ -126,7 +126,7 @@ function prepare(root){
   html=html.replace(hero,()=>hero+`<script>
   if(new URLSearchParams(location.search).get('homePreview')!=='classic'){
     document.body.classList.add('explorer');
-    const [src,fallback]=${JSON.stringify(covers).replace(/</g,'\\u003c')}[innerWidth<390?0:innerWidth<768?1:innerWidth<1100?2:3];
+    const [src,fallback]=${JSON.stringify(covers).replace(/</g,'\\u003c')}[innerWidth<390?0:innerWidth<768?1:innerWidth<1100?2:innerWidth<=1440?3:4];
     const img=new Image();img.className='ex-bg';img.alt='';img.fetchPriority='high';
     img.dataset.selected=src;img.onerror=()=>{img.onerror=null;if(src!==fallback)img.src=fallback;};
     document.currentScript.parentElement.prepend(img);img.src=src;

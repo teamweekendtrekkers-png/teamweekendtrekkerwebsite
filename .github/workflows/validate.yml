@@ -288,13 +288,13 @@ jobs:
           js/image-manifest.js
         key: ready-v1-${{ hashFiles('scripts/optimize-images.js','scripts/publish-photos.cjs','package.json','scripts/photo-worker.mjs') }}-${{ steps.photos.outputs.tree }}-${{ steps.photos.outputs.refs }}
 
-    - name: Install image optimiser only for uncached photos
+    - name: Fetch originals and install image optimiser in parallel on cache miss
       if: steps.ready.outputs.cache-hit != 'true'
-      run: npm install --omit=dev --no-audit --no-fund --package-lock=false
-
-    - name: Fetch originals on a photo cache miss
-      if: steps.ready.outputs.cache-hit != 'true'
-      run: git sparse-checkout disable
+      run: |
+        git sparse-checkout disable &
+        fetch_pid=$!
+        npm install --omit=dev --no-audit --no-fund --package-lock=false
+        wait "$fetch_pid"
 
     - name: Check content, checkout rules, assets and security
       if: needs.route.outputs.mode == 'quick'
