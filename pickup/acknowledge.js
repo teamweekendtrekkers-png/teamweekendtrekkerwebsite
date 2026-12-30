@@ -14,7 +14,7 @@
     }
     el('title').textContent = trip.title.replace(/^\d{1,2}(?:st|nd|rd|th)?\s+[A-Za-z]{3,9}\s+\d{4}\s*[-–·]\s*/i,'') || trip.title;
     el('date').textContent = new Date(trip.departure_date+'T12:00:00').toLocaleDateString('en-IN',
-      {day:'numeric',month:'long',year:'numeric'}) + ' · Version ' + trip.ack_version;
+      {day:'numeric',month:'long',year:'numeric'});
     const checks = trip.ack_points.map((point, i) => {
       const label = document.createElement('article');
       label.className = 'point';

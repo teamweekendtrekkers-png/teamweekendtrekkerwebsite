@@ -25,6 +25,7 @@ const path=require('node:path');
  enabled=true;await p.reload();
  await p.emulateMedia({reducedMotion:'reduce'});
  assert.equal(await p.locator('#points input:visible').count(),0);
+ assert.doesNotMatch(await p.innerText('#date'),/version/i);
  await p.click('#topic-0');
  await p.locator('#points input').first().check();
  assert.equal(await p.locator('#topic-1').getAttribute('aria-expanded'),'true');
