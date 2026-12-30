@@ -28,6 +28,7 @@ function buildCatalog(root, mail) {
     if (!Number.isInteger(maxTravellers) || maxTravellers < 1 || maxTravellers > 50) throw new Error('Invalid traveller limit for ' + id);
     const pickupPoints = dates.pickupPoints(trip, context.pickupDefaults).map(point => point.name.trim());
     if (mail) mail[id] = {
+      departureTime: trip.departureTime || '', returnTime: trip.returnTime || '',
       photo: encodeURI(emailPhoto(trip)), slug: trip.publicSlug || id,
       stops: dates.pickupPoints(trip, context.pickupDefaults).map(p => ({
         name:p.name.trim(), map:(p.mapLink || '').trim()
