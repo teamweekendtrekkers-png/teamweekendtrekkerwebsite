@@ -5,7 +5,7 @@ create or replace function twt_mail.gmail_send(access_key text,message jsonb) re
 declare raw text:=translate(message->>'raw','-_','+/'); mime text;
 begin
  mime:=convert_from(decode(rpad(raw,4*((length(raw)+3)/4),'='),'base64'),'utf8');
- if position('To: test@example.invalid' in mime)=0 or position('filename="invite.ics"' in mime)=0 or position('method=REQUEST' in mime)=0 then raise exception 'missing invite'; end if;
+ if position('To: test@example.invalid' in mime)=0 or position('filename="invite.ics"' in mime)=0 or position('Content-Type: text/html' in mime)=0 or position('method=REQUEST' in mime)=0 then raise exception 'missing email body or invite'; end if;
  return (200,'application/json',null,'{"id":"test-only"}')::extensions.http_response;
 end $$;
 
