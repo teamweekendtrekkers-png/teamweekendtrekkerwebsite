@@ -22,13 +22,20 @@
       input.type = 'checkbox';
       input.required = true;
       const copy = document.createElement('span');
-      const heading = document.createElement('h3');
+      const heading = document.createElement('button');
+      heading.type = 'button';
+      const panel = document.createElement('div');
+      panel.hidden = true;
+      panel.id = 'panel-'+i;
+      heading.setAttribute('aria-controls',panel.id);
+      heading.setAttribute('aria-expanded','false');
+      heading.onclick = () => expand(panel.hidden ? input : null);
       const number = document.createElement('span');
       number.className = 'number';
       number.textContent = String(i+1).padStart(2,'0');
       const split = point.indexOf(' — ');
       const titled = split>0 && split<=75 && split+3<point.length;
-      heading.append(number,titled?point.slice(0,split):'Point '+(i+1));
+      heading.append(number,titled?point.slice(0,split):point.length>52?point.slice(0,49)+'…':point);
       copy.textContent = titled?point.slice(split+3):point;
       const read = document.createElement('label');
       read.className = 'read';
@@ -36,7 +43,8 @@
       heading.id = 'topic-'+i;
       copy.id = 'body-'+i;
       input.setAttribute('aria-describedby',heading.id+' '+copy.id);
-      label.append(heading,copy,read);
+      panel.append(copy,read);
+      label.append(heading,panel);
       el('points').append(label);
       return input;
     });
@@ -48,14 +56,32 @@
       el('count').textContent = count+' of '+checks.length+' confirmed';
       el('jump').textContent = count===checks.length?'Your details ↓':'Next unchecked ↓';
     }
-    checks.forEach(c=>c.addEventListener('change',update));
+    function expand(next) {
+      checks.forEach((c,i)=>{
+        el('panel-'+i).hidden = c!==next;
+        el('topic-'+i).setAttribute('aria-expanded',String(c===next));
+      });
+    }
+    checks.forEach((c,i)=>c.addEventListener('change',()=>{
+      update();
+      el('topic-'+i).firstElementChild.textContent=c.checked?'✓':String(i+1).padStart(2,'0');
+      if(c.checked) advance();
+    }));
     update();
-    el('jump').onclick = () => {
+    function advance() {
       const next = checks.find(c=>!c.checked);
+      expand(next);
       const target = next?.closest('article') || el('details');
-      (next || el('name')).focus({preventScroll:true});
+      (next ? target.querySelector('button') : el('name')).focus({preventScroll:true});
       target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     };
+    el('jump').onclick = advance;
+    form.addEventListener('invalid',event=>{
+      if(checks.includes(event.target)){
+        event.preventDefault();
+        if(checks.find(c=>!c.checked)===event.target)advance();
+      }
+    },true);
     form.hidden = false;
     el('status').textContent = '';
     form.onsubmit = async event => {
