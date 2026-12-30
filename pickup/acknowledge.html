@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Trip acknowledgement</title>
+<link rel="stylesheet" href="pickup.css">
+<style>
+body{font:1rem/1.55 system-ui,sans-serif;color:#163b31;background:#f5f8f5;margin:0}
+main{max-width:40rem;margin:auto;padding:1rem;overflow-wrap:anywhere}
+h1{font-size:1.6rem;line-height:1.2;margin:.5rem 0}
+header{border-top:4px solid #12665b;padding-top:.8rem}
+small{color:#36594e;font-weight:650}
+label{display:block;margin:.8rem 0}
+.point,section{background:white;border:1px solid #ccddd5;border-radius:16px;padding:1rem}
+.point{display:flex;gap:.7rem;cursor:pointer}
+.point:has(:checked){background:#e5f5eb;border-color:#328569}
+input[type=checkbox]{flex:none;accent-color:#12665b;margin:.2rem 0}
+input:not([type=checkbox]){width:100%;box-sizing:border-box;display:block}
+button{background:#12665b;color:white;border:none;font-weight:600;margin:.5rem 0;width:100%}
+button:disabled{opacity:.65}
+[hidden]{display:none!important}
+@media print{button,#status{display:none}.point{break-inside:avoid}}
+</style>
+<script defer src="api.js"></script><script defer src="acknowledge.js"></script>
+</head><body><main>
+<header><small>TRIP ACKNOWLEDGEMENT</small><h1 id="title">Trip guidelines</h1><p id="date"></p></header>
+<form hidden id="terms">
+<p>Read each point and tick it to confirm you understand. Each adult traveller should complete this form separately, even for a group booking.</p>
+<div id="points"></div>
+<section>
+<label>Your full name as used for check-in<input required maxlength="100" autocomplete="name" id="name"></label>
+<label>Booking phone number<input required type="tel" autocomplete="tel" maxlength="24" id="phone"></label>
+<small>The Organizer stores your name, booking phone, acceptance time and accepted wording to match your check-in. The assigned captain can see your status.</small>
+<label class="point"><input type="checkbox" required id="accept"><span id="statement">I confirm that I have read and understood all the terms and conditions above. I am joining this trip voluntarily because I am comfortable with the travel arrangements and expectations described here.</span></label>
+<button id="send">I acknowledge</button>
+</section></form>
+<p role="status" id="status">Loading guidelines…</p>
+<section hidden id="receipt"><h2>Acknowledgement received</h2>
+<p id="summary"></p><button id="download">Download receipt</button>
+<button id="next">Another traveller</button></section>
+</main></body></html>

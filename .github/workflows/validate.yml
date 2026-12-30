@@ -90,6 +90,8 @@ jobs:
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/standalone-pickup.test.sql
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f pickup/shared-checkin.sql
           psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/shared-pickup.test.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f pickup/acknowledgement.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/acknowledgement.sql
 
   validate:
     needs: route
@@ -142,6 +144,7 @@ jobs:
           node scripts/check-catalogue-filters-browser.cjs
           node scripts/check-captain-print.cjs
           node scripts/check-captain-offline.cjs
+          node tests/acknowledgement.cjs
           node scripts/check-editor-presentation-browser.cjs
           node scripts/check-journey-analytics-browser.cjs
           node scripts/check-site-motion-browser.cjs

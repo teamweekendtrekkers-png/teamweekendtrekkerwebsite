@@ -59,6 +59,13 @@
         const names = Array.from({length: party.people - 1}, (_, i) =>
           traveller(party, i + 1, party.passengers?.[i])).filter(Boolean);
         if (names.length) row.append(document.createElement('br'), `Travelling with ${names.join(', ')}`);
+        if (Array.isArray(party.acknowledged)) {
+          const labels = [party.name, ...(party.passengers || [])];
+          const line = document.createElement('p');
+          line.textContent = 'Guidelines · ' + party.acknowledged.map((ok,i) =>
+            (labels[i] || 'Traveller ' + (i+1)) + (ok ? ' – acknowledged' : ' – pending')).join(' · ');
+          row.append(line);
+        }
         if (party.boardingId) {
           if(typeof pickupIdentity!=='undefined') pickupIdentity.viewer(row,party.boardingId,[party.name,...(party.passengers||[])].slice(0,party.people),()=>credentials);
           const printCount = document.createElement('span');

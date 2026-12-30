@@ -219,11 +219,15 @@
     if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(slug)) throw new Error('Open the departure link shared by your captain.');
     await pickupApi.configure();
     const [departures, locations] = await Promise.all([
-      pickupApi.request(`/rest/v1/pickup_departures?slug=eq.${slug}&select=title,departure_date,packing,allow_id_upload,itinerary_url`),
+      pickupApi.request(`/rest/v1/pickup_departures?slug=eq.${slug}&select=title,departure_date,packing,allow_id_upload,itinerary_url,ack_enabled`),
       pickupApi.request(`/rest/v1/pickup_stops?departure=eq.${slug}&select=id,name,pickup_time,landmark,map_url&order=position`),
     ]);
     if (!departures.length) throw new Error('This departure is unavailable.');
     const trip = departures[0];
+    if (trip.ack_enabled && byId('ackAction')) {
+      byId('ackLink').href = 'acknowledge.html?trip=' + slug;
+      byId('ackAction').hidden = false;
+    }
     if (trip.allow_id_upload && typeof pickupIdentity!=='undefined') {
       byId('idPhotos').hidden=false;
       renderPassengers();
