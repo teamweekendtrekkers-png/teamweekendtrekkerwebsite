@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const {emailPhoto,buildCatalog}=require('../scripts/build-booking-catalog.cjs');
+const a='images/gallery/a.jpg', b='images/gallery/b.png', image='images/trips/cover.jpg';
+assert.equal(emailPhoto({galleryImages:[a,b],emailPhoto:b,image}),b);
+assert.equal(emailPhoto({galleryImages:[a],emailPhoto:b,image}),a);
+assert.equal(emailPhoto({galleryImages:[],image}),image);
+assert.equal(emailPhoto({galleryImages:['https://other.invalid/a.jpg']}),'images/logo.jpg');
+const mail={};
+const cat=buildCatalog(require('node:path').resolve(__dirname,'..'),mail);
+assert.deepEqual(Object.keys(mail),Object.keys(cat.trips));
+console.log('Email selection and fallback passed for',Object.keys(mail).length,'trips');

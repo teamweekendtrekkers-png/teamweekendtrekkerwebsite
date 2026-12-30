@@ -11,7 +11,12 @@ function validatePublicConfig(config) {
   catch {throw new Error('Checkout requires the public anon JWT, never a secret key.');}
   if (payload.role !== 'anon' || payload.ref !== 'vdxunrhcahgkwtzvjjdj') throw new Error('Checkout key must be public and belong to this project.');
 }
-function buildCatalog(root) {
+function emailPhoto(trip) {
+  const gallery = Array.isArray(trip.galleryImages) ? trip.galleryImages : [];
+  return [gallery.includes(trip.emailPhoto) && trip.emailPhoto, ...gallery, trip.image]
+    .find(p => typeof p==='string' && /^images\/[\w./ -]+\.(?:jpg|jpeg|png|webp)$/i.test(p) && !p.includes('..')) || 'images/logo.jpg';
+}
+function buildCatalog(root, mail) {
   validatePublicConfig(JSON.parse(fs.readFileSync(path.join(root, 'js/booking-config.json'), 'utf8')));
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync(path.join(root, 'js/trips-data.js'), 'utf8') + '\nthis.catalogTrips = tripsData; this.pickupDefaults = typeof commonPickupPoints === "undefined" ? [] : commonPickupPoints;', context, {timeout: 2000});
@@ -22,6 +27,12 @@ function buildCatalog(root) {
     const maxTravellers = trip.maxTravellers ?? 50;
     if (!Number.isInteger(maxTravellers) || maxTravellers < 1 || maxTravellers > 50) throw new Error('Invalid traveller limit for ' + id);
     const pickupPoints = dates.pickupPoints(trip, context.pickupDefaults).map(point => point.name.trim());
+    if (mail) mail[id] = {
+      photo: encodeURI(emailPhoto(trip)), slug: trip.publicSlug || id,
+      stops: dates.pickupPoints(trip, context.pickupDefaults).map(p => ({
+        name:p.name.trim(), map:p.mapLink || ''
+      }))
+    };
     trips[id] = {maxTravellers, pickupPoints, title: trip.title.trim(), location: trip.location || '', price, active: trip.isActive !== false,
       departures: (trip.availableDates || []).filter(label => ![...(trip.closedDepartures || []),...(trip.soldOutDepartures || [])].includes(dates.parseTripDateRange(label)?.key)).map(label => {
         const range = dates.parseTripDateRange(label);
@@ -35,7 +46,9 @@ function buildCatalog(root) {
 }
 if (require.main === module) {
   const root = path.resolve(__dirname, '..');
-  fs.writeFileSync(path.join(root, 'js/booking-catalog.json'), JSON.stringify(buildCatalog(root)) + '\n');
+  const mail = {};
+  fs.writeFileSync(path.join(root, 'js/booking-catalog.json'), JSON.stringify(buildCatalog(root,mail)) + '\n');
+  fs.writeFileSync(path.join(root, 'js/email-catalog.json'), JSON.stringify(mail) + '\n');
   console.log('Built booking catalogue from current trip and coupon settings.');
 }
-module.exports = {buildCatalog, validatePublicConfig};
+module.exports = {buildCatalog, validatePublicConfig,emailPhoto};
